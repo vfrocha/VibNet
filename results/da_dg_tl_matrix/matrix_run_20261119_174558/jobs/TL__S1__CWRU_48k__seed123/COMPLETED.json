@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED",
+  "protocol": "TL",
+  "source_config": "S1",
+  "target": "CWRU_48k",
+  "loco_grouping_mode": "by_severity",
+  "seed": 123,
+  "n_loco_folds_executed": 3,
+  "elapsed_seconds": 129.395,
+  "models_macro_f1": {
+    "TabNet_TL_Scratch": 0.09363039125050661,
+    "TabNet_TL_FineTuning": 0.11843224652242872,
+    "TabNet_TL_LinearProbing": 0.18905223455427908,
+    "RandomForest_TL_LOCO": 0.12309741539844242,
+    "SVM_TL_LOCO": 0.07492549016303482
+  },
+  "timestamp_utc": "2026-11-21T11:49:27.589342+00:00"
+}

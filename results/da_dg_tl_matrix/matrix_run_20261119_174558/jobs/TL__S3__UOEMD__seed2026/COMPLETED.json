@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED",
+  "protocol": "TL",
+  "source_config": "S3",
+  "target": "UOEMD",
+  "loco_grouping_mode": "native_condition",
+  "seed": 2026,
+  "n_loco_folds_executed": 16,
+  "elapsed_seconds": 433.233,
+  "models_macro_f1": {
+    "TabNet_TL_Scratch": 0.6086819818106661,
+    "TabNet_TL_FineTuning": 0.6321607808666805,
+    "TabNet_TL_LinearProbing": 0.1919960941649988,
+    "RandomForest_TL_LOCO": 0.8711870719350907,
+    "SVM_TL_LOCO": 0.7606671879405109
+  },
+  "timestamp_utc": "2026-11-21T14:32:16.337450+00:00"
+}

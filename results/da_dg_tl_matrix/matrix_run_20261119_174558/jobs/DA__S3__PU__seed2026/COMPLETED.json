@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DA",
+  "source_config": "S3",
+  "target": "PU",
+  "seed": 2026,
+  "elapsed_seconds": 413.992,
+  "tabnet_macro_f1": 0.5828343192473299,
+  "models_macro_f1": {
+    "TabNet_DA_ExpandedHead": 0.5828343192473299,
+    "RandomForest_DA_TargetOnly20": 0.9938856659699152,
+    "RandomForest_DA_SourcePlusTarget20": 0.9887364592449249,
+    "SVM_DA_TargetOnly20": 0.9874232361130512,
+    "SVM_DA_SourcePlusTarget20": 0.9822629630205681
+  },
+  "timestamp_utc": "2026-11-21T09:57:08.288803+00:00"
+}

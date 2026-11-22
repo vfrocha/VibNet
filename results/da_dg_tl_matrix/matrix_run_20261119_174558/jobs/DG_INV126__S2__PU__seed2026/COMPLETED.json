@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DG",
+  "feature_mode": "invariant_126",
+  "feature_dimension": 126,
+  "source_config": "S2",
+  "target": "PU",
+  "seed": 2026,
+  "elapsed_seconds": 392.968,
+  "tabnet_macro_f1": 0.29221990597180003,
+  "models_macro_f1": {
+    "TabNet_DG": 0.29221990597180003,
+    "RandomForest_DG_SourceOnly": 0.18913979512468262,
+    "SVM_DG_SourceOnly": 0.23234303597377892
+  },
+  "timestamp_utc": "2026-11-21T11:02:33.159765+00:00"
+}

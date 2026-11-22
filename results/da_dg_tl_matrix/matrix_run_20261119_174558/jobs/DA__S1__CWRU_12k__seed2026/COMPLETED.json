@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DA",
+  "source_config": "S1",
+  "target": "CWRU_12k",
+  "seed": 2026,
+  "elapsed_seconds": 87.296,
+  "tabnet_macro_f1": 0.38659593991599,
+  "models_macro_f1": {
+    "TabNet_DA_ExpandedHead": 0.38659593991599,
+    "RandomForest_DA_TargetOnly20": 0.6525476852664973,
+    "RandomForest_DA_SourcePlusTarget20": 0.6279692008424774,
+    "SVM_DA_TargetOnly20": 0.7227863360833262,
+    "SVM_DA_SourcePlusTarget20": 0.6878423369800957
+  },
+  "timestamp_utc": "2026-11-21T09:04:11.045083+00:00"
+}

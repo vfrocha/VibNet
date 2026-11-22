@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DG",
+  "feature_mode": "invariant_126",
+  "feature_dimension": 126,
+  "source_config": "S3",
+  "target": "CWRU_12k",
+  "seed": 2026,
+  "elapsed_seconds": 59.544,
+  "tabnet_macro_f1": 0.1357955487732525,
+  "models_macro_f1": {
+    "TabNet_DG": 0.1357955487732525,
+    "RandomForest_DG_SourceOnly": 0.11074867971419695,
+    "SVM_DG_SourceOnly": 0.11585365853658537
+  },
+  "timestamp_utc": "2026-11-21T11:04:32.333247+00:00"
+}

@@ -1,0 +1,432 @@
+{
+  "status": "COMPLETED",
+  "protocol": "TL",
+  "source_config": "S4",
+  "sources": [
+    "UORED",
+    "HUST",
+    "MFPT"
+  ],
+  "target": "HUST_Gearbox",
+  "target_native_classes": [
+    "Class_Broken",
+    "Class_Missing",
+    "Class_Normal"
+  ],
+  "loco_grouping_mode": "by_speed",
+  "seed": 123,
+  "feature_dimension": 141,
+  "n_loco_folds_executed": 6,
+  "n_loco_folds_total_available": 6,
+  "elapsed_seconds": 104.116,
+  "shared_pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/matrix_run_20261119_174558/shared_pretrainers/SELF_RMS_TRAIN_S4_seed123/tabnet_pretrainer_S4_seed123.zip",
+  "models": {
+    "TabNet_TL_Scratch": {
+      "summary": {
+        "n_folds": 6,
+        "accuracy_mean": 0.7611111111111111,
+        "accuracy_std": 0.14191372792242302,
+        "macro_f1_mean": 0.731370776039896,
+        "macro_f1_std": 0.16921800721400665,
+        "weighted_f1_mean": 0.7313707760398959,
+        "weighted_f1_std": 0.16921800721400668,
+        "precision_macro_mean": 0.771067639251708,
+        "precision_macro_std": 0.1789409761606489,
+        "recall_macro_mean": 0.7611111111111111,
+        "recall_macro_std": 0.141913727922423,
+        "roc_auc_ovr_mean": 0.9188944444444446,
+        "roc_auc_ovr_std": 0.07793728346767663,
+        "roc_auc_valid_folds": 6
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.7133333333333334,
+          "macro_f1": 0.713075100924165,
+          "weighted_f1": 0.713075100924165,
+          "precision_macro": 0.7135019403184799,
+          "recall_macro": 0.7133333333333334,
+          "roc_auc_ovr": 0.8709000000000001,
+          "roc_auc_valid": true,
+          "test_condition": "20Hz"
+        },
+        {
+          "accuracy": 0.96,
+          "macro_f1": 0.9598554797270173,
+          "weighted_f1": 0.9598554797270173,
+          "precision_macro": 0.9642857142857143,
+          "recall_macro": 0.96,
+          "roc_auc_ovr": 0.9975333333333333,
+          "roc_auc_valid": true,
+          "test_condition": "25Hz"
+        },
+        {
+          "accuracy": 0.6933333333333334,
+          "macro_f1": 0.6197089947089948,
+          "weighted_f1": 0.6197089947089947,
+          "precision_macro": 0.7848699763593382,
+          "recall_macro": 0.6933333333333334,
+          "roc_auc_ovr": 0.9070666666666666,
+          "roc_auc_valid": true,
+          "test_condition": "30Hz"
+        },
+        {
+          "accuracy": 0.9,
+          "macro_f1": 0.8953229247346893,
+          "weighted_f1": 0.8953229247346894,
+          "precision_macro": 0.9151993523578223,
+          "recall_macro": 0.9,
+          "roc_auc_ovr": 0.9798,
+          "roc_auc_valid": true,
+          "test_condition": "35Hz"
+        },
+        {
+          "accuracy": 0.7733333333333333,
+          "macro_f1": 0.7509157509157509,
+          "weighted_f1": 0.7509157509157509,
+          "precision_macro": 0.8333333333333334,
+          "recall_macro": 0.7733333333333333,
+          "roc_auc_ovr": 0.9813333333333333,
+          "roc_auc_valid": true,
+          "test_condition": "40Hz"
+        },
+        {
+          "accuracy": 0.5266666666666666,
+          "macro_f1": 0.4493464052287582,
+          "weighted_f1": 0.44934640522875813,
+          "precision_macro": 0.4152155188555593,
+          "recall_macro": 0.5266666666666667,
+          "roc_auc_ovr": 0.7767333333333334,
+          "roc_auc_valid": true,
+          "test_condition": "VS_0_40_0"
+        }
+      ]
+    },
+    "TabNet_TL_FineTuning": {
+      "summary": {
+        "n_folds": 6,
+        "accuracy_mean": 0.8777777777777778,
+        "accuracy_std": 0.12558996578617593,
+        "macro_f1_mean": 0.854631311891931,
+        "macro_f1_std": 0.1647415197070012,
+        "weighted_f1_mean": 0.854631311891931,
+        "weighted_f1_std": 0.16474151970700118,
+        "precision_macro_mean": 0.8511168021082676,
+        "precision_macro_std": 0.18866891607522487,
+        "recall_macro_mean": 0.8777777777777778,
+        "recall_macro_std": 0.12558996578617593,
+        "roc_auc_ovr_mean": 0.9242444444444445,
+        "roc_auc_ovr_std": 0.08930326746680055,
+        "roc_auc_valid_folds": 6
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.7466666666666667,
+          "macro_f1": 0.7337817009948157,
+          "weighted_f1": 0.7337817009948159,
+          "precision_macro": 0.7658730158730159,
+          "recall_macro": 0.7466666666666666,
+          "roc_auc_ovr": 0.816,
+          "roc_auc_valid": true,
+          "test_condition": "20Hz"
+        },
+        {
+          "accuracy": 0.92,
+          "macro_f1": 0.9188311688311689,
+          "weighted_f1": 0.9188311688311689,
+          "precision_macro": 0.935483870967742,
+          "recall_macro": 0.9199999999999999,
+          "roc_auc_ovr": 0.9994666666666667,
+          "roc_auc_valid": true,
+          "test_condition": "25Hz"
+        },
+        {
+          "accuracy": 0.9533333333333334,
+          "macro_f1": 0.9531035406826783,
+          "weighted_f1": 0.9531035406826784,
+          "precision_macro": 0.9590643274853802,
+          "recall_macro": 0.9533333333333333,
+          "roc_auc_ovr": 0.9667333333333333,
+          "roc_auc_valid": true,
+          "test_condition": "30Hz"
+        },
+        {
+          "accuracy": 0.98,
+          "macro_f1": 0.9798544439040628,
+          "weighted_f1": 0.9798544439040627,
+          "precision_macro": 0.980643539467069,
+          "recall_macro": 0.98,
+          "roc_auc_ovr": 0.9798666666666667,
+          "roc_auc_valid": true,
+          "test_condition": "35Hz"
+        },
+        {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "precision_macro": 1.0,
+          "recall_macro": 1.0,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true,
+          "test_condition": "40Hz"
+        },
+        {
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.5422170169388596,
+          "weighted_f1": 0.5422170169388596,
+          "precision_macro": 0.46563605885639786,
+          "recall_macro": 0.6666666666666666,
+          "roc_auc_ovr": 0.7834,
+          "roc_auc_valid": true,
+          "test_condition": "VS_0_40_0"
+        }
+      ]
+    },
+    "TabNet_TL_LinearProbing": {
+      "summary": {
+        "n_folds": 6,
+        "accuracy_mean": 0.7755555555555556,
+        "accuracy_std": 0.10012338067616722,
+        "macro_f1_mean": 0.7337682205568639,
+        "macro_f1_std": 0.14226707189502544,
+        "weighted_f1_mean": 0.7337682205568639,
+        "weighted_f1_std": 0.14226707189502544,
+        "precision_macro_mean": 0.8046938695262722,
+        "precision_macro_std": 0.16522295288302988,
+        "recall_macro_mean": 0.7755555555555556,
+        "recall_macro_std": 0.10012338067616716,
+        "roc_auc_ovr_mean": 0.9217666666666667,
+        "roc_auc_ovr_std": 0.10612094951481507,
+        "roc_auc_valid_folds": 6
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.8,
+          "macro_f1": 0.7802197802197802,
+          "weighted_f1": 0.7802197802197803,
+          "precision_macro": 0.875,
+          "recall_macro": 0.7999999999999999,
+          "roc_auc_ovr": 0.8309333333333333,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "20Hz"
+        },
+        {
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.861111111111111,
+          "weighted_f1": 0.861111111111111,
+          "precision_macro": 0.9047619047619048,
+          "recall_macro": 0.8666666666666667,
+          "roc_auc_ovr": 0.9988,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "25Hz"
+        },
+        {
+          "accuracy": 0.7933333333333333,
+          "macro_f1": 0.7713611387690378,
+          "weighted_f1": 0.7713611387690378,
+          "precision_macro": 0.8724279835390947,
+          "recall_macro": 0.7933333333333333,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "30Hz"
+        },
+        {
+          "accuracy": 0.9,
+          "macro_f1": 0.8995448695354972,
+          "weighted_f1": 0.8995448695354971,
+          "precision_macro": 0.900628394644705,
+          "recall_macro": 0.8999999999999999,
+          "roc_auc_ovr": 0.9748666666666667,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "35Hz"
+        },
+        {
+          "accuracy": 0.68,
+          "macro_f1": 0.5841995841995843,
+          "weighted_f1": 0.5841995841995842,
+          "precision_macro": 0.836734693877551,
+          "recall_macro": 0.68,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "40Hz"
+        },
+        {
+          "accuracy": 0.6133333333333333,
+          "macro_f1": 0.5061728395061729,
+          "weighted_f1": 0.5061728395061729,
+          "precision_macro": 0.4386102403343783,
+          "recall_macro": 0.6133333333333334,
+          "roc_auc_ovr": 0.726,
+          "roc_auc_valid": true,
+          "encoder_max_abs_diff": 0.0,
+          "test_condition": "VS_0_40_0"
+        }
+      ]
+    },
+    "RandomForest_TL_LOCO": {
+      "summary": {
+        "n_folds": 6,
+        "accuracy_mean": 0.8300000000000001,
+        "accuracy_std": 0.10318986456114836,
+        "macro_f1_mean": 0.8090045077577231,
+        "macro_f1_std": 0.1388966938234676,
+        "weighted_f1_mean": 0.8090045077577231,
+        "weighted_f1_std": 0.13889669382346762,
+        "precision_macro_mean": 0.8222913260786577,
+        "precision_macro_std": 0.16588344537506808,
+        "recall_macro_mean": 0.8300000000000001,
+        "recall_macro_std": 0.1031898645611484,
+        "roc_auc_ovr_mean": 0.9280166666666668,
+        "roc_auc_ovr_std": 0.09946095036821306,
+        "roc_auc_valid_folds": 6
+      },
+      "per_fold": [
+        {
+          "test_condition": "20Hz",
+          "accuracy": 0.7866666666666666,
+          "macro_f1": 0.7858958918774254,
+          "weighted_f1": 0.7858958918774254,
+          "precision_macro": 0.7884199134199134,
+          "recall_macro": 0.7866666666666667,
+          "roc_auc_ovr": 0.9464,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "25Hz",
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.861111111111111,
+          "weighted_f1": 0.861111111111111,
+          "precision_macro": 0.9047619047619048,
+          "recall_macro": 0.8666666666666667,
+          "roc_auc_ovr": 0.9987333333333334,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "30Hz",
+          "accuracy": 0.8466666666666667,
+          "macro_f1": 0.8381022771266674,
+          "weighted_f1": 0.8381022771266673,
+          "precision_macro": 0.8949771689497718,
+          "recall_macro": 0.8466666666666667,
+          "roc_auc_ovr": 0.9108,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "35Hz",
+          "accuracy": 0.94,
+          "macro_f1": 0.9384563046405875,
+          "weighted_f1": 0.9384563046405875,
+          "precision_macro": 0.9454177897574124,
+          "recall_macro": 0.94,
+          "roc_auc_ovr": 0.9942666666666667,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "40Hz",
+          "accuracy": 0.9133333333333333,
+          "macro_f1": 0.9118434882853559,
+          "weighted_f1": 0.9118434882853558,
+          "precision_macro": 0.9312169312169312,
+          "recall_macro": 0.9133333333333334,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "VS_0_40_0",
+          "accuracy": 0.6266666666666667,
+          "macro_f1": 0.5186179735051916,
+          "weighted_f1": 0.5186179735051915,
+          "precision_macro": 0.468954248366013,
+          "recall_macro": 0.6266666666666666,
+          "roc_auc_ovr": 0.7179000000000001,
+          "roc_auc_valid": true
+        }
+      ]
+    },
+    "SVM_TL_LOCO": {
+      "summary": {
+        "n_folds": 6,
+        "accuracy_mean": 0.8322222222222222,
+        "accuracy_std": 0.15013162948839098,
+        "macro_f1_mean": 0.8067885706730866,
+        "macro_f1_std": 0.1860757499510479,
+        "weighted_f1_mean": 0.8067885706730866,
+        "weighted_f1_std": 0.1860757499510479,
+        "precision_macro_mean": 0.8312197612901912,
+        "precision_macro_std": 0.19321364978802932,
+        "recall_macro_mean": 0.8322222222222222,
+        "recall_macro_std": 0.15013162948839096,
+        "roc_auc_ovr_mean": 0.9567222222222221,
+        "roc_auc_ovr_std": 0.06176986460111032,
+        "roc_auc_valid_folds": 6
+      },
+      "per_fold": [
+        {
+          "test_condition": "20Hz",
+          "accuracy": 0.7933333333333333,
+          "macro_f1": 0.7916456632052963,
+          "weighted_f1": 0.7916456632052962,
+          "precision_macro": 0.7975747554085709,
+          "recall_macro": 0.7933333333333333,
+          "roc_auc_ovr": 0.9044666666666666,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "25Hz",
+          "accuracy": 0.9333333333333333,
+          "macro_f1": 0.9326599326599326,
+          "weighted_f1": 0.9326599326599326,
+          "precision_macro": 0.9444444444444445,
+          "recall_macro": 0.9333333333333332,
+          "roc_auc_ovr": 0.9975999999999999,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "30Hz",
+          "accuracy": 0.74,
+          "macro_f1": 0.6933600660455242,
+          "weighted_f1": 0.6933600660455242,
+          "precision_macro": 0.8539325842696629,
+          "recall_macro": 0.7400000000000001,
+          "roc_auc_ovr": 0.9963333333333333,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "35Hz",
+          "accuracy": 0.96,
+          "macro_f1": 0.9598554797270173,
+          "weighted_f1": 0.9598554797270173,
+          "precision_macro": 0.9642857142857143,
+          "recall_macro": 0.96,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "40Hz",
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "weighted_f1": 1.0,
+          "precision_macro": 1.0,
+          "recall_macro": 1.0,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "VS_0_40_0",
+          "accuracy": 0.5666666666666667,
+          "macro_f1": 0.46321028240074885,
+          "weighted_f1": 0.46321028240074885,
+          "precision_macro": 0.42708106933275375,
+          "recall_macro": 0.5666666666666667,
+          "roc_auc_ovr": 0.8419333333333334,
+          "roc_auc_valid": true
+        }
+      ]
+    }
+  },
+  "timestamp_utc": "2026-11-21T14:58:14.972733+00:00"
+}
