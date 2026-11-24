@@ -79,24 +79,33 @@ harmonized_vocabulary:
   count_unknown_target_classes_as_error_in_dg: true
   count_absent_target_class_predictions_as_error: true
 
-# 4. Recording-level split & normalization policies
+# 4. Recording-level & LOCO split and normalization policies
 protocols:
   DA:
-    split_unit: "recording_key"
+    da_split_mode: "loco_20pct"
+    legacy_split_mode_supported: "global_recording_20pct"
+    split_unit: "operating_condition_loco_with_20pct_recording_adaptation"
     adaptation_fraction_per_class: 0.20
-    test_fraction_per_class: 0.80
+    discarded_train_fraction_per_class: 0.80
+    test_fold_fraction: 1.00
     adaptation_val_fraction_within_adaptation: 0.00
+    target_loco_grouping:
+      CWRU_12k: "native_condition"
+      CWRU_48k: "by_severity"
+      PU: "native_condition"
     cwru_12k_normal_exception:
-      total_recordings: 8
+      loco_train_pool_recordings: 6
+      min_adaptation_recordings: 2
+      global_total_recordings: 8
       adaptation_recordings: 2
       test_recordings: 6
       split_adaptation_into_train_val: false
     cwru_48k_normal_exception:
-      calibration_mode: "external_related_domain_adaptation_normal"
+      calibration_mode: "external_cwru12k_normal_reference"
       reference_domain: "CWRU_12k"
-      reference_scope: "cwru_12k_adaptation_normal_recordings_only"
+      reference_scope: "cwru_12k_normal_recordings_only"
       forbid_cwru_12k_val_or_test_recordings: true
-    rms_reference_scope: "adaptation_normal_only"
+    rms_reference_scope: "fold_adaptation_normal_only"
     encoder_frozen: true
     head_initialization: "expand_from_source_head_by_canonical_name"
     epoch_and_hyperparameter_selection_scope: "source_val_only"
@@ -105,12 +114,12 @@ protocols:
     split_unit: "recording_key"
     source_val_fraction: 0.20
     target_test_fraction: 1.00
-    rms_reference_scope: "sources_only"
+    rms_reference_scope: "sources_only_plus_pu_healthy_baseline_subset"
     dg_source_normalization_mode: "per_source_rms"
     same_global_rms_ref_applied_to_sources_and_target: false
     unit_conversion_before_aggregation: "1 g = 9.80665 m/s^2"
     dg_rms_aggregation_mode: "geometric_mean_ms2"
-    dg_rms_formula: "RMS_global = exp(mean(log(RMS_ref_i_ms2)))"
+    dg_rms_formula: "RMS_global = exp(mean(log(RMS_ref_i_ms2))) over supervised sources (UORED, HUST, MFPT)"
     standard_scaler_scope: "source_train_only"
     encoder_frozen: true
     head_initialization: "trained_on_sources_only_no_expansion"
@@ -118,22 +127,32 @@ protocols:
     zero_target_statistics_enforced: true
     feature_modes:
       - "full_141"
-      - "invariant_126"
+    dg_target_calibration_mode_by_target:
+      CWRU_12k: "source_global_rms_ms2"
+      CWRU_48k: "source_global_rms_ms2"
+      PU: "healthy_baseline_subset_rms"
+    pu_healthy_calibration_recordings_per_condition: 2
+    target_loco_grouping:
+      CWRU_12k: "native_condition"
+      CWRU_48k: "by_severity"
+      PU: "native_condition"
     compatible_targets_141_features:
       - "CWRU_12k"
       - "CWRU_48k"
+      - "PU"
     compatible_targets_126_scale_invariant:
       - "CWRU_12k"
       - "CWRU_48k"
       - "PU"
-    blocked_targets_141_features_due_to_unit_mismatch:
-      PU:
-        physical_unit: "V"
-        source_reference_unit: "m/s^2"
-        status: "BLOCKED_INCOMPATIBLE_UNIT_VOLTS_VS_MS2"
-        resolution_paths:
-          - "126-feature scale-invariant ablation with dedicated 126-input TabNetPretrainer"
-          - "Verified accelerometer sensitivity calibration factor (V -> m/s^2)"
+    pu_healthy_baseline_calibration_policy:
+      physical_unit: "V"
+      calibration_mode: "healthy_baseline_subset_rms"
+      recordings_per_condition: 2
+      total_calibration_recordings: 8
+      total_calibration_windows: 32
+      strictly_normal_only: true
+      strictly_excluded_from_test: true
+      standard_scaler_stays_source_train_only: true
     self_supervised_pretraining_scope:
       partition: "pretrain_train (source_train + pretrain_only_train)"
       include_additional_unsupervised_source_classes:

@@ -1156,6 +1156,233 @@ def create_da_recording_split(
     return partitions, manifest
 
 
+@dataclass(frozen=True)
+class LOCODAFoldSplit:
+    """
+    Single fold partition for `LOCO-DA` (`da_split_mode="loco_20pct"`):
+      - `test_condition`: held-out operating condition or severity group $c_k$ (100% of its
+        recordings form `test_indices`).
+      - `train_conditions`: the remaining $K-1$ conditions ($C \\setminus \\{c_k\\}$).
+      - `adapt_indices`: 20% of recordings (`recording_key`) per present class sampled
+        strictly from the $K-1$ training conditions (`min_recordings=2` for `Normal` in `CWRU_12k`).
+      - `discarded_train_indices`: the remaining 80% of recordings in the $K-1$ training
+        conditions (unused during adaptation or testing).
+    """
+
+    fold_index: int
+    test_condition: str
+    train_conditions: Tuple[str, ...]
+    adapt_indices: Tuple[int, ...]
+    discarded_train_indices: Tuple[int, ...]
+    test_indices: Tuple[int, ...]
+    adapt_recording_keys: Tuple[str, ...]
+    discarded_train_recording_keys: Tuple[str, ...]
+    test_recording_keys: Tuple[str, ...]
+    recording_counts_by_class: Dict[str, Dict[str, int]]
+    window_counts_by_class: Dict[str, Dict[str, int]]
+    split_signature: str
+
+
+def create_loco_da_fold_splits(
+    records: Sequence[WindowRecord],
+    seed: int,
+    condition_group_labels: Optional[Sequence[str]] = None,
+    adapt_fraction: float = 0.20,
+    min_normal_recordings_cwru12k: int = 2,
+) -> List[LOCODAFoldSplit]:
+    """
+    Create Leave-One-Condition-Out Domain Adaptation (`LOCO-DA`) folds:
+      1. Partition `records` across the $K$ operating-condition / severity groups
+         (`condition_group_labels` or `r.condition`).
+      2. In each fold $k$, hold out 100% of recordings in group $c_k$ as `test_indices`.
+      3. Within the remaining $K-1$ groups ($C \\setminus \\{c_k\\}$), group recordings by
+         `harmonized_class` and sample 20% of `recording_key` units per class (`min_recordings=2`
+         for `Normal` in `CWRU_12k`) as `adapt_indices`, discarding the other 80% of the
+         $K-1$ pool (`discarded_train_indices`).
+      4. Assert zero overlap of condition groups, native conditions, recording keys,
+         and SHA-256 duplicate hashes between `adapt_indices` and `test_indices`.
+    """
+    if not (0.0 < adapt_fraction < 1.0):
+        raise ValueError("adapt_fraction must be in (0, 1).")
+
+    supervised_indices = [
+        idx for idx, r in enumerate(records) if r.harmonized_class_id is not None
+    ]
+    if not supervised_indices:
+        raise ValueError("No records with valid harmonized classes found for LOCO-DA split.")
+
+    datasets_in_records = sorted({records[i].dataset for i in supervised_indices})
+    ds_label = "|".join(datasets_in_records)
+
+    if condition_group_labels is not None:
+        if len(condition_group_labels) != len(records):
+            raise ValueError("condition_group_labels length must match records.")
+        groups = [str(g) for g in condition_group_labels]
+    else:
+        groups = [str(r.condition) for r in records]
+
+    unique_groups = sorted({groups[i] for i in supervised_indices})
+    if len(unique_groups) < 2:
+        raise ValueError(
+            f"LOCO-DA requires at least 2 distinct operating condition groups, got {unique_groups}."
+        )
+
+    folds: List[LOCODAFoldSplit] = []
+    for fold_idx, held_out_group in enumerate(unique_groups):
+        train_pool_indices = [
+            i for i in supervised_indices if groups[i] != held_out_group
+        ]
+        test_indices = sorted(
+            i for i in supervised_indices if groups[i] == held_out_group
+        )
+        train_conds = tuple(g for g in unique_groups if g != held_out_group)
+
+        cls_to_rec_wins: Dict[str, Dict[str, List[int]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for i in train_pool_indices:
+            rec = records[i]
+            assert rec.harmonized_class is not None
+            cls_to_rec_wins[rec.harmonized_class][rec.recording_key].append(i)
+
+        te_cls_to_rec_wins: Dict[str, Dict[str, List[int]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for i in test_indices:
+            rec = records[i]
+            assert rec.harmonized_class is not None
+            te_cls_to_rec_wins[rec.harmonized_class][rec.recording_key].append(i)
+
+        adapt_indices: List[int] = []
+        discarded_indices: List[int] = []
+        rec_counts_by_cls: Dict[str, Dict[str, int]] = {}
+        win_counts_by_cls: Dict[str, Dict[str, int]] = {}
+
+        for cls_name in sorted(cls_to_rec_wins.keys()):
+            rec_map = cls_to_rec_wins[cls_name]
+            unique_recs = sorted(rec_map.keys())
+            n_recs = len(unique_recs)
+            min_req = (
+                int(min_normal_recordings_cwru12k)
+                if (ds_label == "CWRU_12k" and cls_name == "Normal")
+                else 1
+            )
+            if n_recs < min_req:
+                raise InsufficientRecordingsError(
+                    f"LOCO-DA dataset '{ds_label}' fold '{held_out_group}' class '{cls_name}' "
+                    f"has only {n_recs} recordings in K-1 pool (< {min_req} required)."
+                )
+            n_adapt = min(n_recs, max(min_req, int(round(n_recs * adapt_fraction))))
+
+            token = f"LOCO_DA::{ds_label}::fold{fold_idx}_{held_out_group}::{cls_name}::{int(seed)}"
+            cls_seed = int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16)
+            rng = random.Random(cls_seed)
+            shuffled = list(unique_recs)
+            rng.shuffle(shuffled)
+
+            adapt_recs = sorted(shuffled[:n_adapt])
+            disc_recs = sorted(shuffled[n_adapt:])
+
+            cls_adapt_wins = [w for rk in adapt_recs for w in rec_map[rk]]
+            cls_disc_wins = [w for rk in disc_recs for w in rec_map[rk]]
+            adapt_indices.extend(cls_adapt_wins)
+            discarded_indices.extend(cls_disc_wins)
+
+            te_rec_map = te_cls_to_rec_wins.get(cls_name, {})
+            te_win_count = sum(len(v) for v in te_rec_map.values())
+            rec_counts_by_cls[cls_name] = {
+                "k_minus_1_pool": n_recs,
+                "adapt": len(adapt_recs),
+                "discarded_train": len(disc_recs),
+                "test": len(te_rec_map),
+            }
+            win_counts_by_cls[cls_name] = {
+                "k_minus_1_pool": len(cls_adapt_wins) + len(cls_disc_wins),
+                "adapt": len(cls_adapt_wins),
+                "discarded_train": len(cls_disc_wins),
+                "test": te_win_count,
+            }
+
+        adapt_tuple = tuple(sorted(adapt_indices))
+        disc_tuple = tuple(sorted(discarded_indices))
+        test_tuple = tuple(sorted(test_indices))
+
+        # Mandatory anti-leakage assertions across adapt, discarded_train, and test
+        assert_zero_recording_overlap(
+            records,
+            {
+                "adapt": adapt_tuple,
+                "discarded_train": disc_tuple,
+                "test": test_tuple,
+            },
+        )
+        adapt_groups = {groups[i] for i in adapt_tuple}
+        test_groups = {groups[i] for i in test_tuple}
+        if adapt_groups & test_groups:
+            raise AssertionError(
+                f"LOCO-DA condition group leakage in fold '{held_out_group}': "
+                f"{sorted(adapt_groups & test_groups)}"
+            )
+        adapt_raw_conds = {records[i].condition for i in adapt_tuple}
+        test_raw_conds = {records[i].condition for i in test_tuple}
+        if adapt_raw_conds & test_raw_conds:
+            raise AssertionError(
+                f"LOCO-DA raw condition leakage in fold '{held_out_group}': "
+                f"{sorted(adapt_raw_conds & test_raw_conds)}"
+            )
+        adapt_shas = {
+            records[i].recording_sha256
+            for i in adapt_tuple
+            if records[i].recording_sha256
+        }
+        test_shas = {
+            records[i].recording_sha256
+            for i in test_tuple
+            if records[i].recording_sha256
+        }
+        if adapt_shas & test_shas:
+            raise AssertionError(
+                f"LOCO-DA SHA-256 duplicate recording leakage in fold '{held_out_group}'!"
+            )
+
+        adapt_rec_keys = tuple(sorted({records[i].recording_key for i in adapt_tuple}))
+        disc_rec_keys = tuple(sorted({records[i].recording_key for i in disc_tuple}))
+        test_rec_keys = tuple(sorted({records[i].recording_key for i in test_tuple}))
+
+        sig_payload = json.dumps(
+            {
+                "protocol": "LOCO_DA",
+                "dataset": ds_label,
+                "fold_index": fold_idx,
+                "test_condition": held_out_group,
+                "seed": int(seed),
+                "adapt_recordings": list(adapt_rec_keys),
+                "test_recordings": list(test_rec_keys),
+            },
+            sort_keys=True,
+        )
+        split_sig = hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:16]
+
+        folds.append(
+            LOCODAFoldSplit(
+                fold_index=fold_idx,
+                test_condition=held_out_group,
+                train_conditions=train_conds,
+                adapt_indices=adapt_tuple,
+                discarded_train_indices=disc_tuple,
+                test_indices=test_tuple,
+                adapt_recording_keys=adapt_rec_keys,
+                discarded_train_recording_keys=disc_rec_keys,
+                test_recording_keys=test_rec_keys,
+                recording_counts_by_class=rec_counts_by_cls,
+                window_counts_by_class=win_counts_by_cls,
+                split_signature=split_sig,
+            )
+        )
+
+    return folds
+
+
 def create_source_recording_split(
     records: Sequence[WindowRecord],
     seed: int,
@@ -1784,18 +2011,38 @@ class DGRMSNormalizer:
         target_dataset: Optional[str] = None,
         target_unit: Optional[str] = None,
         feature_mode: str = "full_141",
+        target_calibration_rms_ref: Optional[float] = None,
     ) -> List[np.ndarray]:
         """
-        Normalize target domain windows in DG using `self.global_target_rms_ref` (which is in
-        `m/s^2` when `aggregation_mode in ("geometric_mean_ms2", "strict_check_geometric_ms2")`):
-          - If `target_dataset` or `target_unit` has physical unit `"V"` (`PU`) and
-            `feature_mode == "full_141"`, raises `IncomparableSourceRMSReferenceError`
-            because applying an `m/s^2` reference to a signal in Volts without a calibrated
-            sensor sensitivity factor (`V -> m/s^2`) is physically invalid (Pending Item 1).
-          - If `target_dataset` or `target_unit` has physical unit `"g"` (`CWRU_12k`, `CWRU_48k`)
-            and `self.aggregation_mode` is in `m/s^2`, converts the target waveform from `g`
-            to `m/s^2` (`* 9.80665`) before dividing by `global_target_rms_ref` (`m/s^2`).
+        Normalize target domain windows in DG:
+          - When `target_calibration_rms_ref` is provided (e.g., `PU` under
+            `healthy_baseline_subset_rms`, where `RMS_ref_PU` in Volts is computed from a
+            small deterministic healthy baseline subset strictly excluded from the test set),
+            divides the detrended target windows by `target_calibration_rms_ref`, mapping
+            the target into the dimensionless healthy-normalized scale (`V / V_rms`,
+            healthy == 1.0) matching `per_source_rms`.
+          - Otherwise uses `self.global_target_rms_ref` (in `m/s^2`):
+            * If `target_dataset` or `target_unit` has physical unit `"V"` (`PU`) and
+              `feature_mode == "full_141"`, raises `IncomparableSourceRMSReferenceError`.
+            * If `target_dataset` or `target_unit` has physical unit `"g"` (`CWRU_12k`, `CWRU_48k`)
+              and `self.aggregation_mode` is in `m/s^2`, converts `g -> m/s^2` (`* 9.80665`)
+              before dividing by `global_target_rms_ref`.
         """
+        if target_calibration_rms_ref is not None:
+            cal_val = float(target_calibration_rms_ref)
+            if cal_val <= 0.0 or not math.isfinite(cal_val):
+                raise ValueError(
+                    f"Invalid target_calibration_rms_ref: {target_calibration_rms_ref}"
+                )
+            denom = max(cal_val, EPSILON_RMS)
+            out_cal: List[np.ndarray] = []
+            for w in windows:
+                arr = np.asarray(w, dtype=np.float64).reshape(-1)
+                if self.apply_detrend:
+                    arr = np.asarray(detrend_linear_window(arr), dtype=np.float64)
+                out_cal.append((arr / denom).astype(np.float32))
+            return out_cal
+
         resolved_unit = (
             str(target_unit).strip()
             if target_unit is not None
@@ -1829,6 +2076,126 @@ class DGRMSNormalizer:
                 arr = np.asarray(detrend_linear_window(arr), dtype=np.float64)
             out.append((arr / denom).astype(np.float32))
         return out
+
+
+@dataclass(frozen=True)
+class PUDGHealthyCalibrationResult:
+    """
+    Holds the leak-free healthy baseline calibration subset for `PU` in `DG full_141`
+    (`dg_target_calibration_mode = "healthy_baseline_subset_rms"`):
+      - `rms_ref_pu`: scalar healthy RMS reference in Volts computed exclusively from
+        `calibration_indices`.
+      - `calibration_recording_keys`: the `2 * 4 = 8` healthy recording keys (`32` windows)
+        strictly excluded from the test set.
+      - `test_indices` / `test_recording_keys`: the remaining `6,444` windows (`1,615`
+        independent recording units) evaluated in DG global and LOCO-fold metrics.
+    """
+
+    target_dataset: str
+    calibration_mode: str
+    rms_ref_pu: float
+    recordings_per_condition: int
+    calibration_indices: Tuple[int, ...]
+    test_indices: Tuple[int, ...]
+    calibration_recording_keys: Tuple[str, ...]
+    test_recording_keys: Tuple[str, ...]
+    n_excluded_calibration_windows: int
+    n_remaining_test_windows: int
+
+
+def create_pu_dg_healthy_calibration_split(
+    records: Sequence[WindowRecord],
+    waveforms: Sequence[np.ndarray],
+    seed: int,
+    recordings_per_condition: int = 2,
+    apply_detrend: bool = True,
+) -> PUDGHealthyCalibrationResult:
+    """
+    Reserve `k = recordings_per_condition` (`2` by default -> `8` recordings / `32` windows
+    across `C1..C4`) strictly `Normal` (`Class_Normal / Class_26`) recordings from `PU`
+    via deterministic SHA-256 seeding to compute `rms_ref_pu` (in Volts), and exclude
+    100% of those calibration recordings from the test set.
+
+    Enforces via explicit assertions:
+      1. 100% of `calibration_indices` belong to `harmonized_class == "Normal"` (zero fault samples).
+      2. Absolute disjunction `set(calibration_recording_keys).isdisjoint(set(test_recording_keys))`.
+      3. Absolute disjunction `set(calibration_indices).isdisjoint(set(test_indices))`.
+    """
+    if len(records) != len(waveforms) or len(records) == 0:
+        raise ValueError("records and waveforms must have the same non-zero length.")
+    if recordings_per_condition < 1:
+        raise ValueError("recordings_per_condition must be >= 1.")
+
+    normal_by_cond: Dict[str, Dict[str, List[int]]] = defaultdict(lambda: defaultdict(list))
+    for idx, rec in enumerate(records):
+        if rec.harmonized_class == "Normal":
+            normal_by_cond[rec.condition][rec.recording_key].append(idx)
+
+    if not normal_by_cond:
+        raise ValueError("No Normal recordings found in target dataset for healthy calibration.")
+
+    calib_rec_keys_set: set[str] = set()
+    calib_indices_list: List[int] = []
+
+    for cond_name in sorted(normal_by_cond.keys()):
+        rec_map = normal_by_cond[cond_name]
+        unique_norm_keys = sorted(rec_map.keys())
+        if len(unique_norm_keys) <= recordings_per_condition:
+            raise InsufficientRecordingsError(
+                f"Condition '{cond_name}' has only {len(unique_norm_keys)} Normal recordings; "
+                f"need > {recordings_per_condition} so test retains Normal recordings."
+            )
+        token = f"PU_DG_CALIB::{int(seed)}::{cond_name}"
+        cond_seed = int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16)
+        rng = random.Random(cond_seed)
+        shuffled = list(unique_norm_keys)
+        rng.shuffle(shuffled)
+        chosen_keys = sorted(shuffled[: int(recordings_per_condition)])
+        for rk in chosen_keys:
+            calib_rec_keys_set.add(rk)
+            calib_indices_list.extend(rec_map[rk])
+
+    calib_indices = tuple(sorted(calib_indices_list))
+    test_indices = tuple(
+        idx for idx, rec in enumerate(records) if rec.recording_key not in calib_rec_keys_set
+    )
+
+    calib_rec_keys = tuple(sorted({records[i].recording_key for i in calib_indices}))
+    test_rec_keys = tuple(sorted({records[i].recording_key for i in test_indices}))
+
+    # Mandatory scientific protocol assertions
+    assert len(calib_indices) > 0, "Calibration subset cannot be empty."
+    assert all(
+        records[i].harmonized_class == "Normal" for i in calib_indices
+    ), "Fault sample detected in healthy baseline calibration subset!"
+    assert set(calib_rec_keys).isdisjoint(
+        set(test_rec_keys)
+    ), "Calibration recording key leaked into test set!"
+    assert set(calib_indices).isdisjoint(
+        set(test_indices)
+    ), "Calibration window index leaked into test set!"
+    assert len(calib_indices) + len(test_indices) == len(records)
+
+    det_waves: List[np.ndarray] = []
+    for i in calib_indices:
+        arr = np.asarray(waveforms[i], dtype=np.float64).reshape(-1)
+        if apply_detrend:
+            arr = np.asarray(detrend_linear_window(arr), dtype=np.float64)
+        det_waves.append(arr)
+    rms_ref_pu = float(compute_reference_rms(det_waves))
+
+    return PUDGHealthyCalibrationResult(
+        target_dataset=records[0].dataset,
+        calibration_mode="healthy_baseline_subset_rms",
+        rms_ref_pu=rms_ref_pu,
+        recordings_per_condition=int(recordings_per_condition),
+        calibration_indices=calib_indices,
+        test_indices=test_indices,
+        calibration_recording_keys=calib_rec_keys,
+        test_recording_keys=test_rec_keys,
+        n_excluded_calibration_windows=len(calib_indices),
+        n_remaining_test_windows=len(test_indices),
+    )
 
 
 def assess_source_rms_comparability(
@@ -3593,6 +3960,71 @@ def evaluate_variable_space_predictions(
 
 # Backward-compatible alias
 evaluate_five_class_predictions = evaluate_variable_space_predictions
+
+
+def evaluate_dg_predictions_by_loco_fold(
+    condition_groups: Sequence[str],
+    y_true: Sequence[int | str],
+    y_pred: Sequence[int | str],
+    head_class_names: Optional[Sequence[str]] = None,
+    y_proba: Optional[np.ndarray] = None,
+) -> Dict[str, Any]:
+    """
+    Zero-cost breakdown of Domain Generalization (DG) predictions across the target's
+    canonical LOCO folds (`CWRU_12k` by Load, `CWRU_48k` by `by_severity`, `PU` by
+    Condition `C1..C4`), allowing direct fold-by-fold and mean ± std comparison against
+    `LOCO-DA` and `TL` without retraining the DG model.
+    """
+    if len(condition_groups) != len(y_true) or len(y_true) == 0:
+        raise ValueError("condition_groups and y_true must have the same non-zero length.")
+
+    true_list = list(y_true)
+    pred_list = list(y_pred)
+    proba_arr = np.asarray(y_proba, dtype=np.float64) if y_proba is not None else None
+
+    unique_folds = sorted(set(str(g) for g in condition_groups))
+    per_fold: List[Dict[str, Any]] = []
+
+    for fold_idx, fold_name in enumerate(unique_folds):
+        idxs = [i for i, g in enumerate(condition_groups) if str(g) == fold_name]
+        f_true = [true_list[i] for i in idxs]
+        f_pred = [pred_list[i] for i in idxs]
+        f_prob = proba_arr[idxs] if proba_arr is not None else None
+        f_met = evaluate_variable_space_predictions(
+            y_true=f_true,
+            y_pred=f_pred,
+            head_class_names=head_class_names,
+            y_proba=f_prob,
+        )
+        f_met["fold_index"] = fold_idx
+        f_met["test_condition"] = fold_name
+        per_fold.append(f_met)
+
+    f1_vals = [float(f["macro_f1"]) for f in per_fold]
+    acc_vals = [float(f["accuracy"]) for f in per_fold]
+    bal_vals = [float(f["balanced_accuracy"]) for f in per_fold]
+    auc_vals = [
+        float(f["roc_auc_ovr"])
+        for f in per_fold
+        if f.get("roc_auc_valid") and f.get("roc_auc_ovr") is not None
+    ]
+
+    summary = {
+        "n_folds": len(per_fold),
+        "macro_f1_mean": float(np.mean(f1_vals)),
+        "macro_f1_std": float(np.std(f1_vals, ddof=0)),
+        "accuracy_mean": float(np.mean(acc_vals)),
+        "accuracy_std": float(np.std(acc_vals, ddof=0)),
+        "balanced_accuracy_mean": float(np.mean(bal_vals)),
+        "balanced_accuracy_std": float(np.std(bal_vals, ddof=0)),
+        "roc_auc_ovr_mean": float(np.mean(auc_vals)) if auc_vals else None,
+        "roc_auc_ovr_std": float(np.std(auc_vals, ddof=0)) if auc_vals else None,
+        "roc_auc_valid_folds": len(auc_vals),
+    }
+    return {
+        "summary": summary,
+        "per_fold": per_fold,
+    }
 
 
 # =============================================================================

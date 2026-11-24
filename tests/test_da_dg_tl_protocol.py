@@ -1413,6 +1413,214 @@ class TestDADGTLProtocol(unittest.TestCase):
             0,
         )
 
+    def test_26_pu_dg_full_141_healthy_baseline_calibration_and_loco_breakdown(self) -> None:
+        """
+        Test 26:
+        Verify `PU` under `DG full_141` with `healthy_baseline_subset_rms`:
+          - `create_pu_dg_healthy_calibration_split` selects `k = 2` Normal recordings
+            per condition (`8` recordings = `32` windows total across `C1..C4`) via
+            deterministic SHA-256 per seed.
+          - 100% of calibration recordings are `Normal` (`Class_26`).
+          - `set(calibration_recording_keys) & set(test_recording_keys) == set()`
+            (strict zero-leakage exclusion of the 8 calibration recordings from the
+            6,444 test windows).
+          - `DGRMSNormalizer.transform_target_windows` uses `target_calibration_rms_ref`
+            for Volts targets when provided and still raises `ValueError` if omitted.
+          - `evaluate_dg_predictions_by_loco_fold` breaks down the 6,444 test predictions
+            across the 4 PU conditions (`C1..C4`) with `sum(n_test_windows) == 6444`
+            and zero overlap with `calibration_recording_keys`.
+        """
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            IncomparableSourceRMSReferenceError,
+            create_pu_dg_healthy_calibration_split,
+            evaluate_dg_predictions_by_loco_fold,
+            fit_dg_rms_normalizer,
+            load_dataset_window_records,
+        )
+        from src.vibnet.evaluation.da_dg_tl_runner import resolve_unnormalized_dataset_root
+
+        unnorm_pu_root = resolve_unnormalized_dataset_root("PU", PROJECT_ROOT)
+        pu_recs, _ = load_dataset_window_records("PU", unnorm_pu_root, load_waveforms=False)
+        self.assertEqual(len(pu_recs), 6476)
+        rng_pu = np.random.default_rng(42)
+        pu_waves = [
+            rng_pu.normal(0.0, 0.29, size=(64,)).astype(np.float32)
+            for _ in range(len(pu_recs))
+        ]
+        pu_cond_names = (
+            "C1_1500rpm_0.7Nm_1000N",
+            "C2_900rpm_0.7Nm_1000N",
+            "C3_1500rpm_0.1Nm_1000N",
+            "C4_1500rpm_0.7Nm_400N",
+        )
+
+        for seed in (42, 123, 2026):
+            cal = create_pu_dg_healthy_calibration_split(
+                records=pu_recs,
+                waveforms=pu_waves,
+                seed=seed,
+                recordings_per_condition=2,
+            )
+            self.assertEqual(len(cal.calibration_recording_keys), 8)
+            self.assertEqual(cal.n_excluded_calibration_windows, 32)
+            self.assertEqual(cal.n_remaining_test_windows, 6444)
+            self.assertEqual(len(cal.test_indices), 6444)
+            self.assertGreater(cal.rms_ref_pu, 0.1)
+            self.assertEqual(
+                set(cal.calibration_recording_keys) & set(cal.test_recording_keys),
+                set(),
+            )
+            self.assertEqual(
+                set(cal.calibration_indices) & set(cal.test_indices),
+                set(),
+            )
+            self.assertTrue(
+                all(pu_recs[i].harmonized_class == "Normal" for i in cal.calibration_indices)
+            )
+            cond_counts = {
+                cond: len(
+                    {
+                        pu_recs[i].recording_key
+                        for i in cal.calibration_indices
+                        if pu_recs[i].condition == cond
+                    }
+                )
+                for cond in pu_cond_names
+            }
+            self.assertEqual(
+                cond_counts,
+                {c: 2 for c in pu_cond_names},
+            )
+
+        # Verify DGRMSNormalizer with target_calibration_rms_ref vs blocked without it
+        cal_42 = create_pu_dg_healthy_calibration_split(
+            pu_recs, pu_waves, seed=42, recordings_per_condition=2
+        )
+        dg_norm = fit_dg_rms_normalizer(
+            source_normal_windows={
+                "UORED": [pu_waves[0] * 5.85],
+                "HUST": [pu_waves[0] * 0.181],
+                "MFPT": [pu_waves[0] * 0.768],
+            },
+            source_units={"UORED": "m/s^2", "HUST": "m/s^2", "MFPT": "g"},
+            aggregation_mode="geometric_mean_ms2",
+            apply_detrend=True,
+        )
+        test_waves_4 = [pu_waves[i] for i in cal_42.test_indices[:4]]
+
+        with self.assertRaises(IncomparableSourceRMSReferenceError):
+            dg_norm.transform_target_windows(test_waves_4, target_dataset="PU")
+
+        norm_waves = dg_norm.transform_target_windows(
+            test_waves_4,
+            target_dataset="PU",
+            target_calibration_rms_ref=cal_42.rms_ref_pu,
+        )
+        self.assertEqual(len(norm_waves), 4)
+
+        # Verify zero-cost LOCO fold breakdown on the 6,444 PU test records
+        test_recs_42 = [pu_recs[i] for i in cal_42.test_indices]
+        cond_groups = [r.condition for r in test_recs_42]
+        y_true = [str(r.harmonized_class) for r in test_recs_42]
+        head_classes = ("Normal", "Ball", "Inner", "Outer", "Inner & Outer")
+        y_pred = [str(r.harmonized_class) for r in test_recs_42]
+        breakdown = evaluate_dg_predictions_by_loco_fold(
+            condition_groups=cond_groups,
+            y_true=y_true,
+            y_pred=y_pred,
+            head_class_names=head_classes,
+            y_proba=None,
+        )
+        self.assertEqual(breakdown["summary"]["n_folds"], 4)
+        self.assertEqual(
+            sum(f["n_test_samples"] for f in breakdown["per_fold"]),
+            6444,
+        )
+        self.assertAlmostEqual(float(breakdown["summary"]["macro_f1_mean"]), 1.0, places=6)
+
+    def test_27_loco_da_splits_cwru12k_cwru48k_severity_and_pu_zero_leakage(self) -> None:
+        """
+        Test 27:
+        Verify `create_loco_da_fold_splits` (`LOCO-DA` / `loco_20pct`):
+          - `CWRU_12k`: 4 Load folds (`Load_0..Load_3`); in every fold, `Normal` has
+            at least `min_normal_recordings_cwru12k = 2` recordings in adaptation, and
+            test/adapt/discarded_train recording sets are pairwise 100% disjoint.
+          - `CWRU_48k`: 3 `by_severity` folds (`Sev_0.007`, `Sev_0.014`, `Sev_0.021`),
+            matching `TL_LOCO`; zero fault severity or recording overlap between
+            adaptation (`K-1` severities) and test (held-out severity).
+          - `PU`: 4 native condition folds (`C1..C4`); duplicate SHA-256 recordings
+            never split across adaptation and test.
+        """
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            create_loco_da_fold_splits,
+            load_dataset_window_records,
+        )
+        from src.vibnet.evaluation.da_dg_tl_runner import (
+            resolve_tl_condition_group,
+            resolve_unnormalized_dataset_root,
+        )
+
+        # 1. CWRU_12k (4 Load folds)
+        c12_root = resolve_unnormalized_dataset_root("CWRU_12k", PROJECT_ROOT)
+        c12_recs, _ = load_dataset_window_records("CWRU_12k", c12_root, load_waveforms=False)
+        c12_folds = create_loco_da_fold_splits(
+            records=c12_recs,
+            seed=42,
+            adapt_fraction=0.20,
+            min_normal_recordings_cwru12k=2,
+        )
+        self.assertEqual(len(c12_folds), 4)
+        self.assertEqual(
+            [f.test_condition for f in c12_folds],
+            ["Load_0HP", "Load_1HP", "Load_2HP", "Load_3HP"],
+        )
+        for f in c12_folds:
+            self.assertEqual(f.recording_counts_by_class["Normal"]["adapt"], 2)
+            self.assertEqual(len(set(f.adapt_recording_keys) & set(f.test_recording_keys)), 0)
+            self.assertEqual(len(set(f.adapt_recording_keys) & set(f.discarded_train_recording_keys)), 0)
+            self.assertEqual(len(set(f.test_recording_keys) & set(f.discarded_train_recording_keys)), 0)
+
+        # 2. CWRU_48k (3 by_severity folds)
+        c48_root = resolve_unnormalized_dataset_root("CWRU_48k", PROJECT_ROOT)
+        c48_recs, _ = load_dataset_window_records("CWRU_48k", c48_root, load_waveforms=False)
+        c48_groups = [
+            resolve_tl_condition_group("CWRU_48k", r.condition, grouping_mode="by_severity")
+            for r in c48_recs
+        ]
+        c48_folds = create_loco_da_fold_splits(
+            records=c48_recs,
+            seed=42,
+            condition_group_labels=c48_groups,
+            adapt_fraction=0.20,
+        )
+        self.assertEqual(len(c48_folds), 3)
+        self.assertEqual([f.test_condition for f in c48_folds], ["Sev_0.007", "Sev_0.014", "Sev_0.021"])
+        for f in c48_folds:
+            for cls in ("Ball", "Inner", "Outer"):
+                self.assertGreaterEqual(f.recording_counts_by_class[cls]["adapt"], 3)
+            self.assertEqual(len(set(f.adapt_recording_keys) & set(f.test_recording_keys)), 0)
+
+        # 3. PU (4 Condition folds with SHA-256 duplicate grouping)
+        pu_root = resolve_unnormalized_dataset_root("PU", PROJECT_ROOT)
+        pu_recs, _ = load_dataset_window_records("PU", pu_root, load_waveforms=False)
+        pu_folds = create_loco_da_fold_splits(
+            records=pu_recs,
+            seed=42,
+            adapt_fraction=0.20,
+        )
+        self.assertEqual(len(pu_folds), 4)
+        self.assertEqual(
+            [f.test_condition for f in pu_folds],
+            [
+                "C1_1500rpm_0.7Nm_1000N",
+                "C2_900rpm_0.7Nm_1000N",
+                "C3_1500rpm_0.1Nm_1000N",
+                "C4_1500rpm_0.7Nm_400N",
+            ],
+        )
+        for f in pu_folds:
+            self.assertEqual(len(set(f.adapt_recording_keys) & set(f.test_recording_keys)), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

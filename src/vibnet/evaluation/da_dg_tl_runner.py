@@ -58,7 +58,10 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     build_recording_key,
     compute_hierarchical_source_balance,
     create_da_recording_split,
+    create_loco_da_fold_splits,
+    create_pu_dg_healthy_calibration_split,
     create_source_recording_split,
+    evaluate_dg_predictions_by_loco_fold,
     evaluate_variable_space_predictions,
     fit_da_rms_normalizer,
     fit_dg_rms_normalizer,
@@ -366,6 +369,7 @@ class MatrixExecutionContext:
         self._ims_capped_cache: Dict[Tuple[int, int], Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._raw_native_tl_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
         self._tl_fold_feature_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
+        self._loco_da_fold_feature_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
         self._source_bundle_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
         self._source_features_141_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
 
@@ -770,9 +774,26 @@ def execute_dg_job(
     target_unit = DATASET_PHYSICAL_UNITS.get(target_dataset, "unknown")
     feature_dim = 141 if feature_mode == "full_141" else 126
 
-    # Enforce physical unit block for PU ONLY under 141-feature DG;
-    # under invariant_126 (scale-invariant ablation), PU (Volts) is unblocked.
-    if feature_mode == "full_141" and target_unit.lower() in ("v", "volt", "volts", "voltage"):
+    dg_cfg = ctx.config.get("protocols", {}).get("DG", {})
+    dg_calib_map = dict(dg_cfg.get("dg_target_calibration_mode_by_target", {}))
+    target_calib_mode = str(dg_calib_map.get(target_dataset, "source_global_rms_ms2"))
+    pu_calib_k = int(dg_cfg.get("pu_healthy_calibration_recordings_per_condition", 2))
+    dg_loco_grouping = str(
+        dg_cfg.get("target_loco_grouping", {}).get(
+            target_dataset,
+            "by_severity" if target_dataset == "CWRU_48k" else "native_condition",
+        )
+    )
+
+    is_volts_target = target_unit.lower() in ("v", "volt", "volts", "voltage")
+
+    # Enforce physical unit block for Volts target (PU) ONLY when feature_mode == "full_141"
+    # AND healthy_baseline_subset_rms calibration is NOT enabled for that target.
+    if (
+        feature_mode == "full_141"
+        and is_volts_target
+        and target_calib_mode != "healthy_baseline_subset_rms"
+    ):
         blocked_payload = {
             "status": "BLOCKED_INCOMPATIBLE_UNIT",
             "protocol": "DG",
@@ -784,8 +805,7 @@ def execute_dg_job(
             "reason": (
                 f"Target '{target_dataset}' has physical unit '{target_unit}' (Volts), "
                 "which is incompatible with source RMS_global in m/s^2 without a verified "
-                "sensor sensitivity calibration factor. Blocked under full_141; use "
-                "invariant_126 scale-invariant ablation for DG on PU."
+                "sensor sensitivity calibration factor or healthy_baseline_subset_rms."
             ),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         }
@@ -801,12 +821,62 @@ def execute_dg_job(
     scaler = bundle["scaler"]
     dg_source_norm_mode = bundle["dg_source_norm_mode"]
 
-    tgt_recs, tgt_waves = ctx.get_harmonized_dataset(target_dataset)
-    tgt_norm_waves = dg_norm.transform_target_windows(
-        windows=tgt_waves,
-        target_dataset=target_dataset,
-        feature_mode=feature_mode,
-    )
+    # Snapshot scaler mean/scale to assert it stays 100% source_train-only
+    scaler_mean_before = scaler.mean_.copy()
+    scaler_scale_before = scaler.scale_.copy()
+
+    tgt_recs_all, tgt_waves_all = ctx.get_harmonized_dataset(target_dataset)
+    pu_calib_metadata: Optional[Dict[str, Any]] = None
+
+    if (
+        feature_mode == "full_141"
+        and is_volts_target
+        and target_calib_mode == "healthy_baseline_subset_rms"
+    ):
+        calib_res = create_pu_dg_healthy_calibration_split(
+            records=tgt_recs_all,
+            waveforms=tgt_waves_all,
+            seed=int(seed),
+            recordings_per_condition=pu_calib_k,
+            apply_detrend=True,
+        )
+        # Mandatory protocol assertions
+        assert all(
+            tgt_recs_all[i].harmonized_class == "Normal"
+            for i in calib_res.calibration_indices
+        ), "Non-Normal sample in PU DG healthy calibration subset!"
+        assert set(calib_res.calibration_recording_keys).isdisjoint(
+            set(calib_res.test_recording_keys)
+        ), "PU DG calibration recording key leaked into test set!"
+
+        tgt_recs = [tgt_recs_all[i] for i in calib_res.test_indices]
+        tgt_waves = [tgt_waves_all[i] for i in calib_res.test_indices]
+        tgt_norm_waves = dg_norm.transform_target_windows(
+            windows=tgt_waves,
+            target_dataset=target_dataset,
+            feature_mode=feature_mode,
+            target_calibration_rms_ref=calib_res.rms_ref_pu,
+        )
+        pu_calib_metadata = {
+            "dg_target_calibration_mode": "healthy_baseline_subset_rms",
+            "recordings_per_condition": int(calib_res.recordings_per_condition),
+            "n_calibration_recordings": len(calib_res.calibration_recording_keys),
+            "calibration_recording_keys": list(calib_res.calibration_recording_keys),
+            "n_excluded_calibration_windows": int(calib_res.n_excluded_calibration_windows),
+            "n_remaining_test_windows": int(calib_res.n_remaining_test_windows),
+            "rms_ref_pu": float(calib_res.rms_ref_pu),
+            "strictly_normal_only": True,
+            "strictly_disjoint_from_test": True,
+        }
+    else:
+        tgt_recs = list(tgt_recs_all)
+        tgt_waves = list(tgt_waves_all)
+        tgt_norm_waves = dg_norm.transform_target_windows(
+            windows=tgt_waves,
+            target_dataset=target_dataset,
+            feature_mode=feature_mode,
+        )
+
     X_tgt_141 = _extract_141_features_checked(tgt_norm_waves, target_dataset)
     X_tgt_selected = select_feature_subset_for_ablation(
         X_tgt_141,
@@ -814,7 +884,15 @@ def execute_dg_job(
         expected_checkpoint_input_dim=feature_dim,
     )
     X_tgt_scaled = scaler.transform(X_tgt_selected).astype(np.float32)
+    assert np.array_equal(scaler.mean_, scaler_mean_before) and np.array_equal(
+        scaler.scale_, scaler_scale_before
+    ), "StandardScaler was mutated during target evaluation!"
+
     y_tgt_true = [str(r.harmonized_class) for r in tgt_recs]
+    eval_cond_groups = [
+        resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=dg_loco_grouping)
+        for r in tgt_recs
+    ]
 
     # TabNet DG evaluation (frozen encoder, unexpanded source head)
     pred_ids, probs, pred_names = predict_with_variable_class_head(
@@ -828,10 +906,19 @@ def execute_dg_job(
         head_class_names=head_ckpt.class_names,
         y_proba=probs,
     )
+    tabnet_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
+        condition_groups=eval_cond_groups,
+        y_true=y_tgt_true,
+        y_pred=pred_ids,
+        head_class_names=head_ckpt.class_names,
+        y_proba=probs,
+    )
 
     models_results: Dict[str, Any] = {
         "TabNet_DG": {
             "metrics": tabnet_metrics,
+            "loco_grouping_mode": dg_loco_grouping,
+            "loco_fold_breakdown": tabnet_loco_breakdown,
             "head_classes": list(head_ckpt.class_names),
             "head_output_dim": int(head_ckpt.num_classes),
             "selected_epoch": int(head_ckpt.selected_epoch),
@@ -858,8 +945,17 @@ def execute_dg_job(
                 y_source_train=y_src_tr,
                 source_sample_weights=w_src_tr,
             )
+            clf_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
+                condition_groups=eval_cond_groups,
+                y_true=y_tgt_true,
+                y_pred=res.y_pred_canonical_ids,
+                head_class_names=res.head_class_names,
+                y_proba=res.y_proba_head,
+            )
             models_results[f"{clf_name}_DG_SourceOnly"] = {
                 "metrics": res.metrics,
+                "loco_grouping_mode": dg_loco_grouping,
+                "loco_fold_breakdown": clf_loco_breakdown,
                 "head_classes": list(res.head_class_names),
                 "hyperparameters": res.hyperparameters,
             }
@@ -882,30 +978,46 @@ def execute_dg_job(
         ckpt_dir / f"source_head_{source_config_id}_{feature_mode}_seed{seed}.pt",
     )
     _save_split_manifest_files(bundle["src_manifest"], job_dir, "source_split_manifest")
+    if pu_calib_metadata is not None:
+        atomic_write_json(job_dir / "pu_dg_healthy_calibration_manifest.json", pu_calib_metadata)
 
     elapsed = round(time.time() - t0, 3)
     same_global_applied = bool(dg_source_norm_mode == "global_rms" and feature_mode == "full_141")
+    dg_rms_dict: Dict[str, Any] = {
+        "dg_source_normalization_mode": dg_source_norm_mode,
+        "dg_target_calibration_mode": (
+            "healthy_baseline_subset_rms"
+            if pu_calib_metadata is not None
+            else "source_global_rms_ms2"
+        ),
+        "global_rms_ref_ms2": float(dg_norm.global_target_rms_ref),
+        "source_rms_refs_ms2": dg_norm.source_rms_refs_ms2,
+        "source_self_rms_native": bundle.get("source_self_rms", {}),
+        "target_unit": target_unit,
+        "same_global_rms_ref_applied_to_sources_and_target": same_global_applied,
+        "target_statistics_used": False,
+        "standard_scaler_scope": "source_train_only",
+    }
+    if pu_calib_metadata is not None:
+        dg_rms_dict.update(pu_calib_metadata)
+
     result_payload = {
         "status": "COMPLETED",
         "protocol": "DG",
         "feature_mode": feature_mode,
         "source_config": source_config_id,
         "sources": list(SOURCE_CONFIGS[source_config_id]),
+        "pretrain_sources": list(
+            PRETRAIN_SOURCE_CONFIGS.get(source_config_id, SOURCE_CONFIGS[source_config_id])
+        ),
         "target": target_dataset,
+        "loco_grouping_mode": dg_loco_grouping,
         "seed": int(seed),
         "feature_dimension": feature_dim,
         "balance_mode": bundle.get("balance_mode", ""),
         "elapsed_seconds": elapsed,
         "shared_pretrainer_zip": bundle["shared_pretrainer_zip"],
-        "dg_rms_normalization": {
-            "dg_source_normalization_mode": dg_source_norm_mode,
-            "global_rms_ref_ms2": float(dg_norm.global_target_rms_ref),
-            "source_rms_refs_ms2": dg_norm.source_rms_refs_ms2,
-            "source_self_rms_native": bundle.get("source_self_rms", {}),
-            "target_unit": target_unit,
-            "same_global_rms_ref_applied_to_sources_and_target": same_global_applied,
-            "target_statistics_used": False,
-        },
+        "dg_rms_normalization": dg_rms_dict,
         "pretrain_audit": bundle["pretrain_audit"],
         "source_val_metrics": bundle["source_val_metrics"],
         "models": models_results,
@@ -924,8 +1036,15 @@ def execute_dg_job(
             "seed": int(seed),
             "elapsed_seconds": elapsed,
             "tabnet_macro_f1": float(tabnet_metrics["macro_f1"]),
+            "tabnet_loco_macro_f1_mean": float(
+                tabnet_loco_breakdown["summary"]["macro_f1_mean"]
+            ),
             "models_macro_f1": {
                 m_name: float(m_data["metrics"]["macro_f1"])
+                for m_name, m_data in models_results.items()
+            },
+            "models_loco_macro_f1_mean": {
+                m_name: float(m_data["loco_fold_breakdown"]["summary"]["macro_f1_mean"])
                 for m_name, m_data in models_results.items()
             },
             "timestamp_utc": result_payload["timestamp_utc"],
@@ -939,6 +1058,384 @@ def execute_dg_job(
 # =============================================================================
 
 
+def _aggregate_da_loco_fold_metrics(fold_metrics: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Aggregate variable-space evaluation dictionaries across $K$ `LOCO-DA` folds,
+    providing both top-level mean keys (`macro_f1`, `accuracy`, `balanced_accuracy`,
+    `roc_auc_ovr`, `roc_auc_valid`) for seamless compatibility with `metrics.json`
+    and `export_da_dg_tl_report.py`, and explicit `*_mean` / `*_std` statistics.
+    """
+    f1_vals = [float(f["macro_f1"]) for f in fold_metrics]
+    f1_ph_vals = [float(f.get("macro_f1_including_phantom_classes", f["macro_f1"])) for f in fold_metrics]
+    acc_vals = [float(f["accuracy"]) for f in fold_metrics]
+    bal_vals = [float(f["balanced_accuracy"]) for f in fold_metrics]
+    auc_vals = [
+        float(f["roc_auc_ovr"])
+        for f in fold_metrics
+        if f.get("roc_auc_valid") and f.get("roc_auc_ovr") is not None
+    ]
+    out_of_tgt_total = sum(int(f.get("out_of_target_prediction_count", 0)) for f in fold_metrics)
+    n_test_total = sum(int(f.get("n_test_samples", 0)) for f in fold_metrics)
+
+    return {
+        "n_folds": len(fold_metrics),
+        "macro_f1": float(np.mean(f1_vals)),
+        "macro_f1_mean": float(np.mean(f1_vals)),
+        "macro_f1_std": float(np.std(f1_vals, ddof=0)),
+        "macro_f1_including_phantom_classes": float(np.mean(f1_ph_vals)),
+        "accuracy": float(np.mean(acc_vals)),
+        "accuracy_mean": float(np.mean(acc_vals)),
+        "accuracy_std": float(np.std(acc_vals, ddof=0)),
+        "balanced_accuracy": float(np.mean(bal_vals)),
+        "balanced_accuracy_mean": float(np.mean(bal_vals)),
+        "balanced_accuracy_std": float(np.std(bal_vals, ddof=0)),
+        "roc_auc_ovr": float(np.mean(auc_vals)) if auc_vals else None,
+        "roc_auc_ovr_mean": float(np.mean(auc_vals)) if auc_vals else None,
+        "roc_auc_ovr_std": float(np.std(auc_vals, ddof=0)) if auc_vals else None,
+        "roc_auc_valid": len(auc_vals) > 0,
+        "roc_auc_valid_folds": len(auc_vals),
+        "out_of_target_prediction_count": out_of_tgt_total,
+        "n_test_samples": n_test_total,
+    }
+
+
+def _execute_loco_da_job(
+    ctx: MatrixExecutionContext,
+    bundle: Dict[str, Any],
+    source_config_id: str,
+    target_dataset: str,
+    seed: int,
+    job_dir: Path,
+    include_classical: bool = True,
+    max_loco_folds: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    Execute `LOCO-DA` (`da_split_mode="loco_20pct"`) across the target's $K$ LOCO folds:
+      - `CWRU_12k`: 4 Load folds (`Load_0HP..Load_3HP`), `min_recordings=2` for `Normal`.
+      - `CWRU_48k`: 3 `by_severity` folds (`Sev_0.007, Sev_0.014, Sev_0.021`), calibrated
+        via `external_cwru12k_normal_reference`.
+      - `PU`: 4 Condition folds (`C1..C4`), respecting SHA-256 duplicate recording groups.
+    """
+    t0 = time.time()
+    pretrainer = bundle["pretrainer"]
+    source_head_ckpt = bundle["source_head_ckpt"]
+    source_scaler = bundle["scaler"]
+
+    da_cfg = ctx.config.get("protocols", {}).get("DA", {})
+    grouping_mode = str(
+        da_cfg.get("target_loco_grouping", {}).get(
+            target_dataset,
+            "by_severity" if target_dataset == "CWRU_48k" else "native_condition",
+        )
+    )
+    min_norm_c12 = int(
+        da_cfg.get("cwru_12k_normal_exception", {}).get("min_adaptation_recordings", 2)
+    )
+
+    tgt_recs, tgt_waves = ctx.get_harmonized_dataset(target_dataset)
+    cond_groups = [
+        resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=grouping_mode)
+        for r in tgt_recs
+    ]
+    all_folds = create_loco_da_fold_splits(
+        records=tgt_recs,
+        seed=int(seed),
+        condition_group_labels=cond_groups,
+        adapt_fraction=0.20,
+        min_normal_recordings_cwru12k=min_norm_c12,
+    )
+    selected_folds = (
+        all_folds[: int(max_loco_folds)] if max_loco_folds is not None else all_folds
+    )
+
+    # Pre-fetch CWRU_12k normal reference windows if needed for CWRU_48k
+    c12_norm_waves: Optional[List[np.ndarray]] = None
+    c12_norm_rec_keys: Optional[List[str]] = None
+    if target_dataset == "CWRU_48k":
+        c12_recs, c12_waves = ctx.get_harmonized_dataset("CWRU_12k")
+        c12_norm_idxs = [
+            i for i, r in enumerate(c12_recs) if r.harmonized_class == "Normal"
+        ]
+        c12_norm_waves = [c12_waves[i] for i in c12_norm_idxs]
+        c12_norm_rec_keys = sorted({c12_recs[i].recording_key for i in c12_norm_idxs})
+
+    per_model_folds: Dict[str, List[Dict[str, Any]]] = {
+        "TabNet_DA_ExpandedHead": [],
+    }
+    if include_classical:
+        per_model_folds["RandomForest_DA_TargetOnly20"] = []
+        per_model_folds["RandomForest_DA_SourcePlusTarget20"] = []
+        per_model_folds["SVM_DA_TargetOnly20"] = []
+        per_model_folds["SVM_DA_SourcePlusTarget20"] = []
+
+    fold_manifests: List[Dict[str, Any]] = []
+    ckpt_dir = job_dir / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    da_fixed_epochs = max(10, int(source_head_ckpt.selected_epoch))
+    bs = int(ctx.hp.get("batch_size", 64))
+
+    sup_tr_idxs = list(bundle["src_partitions"]["source_train"])
+    X_src_tr_raw = bundle["X_source_141"][sup_tr_idxs]
+    y_src_tr = bundle["y_sup_train"]
+    w_src_tr = bundle["bal_res"].sample_weights
+
+    last_da_head_ckpt = None
+
+    for fold in selected_folds:
+        adapt_idxs = list(fold.adapt_indices)
+        test_idxs = list(fold.test_indices)
+
+        # Anti-leakage verification between fold adaptation (from K-1 conditions) and test fold c_k
+        assert set(fold.adapt_recording_keys).isdisjoint(
+            set(fold.test_recording_keys)
+        ), f"LOCO-DA recording leakage in fold {fold.test_condition}!"
+        assert {cond_groups[i] for i in adapt_idxs}.isdisjoint(
+            {cond_groups[i] for i in test_idxs}
+        ), f"LOCO-DA condition group leakage in fold {fold.test_condition}!"
+
+        cache_key = (target_dataset, grouping_mode, int(seed), int(fold.fold_index))
+        if cache_key in ctx._loco_da_fold_feature_cache:
+            f_pack = ctx._loco_da_fold_feature_cache[cache_key]
+            X_adapt_raw = f_pack["X_adapt_raw"]
+            X_test_raw = f_pack["X_test_raw"]
+            da_norm = f_pack["da_norm"]
+        else:
+            if target_dataset == "CWRU_48k":
+                da_norm = fit_da_rms_normalizer(
+                    records=tgt_recs,
+                    windows=tgt_waves,
+                    adapt_indices=adapt_idxs,
+                    test_indices=test_idxs,
+                    apply_detrend=True,
+                    cross_reference_normal_windows=c12_norm_waves,
+                    cross_reference_recording_keys=c12_norm_rec_keys,
+                    cross_reference_domain="CWRU_12k",
+                )
+            else:
+                da_norm = fit_da_rms_normalizer(
+                    records=tgt_recs,
+                    windows=tgt_waves,
+                    adapt_indices=adapt_idxs,
+                    test_indices=test_idxs,
+                    apply_detrend=True,
+                )
+            adapt_norm_waves = da_norm.transform_windows([tgt_waves[i] for i in adapt_idxs])
+            test_norm_waves = da_norm.transform_windows([tgt_waves[i] for i in test_idxs])
+            X_adapt_raw = _extract_141_features_checked(adapt_norm_waves, target_dataset)
+            X_test_raw = _extract_141_features_checked(test_norm_waves, target_dataset)
+            ctx._loco_da_fold_feature_cache[cache_key] = {
+                "X_adapt_raw": X_adapt_raw,
+                "X_test_raw": X_test_raw,
+                "da_norm": da_norm,
+            }
+
+        y_adapt = [str(tgt_recs[i].harmonized_class) for i in adapt_idxs]
+        y_test = [str(tgt_recs[i].harmonized_class) for i in test_idxs]
+
+        X_adapt_scaled = source_scaler.transform(X_adapt_raw).astype(np.float32)
+        X_test_scaled = source_scaler.transform(X_test_raw).astype(np.float32)
+
+        # Protect BatchNorm / DataLoader against single-sample remainder on adaptation
+        if len(X_adapt_scaled) > bs and (len(X_adapt_scaled) % bs == 1):
+            X_tr_list, y_tr_list, _ = trim_single_remainder_sample(
+                X_adapt_scaled.tolist(),
+                y_adapt,
+                batch_size=bs,
+                seed=int(seed) + int(fold.fold_index),
+            )
+            X_adapt_fit = np.asarray(X_tr_list, dtype=np.float32)
+            y_adapt_fit = [str(c) for c in y_tr_list]
+        else:
+            X_adapt_fit = X_adapt_scaled
+            y_adapt_fit = y_adapt
+
+        da_head_ckpt = train_variable_class_head_with_frozen_tabnet_encoder(
+            pretrained_tabnet=pretrainer,
+            X_train_scaled=X_adapt_fit,
+            y_train=y_adapt_fit,
+            seed=int(seed),
+            init_head_checkpoint=source_head_ckpt,
+            expand_for_target_classes=True,
+            target_dataset=target_dataset,
+            source_config_id=source_config_id,
+            fixed_epochs=da_fixed_epochs,
+            batch_size=bs,
+            lr=float(ctx.hp.get("lr_head_da", 0.005)),
+        )
+        assert da_head_ckpt.encoder_param_max_abs_diff == 0.0
+        assert da_head_ckpt.encoder_buffer_max_abs_diff == 0.0
+        last_da_head_ckpt = da_head_ckpt
+
+        pred_ids, probs, _ = predict_with_variable_class_head(
+            pretrained_tabnet=pretrainer,
+            head_checkpoint=da_head_ckpt,
+            X_test_scaled=X_test_scaled,
+        )
+        fold_tn_met = evaluate_variable_space_predictions(
+            y_true=y_test,
+            y_pred=pred_ids,
+            head_class_names=da_head_ckpt.class_names,
+            y_proba=probs,
+        )
+        fold_tn_met["fold_index"] = fold.fold_index
+        fold_tn_met["test_condition"] = fold.test_condition
+        per_model_folds["TabNet_DA_ExpandedHead"].append(fold_tn_met)
+
+        torch.save(
+            {
+                "fold_index": fold.fold_index,
+                "test_condition": fold.test_condition,
+                "latent_dim": da_head_ckpt.latent_dim,
+                "class_names": da_head_ckpt.class_names,
+                "head_state_dict": da_head_ckpt.head_state_dict,
+                "transferred_from_source_classes": da_head_ckpt.transferred_from_source_classes,
+                "introduced_by_expansion_classes": da_head_ckpt.introduced_by_expansion_classes,
+                "learned_during_adaptation_classes": da_head_ckpt.learned_during_adaptation_classes,
+                "encoder_param_max_abs_diff": da_head_ckpt.encoder_param_max_abs_diff,
+                "encoder_buffer_max_abs_diff": da_head_ckpt.encoder_buffer_max_abs_diff,
+            },
+            ckpt_dir
+            / f"da_expanded_head_{source_config_id}_to_{target_dataset}_fold{fold.fold_index}_{fold.test_condition}_seed{seed}.pt",
+        )
+
+        if include_classical:
+            for clf_name in ("RandomForest", "SVM"):
+                res_to = train_eval_classical_da_dg_baseline(
+                    protocol="DA",
+                    variant="Target-Only 20%",
+                    model_name=clf_name,
+                    X_test_raw=X_test_raw,
+                    y_test=y_test,
+                    seed=int(seed),
+                    X_target_adapt_raw=X_adapt_raw,
+                    y_target_adapt=y_adapt,
+                )
+                m_to = dict(res_to.metrics)
+                m_to["fold_index"] = fold.fold_index
+                m_to["test_condition"] = fold.test_condition
+                per_model_folds[f"{clf_name}_DA_TargetOnly20"].append(m_to)
+
+                res_st = train_eval_classical_da_dg_baseline(
+                    protocol="DA",
+                    variant="Source + Target 20%",
+                    model_name=clf_name,
+                    X_test_raw=X_test_raw,
+                    y_test=y_test,
+                    seed=int(seed),
+                    X_source_train_raw=X_src_tr_raw,
+                    y_source_train=y_src_tr,
+                    source_sample_weights=w_src_tr,
+                    X_target_adapt_raw=X_adapt_raw,
+                    y_target_adapt=y_adapt,
+                )
+                m_st = dict(res_st.metrics)
+                m_st["fold_index"] = fold.fold_index
+                m_st["test_condition"] = fold.test_condition
+                per_model_folds[f"{clf_name}_DA_SourcePlusTarget20"].append(m_st)
+
+        fold_manifests.append(
+            {
+                "fold_index": fold.fold_index,
+                "test_condition": fold.test_condition,
+                "train_conditions": list(fold.train_conditions),
+                "split_signature": fold.split_signature,
+                "n_adapt_recordings": len(fold.adapt_recording_keys),
+                "n_discarded_train_recordings": len(fold.discarded_train_recording_keys),
+                "n_test_recordings": len(fold.test_recording_keys),
+                "n_adapt_windows": len(adapt_idxs),
+                "n_test_windows": len(test_idxs),
+                "recording_counts_by_class": fold.recording_counts_by_class,
+                "window_counts_by_class": fold.window_counts_by_class,
+                "rms_ref": float(da_norm.rms_ref),
+                "rms_calibration_mode": da_norm.calibration_mode,
+                "rms_reference_domain": da_norm.reference_domain,
+            }
+        )
+
+    assert last_da_head_ckpt is not None
+    models_results: Dict[str, Any] = {}
+    for m_name, f_list in per_model_folds.items():
+        agg_met = _aggregate_da_loco_fold_metrics(f_list)
+        entry: Dict[str, Any] = {
+            "metrics": agg_met,
+            "loco_summary": agg_met,
+            "per_fold": f_list,
+        }
+        if m_name == "TabNet_DA_ExpandedHead":
+            entry.update(
+                {
+                    "head_classes": list(last_da_head_ckpt.class_names),
+                    "head_output_dim": int(last_da_head_ckpt.num_classes),
+                    "transferred_from_source_classes": list(
+                        last_da_head_ckpt.transferred_from_source_classes
+                    ),
+                    "introduced_by_expansion_classes": list(
+                        last_da_head_ckpt.introduced_by_expansion_classes
+                    ),
+                    "learned_during_adaptation_classes": list(
+                        last_da_head_ckpt.learned_during_adaptation_classes
+                    ),
+                    "fixed_epochs_from_source": int(da_fixed_epochs),
+                    "encoder_param_max_abs_diff": float(
+                        last_da_head_ckpt.encoder_param_max_abs_diff
+                    ),
+                    "encoder_buffer_max_abs_diff": float(
+                        last_da_head_ckpt.encoder_buffer_max_abs_diff
+                    ),
+                }
+            )
+        models_results[m_name] = entry
+
+    _save_split_manifest_files(bundle["src_manifest"], job_dir, "source_split_manifest")
+    atomic_write_json(job_dir / "loco_da_folds_manifest.json", fold_manifests)
+
+    elapsed = round(time.time() - t0, 3)
+    tabnet_macro_f1 = float(models_results["TabNet_DA_ExpandedHead"]["metrics"]["macro_f1"])
+    result_payload = {
+        "status": "COMPLETED",
+        "protocol": "DA",
+        "da_split_mode": "loco_20pct",
+        "loco_grouping_mode": grouping_mode,
+        "n_loco_folds_executed": len(selected_folds),
+        "n_loco_folds_total_available": len(all_folds),
+        "source_config": source_config_id,
+        "sources": list(SOURCE_CONFIGS[source_config_id]),
+        "pretrain_sources": list(
+            PRETRAIN_SOURCE_CONFIGS.get(source_config_id, SOURCE_CONFIGS[source_config_id])
+        ),
+        "target": target_dataset,
+        "seed": int(seed),
+        "feature_dimension": 141,
+        "elapsed_seconds": elapsed,
+        "shared_pretrainer_zip": bundle["shared_pretrainer_zip"],
+        "loco_da_folds_summary": fold_manifests,
+        "models": models_results,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    atomic_write_json(job_dir / "metrics.json", result_payload)
+    atomic_write_json(
+        job_dir / "COMPLETED.json",
+        {
+            "status": "COMPLETED",
+            "protocol": "DA",
+            "da_split_mode": "loco_20pct",
+            "loco_grouping_mode": grouping_mode,
+            "n_loco_folds_executed": len(selected_folds),
+            "source_config": source_config_id,
+            "target": target_dataset,
+            "seed": int(seed),
+            "elapsed_seconds": elapsed,
+            "tabnet_macro_f1": tabnet_macro_f1,
+            "models_macro_f1": {
+                m_name: float(m_data["metrics"]["macro_f1"])
+                for m_name, m_data in models_results.items()
+            },
+            "timestamp_utc": result_payload["timestamp_utc"],
+        },
+    )
+    return result_payload
+
+
 def execute_da_job(
     ctx: MatrixExecutionContext,
     source_config_id: str,
@@ -946,11 +1443,29 @@ def execute_da_job(
     seed: int,
     job_dir: Path,
     include_classical: bool = True,
+    max_loco_folds: Optional[int] = None,
 ) -> Dict[str, Any]:
     t0 = time.time()
     job_dir.mkdir(parents=True, exist_ok=True)
 
     bundle = ctx.get_or_build_source_bundle("DA", source_config_id, int(seed))
+    da_split_mode = str(
+        ctx.config.get("protocols", {})
+        .get("DA", {})
+        .get("da_split_mode", "loco_20pct")
+    )
+    if da_split_mode == "loco_20pct":
+        return _execute_loco_da_job(
+            ctx=ctx,
+            bundle=bundle,
+            source_config_id=source_config_id,
+            target_dataset=target_dataset,
+            seed=int(seed),
+            job_dir=job_dir,
+            include_classical=include_classical,
+            max_loco_folds=max_loco_folds,
+        )
+
     pretrainer = bundle["pretrainer"]
     source_head_ckpt = bundle["source_head_ckpt"]
     source_scaler = bundle["scaler"]

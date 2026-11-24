@@ -216,6 +216,7 @@ def build_execution_plan(
         sc: diagnose_source_config_class_coverage(sc) for sc in source_configs
     }
     dg_cfg = config.get("protocols", {}).get("DG", {})
+    da_cfg = config.get("protocols", {}).get("DA", {})
     tl_cfg = config.get("protocols", {}).get("TL", {})
     bal_cfg = config.get("source_balancing", {})
     resolved_dg_modes = list(
@@ -224,7 +225,15 @@ def build_execution_plan(
         else dg_cfg.get("feature_modes", ["full_141", "invariant_126"])
     )
     dg_source_norm_mode = str(dg_cfg.get("dg_source_normalization_mode", "per_source_rms"))
+    dg_cal_mode_map: Dict[str, str] = dict(
+        dg_cfg.get("dg_target_calibration_mode_by_target", {})
+    )
+    pu_cal_k = int(dg_cfg.get("pu_healthy_calibration_recordings_per_condition", 2))
     tl_grouping_map: Dict[str, str] = dict(tl_cfg.get("target_loco_grouping", {}))
+    da_split_mode = str(da_cfg.get("da_split_mode", "global_20_80"))
+    da_grouping_map: Dict[str, str] = dict(
+        da_cfg.get("target_loco_grouping", tl_grouping_map)
+    )
     source_balancing_mode = str(bal_cfg.get("default_mode", "hierarchical_class_equalized"))
     # Audit both the pre-decimation MFPT reference reported in Section 5 (0.874 g)
     # and the harmonized 48.828 kHz on-disk MFPT reference (0.767595 g)
@@ -320,6 +329,14 @@ def build_execution_plan(
                         head_classes: Any = list(src_classes)
                         head_dim: Any = len(src_classes)
                         tgt_unit = DATASET_PHYSICAL_UNITS.get(tgt, "unknown")
+                        tgt_cal_mode = str(
+                            dg_cal_mode_map.get(
+                                tgt,
+                                "healthy_baseline_subset_rms"
+                                if tgt_unit == "V"
+                                else "source_global_rms_ms2",
+                            )
+                        )
                         if f_mode == "invariant_126":
                             exec_status = "READY_SCALE_INVARIANT_126_DG"
                             unit_note = (
@@ -327,27 +344,44 @@ def build_execution_plan(
                                 f"TabNetPretrainer); unit '{tgt_unit}' unblocked without target stats."
                             )
                         elif tgt_unit == "V":
-                            exec_status = "BLOCKED_141_DG_INCOMPATIBLE_UNIT_VOLTS_VS_MS2"
-                            unit_note = (
-                                "PU signals are in Volts (V) without calibrated sensor sensitivity "
-                                "(V -> m/s^2); 141-feature DG is blocked (evaluated via invariant_126)."
-                            )
+                            if tgt_cal_mode == "healthy_baseline_subset_rms":
+                                exec_status = "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS"
+                                unit_note = (
+                                    f"PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms "
+                                    f"(k={pu_cal_k} Normal recordings/condition strictly excluded from test; "
+                                    f"StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+                                )
+                            else:
+                                exec_status = "BLOCKED_141_DG_INCOMPATIBLE_UNIT_VOLTS_VS_MS2"
+                                unit_note = (
+                                    "PU signals are in Volts (V) without calibrated sensor sensitivity "
+                                    "(V -> m/s^2); 141-feature DG is blocked (evaluated via invariant_126)."
+                                )
                         else:
                             exec_status = "READY_PHYSICAL_UNIT_COMPATIBLE_MS2"
                             unit_note = (
                                 f"Sources normalized via '{dg_source_norm_mode}'; target unit "
-                                f"'{tgt_unit}' converted to m/s^2 and scaled by source RMS_global."
+                                f"'{tgt_unit}' converted to m/s^2 and scaled by source RMS_global "
+                                f"(includes zero-cost LOCO fold breakdown)."
                             )
                     elif proto == "DA":
                         tgt_classes = target_present_classes_map.get(tgt, HARMONIZED_CLASSES)
                         expanded = canonicalize_class_sequence(list(src_classes) + list(tgt_classes))
                         head_classes = list(expanded)
                         head_dim = len(expanded)
-                        exec_status = "READY_INTERNAL_OR_RELATED_ADAPT_NORMAL_RMS"
-                        unit_note = (
-                            "DA uses target's own adaptation Normal RMS_ref (or CWRU_12k adaptation "
-                            "Normal for CWRU_48k); self-consistent within target domain."
-                        )
+                        if da_split_mode == "loco_20pct":
+                            g_mode = str(da_grouping_map.get(tgt, "native_condition"))
+                            exec_status = f"READY_LOCO_DA_20PCT ({g_mode})"
+                            unit_note = (
+                                f"LOCO-DA ({g_mode}): 20% recording-level adaptation sampled from K-1 "
+                                f"training conditions, evaluated on 100% of held-out fold."
+                            )
+                        else:
+                            exec_status = "READY_INTERNAL_OR_RELATED_ADAPT_NORMAL_RMS"
+                            unit_note = (
+                                "DA uses target's own adaptation Normal RMS_ref (or CWRU_12k adaptation "
+                                "Normal for CWRU_48k); self-consistent within target domain."
+                            )
                     else:
                         head_classes = "native_target_vocabulary"
                         head_dim = "native_target_num_classes"
@@ -568,6 +602,7 @@ def execute_matrix_plan(
                 seed=seed,
                 job_dir=job_dir,
                 include_classical=include_classical,
+                max_loco_folds=max_loco_folds,
             )
         elif proto == "TL":
             res = execute_tl_job(

@@ -129,31 +129,17 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
     summary_json = json.loads(json_path.read_text(encoding="utf-8"))
 
     observed_source_configs = set(df_raw["source_config"].dropna().astype(str).unique())
-    active_expected_sources = (
-        EXTENDED_EXPECTED_SOURCES
-        if "S5_All6" in observed_source_configs
-        else BASE_EXPECTED_SOURCES
-    )
-    expected_completed_count = 39 * len(active_expected_sources)
-    expected_blocked_count = 3 * len(active_expected_sources)
-
-    # Expected jobs set (168 for S1..S4, or 210 for S1..S4 + S5_All6)
-    expected_keys: Dict[Tuple[str, str, str, int], str] = {}
-    for block, targets in EXPECTED_TARGETS_BY_BLOCK.items():
-        for sc in active_expected_sources:
-            for tgt in targets:
-                for seed in EXPECTED_SEEDS:
-                    exp_status = (
-                        "BLOCKED_INCOMPATIBLE_UNIT"
-                        if (block == "DG_full_141" and tgt == "PU")
-                        else "COMPLETED"
-                    )
-                    expected_keys[(block, sc, tgt, int(seed))] = exp_status
+    active_expected_sources = tuple(
+        s for s in EXTENDED_EXPECTED_SOURCES if s in observed_source_configs
+    ) or BASE_EXPECTED_SOURCES
 
     df_raw["protocol_block"] = [
         _protocol_block_name(p, fm)
         for p, fm in zip(df_raw["protocol"], df_raw["feature_mode"])
     ]
+    observed_blocks = tuple(
+        b for b in BLOCK_ORDER if b in set(df_raw["protocol_block"].dropna().astype(str).unique())
+    ) or BLOCK_ORDER
 
     unique_jobs_df = df_raw.drop_duplicates(subset=["job_id"]).copy()
     observed_keys: Dict[Tuple[str, str, str, int], str] = {}
@@ -165,6 +151,34 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
             int(row["seed"]),
         )
         observed_keys[key] = str(row["status"])
+
+    # Determine whether PU under DG_full_141 is unblocked (healthy_baseline_subset_rms) in this run
+    pu_dg141_statuses = {
+        status
+        for (blk, _sc, tgt, _sd), status in observed_keys.items()
+        if blk == "DG_full_141" and tgt == "PU"
+    }
+    pu_dg141_unblocked = "COMPLETED" in pu_dg141_statuses
+
+    expected_keys: Dict[Tuple[str, str, str, int], str] = {}
+    for block in observed_blocks:
+        targets = EXPECTED_TARGETS_BY_BLOCK[block]
+        for sc in active_expected_sources:
+            for tgt in targets:
+                for seed in EXPECTED_SEEDS:
+                    if (block, sc, tgt, int(seed)) not in observed_keys and len(active_expected_sources) > 1:
+                        # Allow partial source slices (e.g. S5_All6 full 33 jobs + S4 12 LOCO-DA/PU-DG jobs)
+                        if sc != "S5_All6" and (block, sc, tgt, int(seed)) not in observed_keys:
+                            continue
+                    exp_status = (
+                        "BLOCKED_INCOMPATIBLE_UNIT"
+                        if (block == "DG_full_141" and tgt == "PU" and not pu_dg141_unblocked)
+                        else "COMPLETED"
+                    )
+                    expected_keys[(block, sc, tgt, int(seed))] = exp_status
+
+    expected_completed_count = sum(1 for v in expected_keys.values() if v == "COMPLETED")
+    expected_blocked_count = sum(1 for v in expected_keys.values() if v == "BLOCKED_INCOMPATIBLE_UNIT")
 
     missing_jobs = sorted(set(expected_keys.keys()) - set(observed_keys.keys()))
     extra_jobs = sorted(set(observed_keys.keys()) - set(expected_keys.keys()))
@@ -225,7 +239,9 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
 
         mdata = json.loads(metrics_path.read_text(encoding="utf-8"))
         models_dict = mdata.get("models", {})
+        da_mode = str(mdata.get("da_split_mode", "global_20_80")) if protocol == "DA" else ""
         for model_name, model_payload in sorted(models_dict.items()):
+            loco_f1_mean: Optional[float] = None
             if protocol == "TL":
                 summ = model_payload.get("summary", {})
                 macro_f1 = _safe_float(summ.get("macro_f1_mean"))
@@ -234,6 +250,16 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
                 valid_folds = int(summ.get("roc_auc_valid_folds", 0) or 0)
                 roc_valid = valid_folds > 0 and _safe_float(summ.get("roc_auc_ovr_mean")) is not None
                 roc_auc = _safe_float(summ.get("roc_auc_ovr_mean")) if roc_valid else None
+                loco_f1_mean = macro_f1
+            elif protocol == "DA" and "summary" in model_payload and "metrics" not in model_payload:
+                summ = model_payload.get("summary", {})
+                macro_f1 = _safe_float(summ.get("macro_f1_mean"))
+                acc = _safe_float(summ.get("accuracy_mean"))
+                bal_acc = _safe_float(summ.get("balanced_accuracy_mean"))
+                valid_folds = int(summ.get("roc_auc_valid_folds", 0) or 0)
+                roc_valid = valid_folds > 0 and _safe_float(summ.get("roc_auc_ovr_mean")) is not None
+                roc_auc = _safe_float(summ.get("roc_auc_ovr_mean")) if roc_valid else None
+                loco_f1_mean = macro_f1
             else:
                 met = model_payload.get("metrics", {})
                 macro_f1 = _safe_float(met.get("macro_f1"))
@@ -241,6 +267,9 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
                 bal_acc = _safe_float(met.get("balanced_accuracy"))
                 roc_valid = bool(met.get("roc_auc_valid", False))
                 roc_auc = _safe_float(met.get("roc_auc_ovr")) if roc_valid else None
+                loco_b = model_payload.get("loco_fold_breakdown", {})
+                if isinstance(loco_b, dict):
+                    loco_f1_mean = _safe_float(loco_b.get("summary", {}).get("macro_f1_mean"))
 
             if macro_f1 is None or acc is None or bal_acc is None:
                 unexpected_metric_nans.append(f"{job_id}::{model_name}")
@@ -254,11 +283,13 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
                     "protocol": protocol,
                     "feature_mode": feature_mode,
                     "protocol_block": block,
+                    "da_split_mode": da_mode,
                     "source_config": sc,
                     "target": tgt,
                     "seed": seed,
                     "model": model_name,
                     "macro_f1": macro_f1,
+                    "loco_fold_macro_f1": loco_f1_mean if loco_f1_mean is not None else np.nan,
                     "accuracy": acc,
                     "balanced_accuracy": bal_acc,
                     "roc_auc_ovr": roc_auc if roc_valid else np.nan,
@@ -292,6 +323,8 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
         "json_rows": int(json_rows_count),
         "stray_empty_job_dirs": stray_job_dirs,
         "active_source_configs": list(active_expected_sources),
+        "observed_blocks": list(observed_blocks),
+        "pu_dg141_unblocked": bool(pu_dg141_unblocked),
         "all_168_jobs_intact": (
             len(missing_jobs) == 0
             and len(extra_jobs) == 0
@@ -328,24 +361,35 @@ def build_all_metrics_table(df_full: pd.DataFrame) -> pd.DataFrame:
     grouped = completed.groupby(["protocol_block", "target", "source_config", "model"], sort=False)
     for (block, target, sc, model), grp in grouped:
         f1_m, f1_s, n_seeds = _agg_mean_std(grp["macro_f1"])
+        loco_f1_m, loco_f1_s, n_loco = (
+            _agg_mean_std(grp["loco_fold_macro_f1"])
+            if "loco_fold_macro_f1" in grp.columns
+            else (None, None, 0)
+        )
         acc_m, acc_s, _ = _agg_mean_std(grp["accuracy"])
         bal_m, bal_s, _ = _agg_mean_std(grp["balanced_accuracy"])
         valid_auc = grp.loc[grp["roc_auc_valid"] == True, "roc_auc_ovr"]  # noqa: E712
         auc_m, auc_s, n_auc = _agg_mean_std(valid_auc)
 
-        rows.append(
+        row_dict: Dict[str, Any] = {
+            "_b_ord": block_rank.get(block, 99),
+            "_t_ord": target_rank.get(target, 99),
+            "_s_ord": source_rank.get(sc, 99),
+            "Protocolo": block,
+            "Alvo": target,
+            "Origem": sc,
+            "Modelo": model,
+            "N_Seeds": n_seeds,
+            "Macro_F1": _fmt_mean_std(f1_m, f1_s),
+            "Macro_F1_Mean": f1_m,
+            "Macro_F1_Std": f1_s,
+        }
+        if n_loco > 0 and block == "DG_full_141":
+            row_dict["Macro_F1_LOCO_Folds"] = _fmt_mean_std(loco_f1_m, loco_f1_s)
+            row_dict["Macro_F1_LOCO_Mean"] = loco_f1_m
+            row_dict["Macro_F1_LOCO_Std"] = loco_f1_s
+        row_dict.update(
             {
-                "_b_ord": block_rank.get(block, 99),
-                "_t_ord": target_rank.get(target, 99),
-                "_s_ord": source_rank.get(sc, 99),
-                "Protocolo": block,
-                "Alvo": target,
-                "Origem": sc,
-                "Modelo": model,
-                "N_Seeds": n_seeds,
-                "Macro_F1": _fmt_mean_std(f1_m, f1_s),
-                "Macro_F1_Mean": f1_m,
-                "Macro_F1_Std": f1_s,
                 "Accuracy": _fmt_mean_std(acc_m, acc_s),
                 "Accuracy_Mean": acc_m,
                 "Accuracy_Std": acc_s,
@@ -358,6 +402,7 @@ def build_all_metrics_table(df_full: pd.DataFrame) -> pd.DataFrame:
                 "ROC_AUC_Valid_Seeds": n_auc,
             }
         )
+        rows.append(row_dict)
 
     out = pd.DataFrame(rows).sort_values(
         ["_b_ord", "_t_ord", "_s_ord", "Modelo"]
@@ -375,15 +420,27 @@ def build_protocol_sheet_df(
     with `média ± std` and separate numeric `Mean` / `Std` columns per model.
     """
     sub = df_all_metrics[df_all_metrics["Protocolo"] == block_name]
-    present_sources_set = set(df_all_metrics["Origem"].dropna().astype(str).unique())
+    if len(sub) == 0:
+        return pd.DataFrame()
+    present_sources_set = set(sub["Origem"].dropna().astype(str).unique())
     active_sources = [s for s in EXPECTED_SOURCES if s in present_sources_set] or list(BASE_EXPECTED_SOURCES)
     targets = EXPECTED_TARGETS_BY_BLOCK[block_name]
     rows: List[Dict[str, Any]] = []
+    has_loco_cols = (
+        block_name == "DG_full_141"
+        and "Macro_F1_LOCO_Folds" in sub.columns
+        and sub["Macro_F1_LOCO_Folds"].notna().any()
+    )
 
     for tgt in targets:
         for sc in active_sources:
+            cell_sub = sub[(sub["Alvo"] == tgt) & (sub["Origem"] == sc)]
             row: Dict[str, Any] = {"Alvo": tgt, "Origem": sc}
-            is_blocked = block_name == "DG_full_141" and tgt == "PU"
+            is_blocked = (
+                block_name == "DG_full_141"
+                and tgt == "PU"
+                and len(cell_sub) == 0
+            )
             if is_blocked:
                 row["Status"] = "BLOCKED (PU em Volts vs m/s²)"
                 for _, short_label in model_specs:
@@ -392,9 +449,10 @@ def build_protocol_sheet_df(
                     row[f"{short_label}_Std"] = np.nan
                 rows.append(row)
                 continue
+            if len(cell_sub) == 0:
+                continue
 
             row["Status"] = "OK (3 seeds)"
-            cell_sub = sub[(sub["Alvo"] == tgt) & (sub["Origem"] == sc)]
             model_means: Dict[str, Optional[float]] = {}
             for raw_model, short_label in model_specs:
                 m_row = cell_sub[cell_sub["Modelo"] == raw_model]
@@ -403,11 +461,17 @@ def build_protocol_sheet_df(
                     row[f"{short_label}_F1"] = r0["Macro_F1"]
                     row[f"{short_label}_Mean"] = r0["Macro_F1_Mean"]
                     row[f"{short_label}_Std"] = r0["Macro_F1_Std"]
+                    if has_loco_cols:
+                        row[f"{short_label}_LOCO_F1"] = r0.get("Macro_F1_LOCO_Folds", "N/A")
+                        row[f"{short_label}_LOCO_Mean"] = r0.get("Macro_F1_LOCO_Mean", np.nan)
                     model_means[short_label] = r0["Macro_F1_Mean"]
                 else:
                     row[f"{short_label}_F1"] = "N/A"
                     row[f"{short_label}_Mean"] = np.nan
                     row[f"{short_label}_Std"] = np.nan
+                    if has_loco_cols:
+                        row[f"{short_label}_LOCO_F1"] = "N/A"
+                        row[f"{short_label}_LOCO_Mean"] = np.nan
                     model_means[short_label] = None
 
             if block_name == "TL_LOCO":
@@ -470,8 +534,11 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
 
     for block in BLOCK_ORDER:
         sub_b = df_all_metrics[df_all_metrics["Protocolo"] == block]
+        if len(sub_b) == 0:
+            continue
         for tgt in EXPECTED_TARGETS_BY_BLOCK[block]:
-            if block == "DG_full_141" and tgt == "PU":
+            sub_t = sub_b[sub_b["Alvo"] == tgt]
+            if block == "DG_full_141" and tgt == "PU" and len(sub_t) == 0:
                 rows.append(
                     {
                         "Protocolo": block,
@@ -494,8 +561,8 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                     }
                 )
                 continue
-
-            sub_t = sub_b[sub_b["Alvo"] == tgt]
+            if len(sub_t) == 0:
+                continue
 
             # TabNet transfer models (exclude Scratch when choosing best transfer TabNet in TL)
             if block == "TL_LOCO":
@@ -932,19 +999,26 @@ def write_markdown_summary(
         f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_Melhor_TabNet_pp:+.2f} p.p. [{r.Melhor_TabNet_Config}]' for _, r in pos_best_gaps.iterrows())})."
     )
 
-    # DG 141 vs 126 comparison on CWRU_12k and CWRU_48k
-    dg141_exec = df_exec[(df_exec["Protocolo"] == "DG_full_141") & (df_exec["Alvo"] != "PU")]
+    # DG 141 vs 126 comparison on CWRU_12k and CWRU_48k (when DG_invariant_126 is present)
+    dg141_exec = df_exec[df_exec["Protocolo"] == "DG_full_141"]
     dg126_exec = df_exec[df_exec["Protocolo"] == "DG_invariant_126"]
-    dg_notes = []
-    for tgt in ("CWRU_12k", "CWRU_48k"):
-        m141 = float(dg141_exec[dg141_exec["Alvo"] == tgt]["Melhor_TabNet_Mean"].iloc[0])
-        m126 = float(dg126_exec[dg126_exec["Alvo"] == tgt]["Melhor_TabNet_Mean"].iloc[0])
-        dg_notes.append(f"`{tgt}`: `141`={m141:.4f} vs `126`={m126:.4f} ({(m126 - m141)*100:+.2f} p.p.)")
-    pu126 = dg126_exec[dg126_exec["Alvo"] == "PU"].iloc[0]
-    lines.append(
-        f"- **DG (`141` vs `126` invariantes à escala):** Melhor TabNet em {', '.join(dg_notes)}. "
-        f"Em `PU` (bloqueado em `141` por Volts vs $\\text{{m/s}}^2$), a ablação `DG_invariant_126` viabilizou a avaliação com melhor TabNet = `{pu126['Melhor_TabNet_F1']}` ({pu126['Melhor_TabNet_Config']}) e melhor global = `{pu126['Melhor_Global_F1']}` ({pu126['Melhor_Global_Modelo']})."
-    )
+    if len(dg126_exec) > 0:
+        dg_notes = []
+        for tgt in ("CWRU_12k", "CWRU_48k"):
+            m141 = float(dg141_exec[dg141_exec["Alvo"] == tgt]["Melhor_TabNet_Mean"].iloc[0])
+            m126 = float(dg126_exec[dg126_exec["Alvo"] == tgt]["Melhor_TabNet_Mean"].iloc[0])
+            dg_notes.append(f"`{tgt}`: `141`={m141:.4f} vs `126`={m126:.4f} ({(m126 - m141)*100:+.2f} p.p.)")
+        pu126 = dg126_exec[dg126_exec["Alvo"] == "PU"].iloc[0]
+        lines.append(
+            f"- **DG (`141` vs `126` invariantes à escala):** Melhor TabNet em {', '.join(dg_notes)}. "
+            f"Em `PU`, a ablação `DG_invariant_126` obteve melhor TabNet = `{pu126['Melhor_TabNet_F1']}` ({pu126['Melhor_TabNet_Config']}) e melhor global = `{pu126['Melhor_Global_F1']}` ({pu126['Melhor_Global_Modelo']})."
+        )
+    elif len(dg141_exec) > 0:
+        dg_notes = [
+            f"`{r['Alvo']}`: TabNet={r['Melhor_TabNet_F1']} ({r['Melhor_TabNet_Config']}), Global={r['Melhor_Global_F1']} ({r['Melhor_Global_Modelo']})"
+            for _, r in dg141_exec.iterrows()
+        ]
+        lines.append(f"- **DG (`full_141` com calibração saudável no `PU` e quebra por fold LOCO):** {'; '.join(dg_notes)}.")
     lines.append(
         "- **DA (20% adaptação / 80% teste):** Resultados completos por fonte (`S1–S4`) e comparação TabNet (cabeça expandida) vs. RF/SVM (`Target-Only 20%` e `Source+Target 20%`) disponíveis na aba `DA_20_80` da planilha."
     )
@@ -985,14 +1059,24 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
 
     df_raw_export = df_raw.drop(columns=["protocol_block"], errors="ignore")
 
+    is_loco_da = (
+        "da_split_mode" in df_full.columns
+        and (df_full["da_split_mode"] == "loco_20pct").any()
+    )
+    da_sheet_name = "DA_LOCO" if is_loco_da else "DA_20_80"
+
     output_xlsx.parent.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(output_xlsx, engine="openpyxl") as writer:
         df_exec.to_excel(writer, sheet_name="Resumo_Executivo", index=False)
         df_legend.to_excel(writer, sheet_name="Legenda_e_Auditoria", index=False)
-        df_tl.to_excel(writer, sheet_name="TL_LOCO", index=False)
-        df_da.to_excel(writer, sheet_name="DA_20_80", index=False)
-        df_dg141.to_excel(writer, sheet_name="DG_full_141", index=False)
-        df_dg126.to_excel(writer, sheet_name="DG_invariant_126", index=False)
+        if len(df_tl) > 0:
+            df_tl.to_excel(writer, sheet_name="TL_LOCO", index=False)
+        if len(df_da) > 0:
+            df_da.to_excel(writer, sheet_name=da_sheet_name, index=False)
+        if len(df_dg141) > 0:
+            df_dg141.to_excel(writer, sheet_name="DG_full_141", index=False)
+        if len(df_dg126) > 0:
+            df_dg126.to_excel(writer, sheet_name="DG_invariant_126", index=False)
         df_all_metrics.to_excel(writer, sheet_name="Todas_Metricas", index=False)
         df_raw_export.to_excel(writer, sheet_name="Dados_Brutos", index=False)
 
@@ -1004,45 +1088,49 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
             exec_best_highlight=True,
         )
         _style_legend_worksheet(wb["Legenda_e_Auditoria"])
-        _style_worksheet(
-            wb["TL_LOCO"],
-            df_tl,
-            highlight_best_target_col="Alvo",
-            highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in tl_specs],
-            gap_cols=["Transfer_Gap_FT_pp", "Transfer_Gap_LP_pp"],
-        )
-        _append_sheet_footnotes(
-            wb["TL_LOCO"],
-            [
-                "Nota 1 (Baselines independentes de fonte): TabNet_Scratch, RF_LOCO e SVM_LOCO treinam exclusivamente nos folds LOCO do alvo (sem usar dados de S1–S4). Seus valores repetem-se nas linhas S1–S4 apenas para comparação pareada direta com Fine-Tuning (FT) e Linear Probing (LP).",
-                "Nota 2 (Protocolos LOCO e Transfer Gap): CWRU_48k utiliza agrupamento by_severity (3 folds, RMS externo CWRU_12k Normal) e HUST_Gearbox utiliza by_speed (6 folds, divisão mais difícil). Transfer_Gap_FT_pp = (FT − Scratch) × 100 e Transfer_Gap_LP_pp = (LP − Scratch) × 100.",
-            ],
-        )
-        _style_worksheet(
-            wb["DA_20_80"],
-            df_da,
-            highlight_best_target_col="Alvo",
-            highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in da_specs],
-        )
-        _append_sheet_footnotes(
-            wb["DA_20_80"],
-            [
-                "Nota 1 (Baselines Target-Only vs. com fontes): RF_Target20 e SVM_Target20 são baselines independentes de fonte (treinados apenas nos 20% de adaptação do alvo), repetidos em S1–S4 apenas para pareamento. TabNet_DA (encoder congelado + cabeça expandida), RF_SrcTgt20 e SVM_SrcTgt20 utilizam efetivamente as fontes S1–S4.",
-                "Nota 2 (Zero vazamento por gravação): Split 20% adaptação / 80% teste por gravação (recording_key), respeitando a exceção CWRU_12k Normal (2/6), calibração externa da CWRU_48k pelas 2 gravações normais de adaptação da CWRU_12k e agrupamento SHA-256 de duplicatas no PU.",
-            ],
-        )
-        _style_worksheet(
-            wb["DG_full_141"],
-            df_dg141,
-            highlight_best_target_col="Alvo",
-            highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in dg_specs],
-        )
-        _style_worksheet(
-            wb["DG_invariant_126"],
-            df_dg126,
-            highlight_best_target_col="Alvo",
-            highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in dg_specs],
-        )
+        if "TL_LOCO" in wb.sheetnames:
+            _style_worksheet(
+                wb["TL_LOCO"],
+                df_tl,
+                highlight_best_target_col="Alvo",
+                highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in tl_specs],
+                gap_cols=["Transfer_Gap_FT_pp", "Transfer_Gap_LP_pp"],
+            )
+            _append_sheet_footnotes(
+                wb["TL_LOCO"],
+                [
+                    "Nota 1 (Baselines independentes de fonte): TabNet_Scratch, RF_LOCO e SVM_LOCO treinam exclusivamente nos folds LOCO do alvo (sem usar dados de origem). Seus valores repetem-se nas linhas de origem apenas para comparação pareada direta com Fine-Tuning (FT) e Linear Probing (LP).",
+                    "Nota 2 (Protocolos LOCO e Transfer Gap): CWRU_48k utiliza agrupamento by_severity (3 folds, RMS externo CWRU_12k Normal) e HUST_Gearbox utiliza by_speed (6 folds, divisão mais difícil). Transfer_Gap_FT_pp = (FT − Scratch) × 100 e Transfer_Gap_LP_pp = (LP − Scratch) × 100.",
+                ],
+            )
+        if da_sheet_name in wb.sheetnames:
+            _style_worksheet(
+                wb[da_sheet_name],
+                df_da,
+                highlight_best_target_col="Alvo",
+                highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in da_specs],
+            )
+            _append_sheet_footnotes(
+                wb[da_sheet_name],
+                [
+                    "Nota 1 (Baselines Target-Only vs. com fontes): RF_Target20 e SVM_Target20 são baselines independentes de fonte (treinados apenas nos 20% de adaptação do alvo), repetidos nas linhas de origem apenas para pareamento. TabNet_DA (encoder congelado + cabeça expandida), RF_SrcTgt20 e SVM_SrcTgt20 utilizam efetivamente as fontes.",
+                    "Nota 2 (Zero vazamento por gravação): Em LOCO-DA, em cada fold LOCO testa-se em 100% da condição retida e amostra-se 20% das gravações das K-1 condições de treino para adaptação (CWRU_12k Normal min=2 gravações; CWRU_48k by_severity com RMS externo da CWRU_12k; PU com agrupamento SHA-256).",
+                ],
+            )
+        if "DG_full_141" in wb.sheetnames:
+            _style_worksheet(
+                wb["DG_full_141"],
+                df_dg141,
+                highlight_best_target_col="Alvo",
+                highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in dg_specs],
+            )
+        if "DG_invariant_126" in wb.sheetnames:
+            _style_worksheet(
+                wb["DG_invariant_126"],
+                df_dg126,
+                highlight_best_target_col="Alvo",
+                highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in dg_specs],
+            )
         _style_worksheet(wb["Todas_Metricas"], df_all_metrics)
         _style_worksheet(wb["Dados_Brutos"], df_raw_export)
 
