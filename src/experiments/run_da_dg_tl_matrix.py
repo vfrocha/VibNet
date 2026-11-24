@@ -797,9 +797,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.resume_dir is not None:
         run_dir = args.resume_dir.expanduser().resolve()
-        if not run_dir.is_dir():
-            raise FileNotFoundError(f"Resume directory does not exist: {run_dir}")
-        print(f"[RESUME] Retomando execução segura em: {run_dir}")
+        is_new_resume_dir = not (run_dir / "run_metadata.json").is_file()
+        run_dir.mkdir(parents=True, exist_ok=True)
+        if is_new_resume_dir:
+            provenance = collect_run_provenance(
+                project_root=PROJECT_ROOT,
+                script_paths=[
+                    __file__,
+                    "src/vibnet/evaluation/da_dg_tl_protocol.py",
+                    "src/vibnet/evaluation/da_dg_tl_runner.py",
+                    "configs/da_dg_tl_matrix.yaml",
+                ],
+                seeds=args.seeds,
+                extra_config={k: v for k, v in plan.items() if k != "jobs"},
+            )
+            write_run_metadata(run_dir, provenance)
+            atomic_write_json(run_dir / "execution_plan.json", plan)
+            print(f"[NEW RUN VIA --resume-dir] Diretório de execução inicializado: {run_dir}")
+        else:
+            print(f"[RESUME] Retomando execução segura em: {run_dir}")
     else:
         run_dir = allocate_non_overwriting_run_dir(args.output_root, experiment_prefix="matrix_run")
         provenance = collect_run_provenance(
