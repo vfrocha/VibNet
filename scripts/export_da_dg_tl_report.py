@@ -8,6 +8,7 @@ from a completed matrix run directory, audits all 168 expected jobs (156 complet
 12 expected PU blocks under DG full_141), and generates:
   1. Formatted Excel workbook (`relatorio_reuniao_da_dg_tl.xlsx`) with tabs:
      - `Resumo_Executivo`
+     - `Legenda_e_Auditoria`
      - `TL_LOCO`
      - `DA_20_80`
      - `DG_full_141`
@@ -63,6 +64,10 @@ RED_FILL = PatternFill(start_color="FCE4D6", end_color="FCE4D6", fill_type="soli
 RED_FONT = Font(name="Calibri", size=10, bold=True, color="9C0006")
 MUTED_FILL = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type="solid")
 MUTED_FONT = Font(name="Calibri", size=10, italic=True, color="595959")
+SECTION_FILL = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
+SECTION_FONT = Font(name="Calibri", size=11, bold=True, color="1F4E78")
+FOOTNOTE_FILL = PatternFill(start_color="FFF9E6", end_color="FFF9E6", fill_type="solid")
+FOOTNOTE_FONT = Font(name="Calibri", size=9, italic=True, color="404040")
 THIN_BORDER_SIDE = Side(style="thin", color="D9D9D9")
 CELL_BORDER = Border(
     left=THIN_BORDER_SIDE,
@@ -411,11 +416,41 @@ def build_protocol_sheet_df(
     return pd.DataFrame(rows)
 
 
+SOURCE_INDEPENDENT_MODELS = {
+    "RandomForest_TL_LOCO",
+    "SVM_TL_LOCO",
+    "TabNet_TL_Scratch",
+    "RandomForest_DA_TargetOnly20",
+    "SVM_DA_TargetOnly20",
+}
+
+
+def _format_baseline_config_label(model_name: str, source_config: str) -> str:
+    """Format RF/SVM config label, removing arbitrary source prefixes for source-independent baselines."""
+    m = str(model_name)
+    if m in ("RandomForest_TL_LOCO", "SVM_TL_LOCO"):
+        return "Independente de Fonte (TL_LOCO)"
+    if m in ("RandomForest_DA_TargetOnly20", "SVM_DA_TargetOnly20"):
+        return "Independente de Fonte (Target-Only 20%)"
+    variant = m.replace("RandomForest_", "").replace("SVM_", "")
+    return f"{source_config} ({variant})"
+
+
+def _format_global_model_label(model_name: str, source_config: str) -> str:
+    """Format global winner label, avoiding misleading source prefixes on source-independent models."""
+    m = str(model_name)
+    if m in ("RandomForest_TL_LOCO", "SVM_TL_LOCO", "TabNet_TL_Scratch"):
+        return f"{m} (Independente de Fonte)"
+    if m in ("RandomForest_DA_TargetOnly20", "SVM_DA_TargetOnly20"):
+        return f"{m} (Independente de Fonte)"
+    return f"{m} ({source_config})"
+
+
 def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
     """
     Build `Resumo_Executivo`: best result per target and protocol (Macro-F1 mean ± std
-    across 3 seeds), comparing TabNet vs Scratch/RF/SVM and including Transfer Gap
-    (Fine-Tuning - Scratch in percentage points).
+    across 3 seeds), comparing TabNet vs Scratch/RF/SVM and including both Transfer Gap
+    columns (`FT - Scratch` and `max(FT, LP) - Scratch` in percentage points).
     """
     rows: List[Dict[str, Any]] = []
 
@@ -432,6 +467,7 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                         "Melhor_TabNet_Mean": np.nan,
                         "TabNet_Scratch_F1": "—",
                         "Transfer_Gap_FT_minus_Scratch_pp": np.nan,
+                        "Transfer_Gap_Melhor_TabNet_pp": np.nan,
                         "Melhor_RF_Config": "BLOCKED",
                         "Melhor_RF_F1": "BLOCKED",
                         "Melhor_RF_Mean": np.nan,
@@ -456,12 +492,17 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                 tn_scratch = sub_t[sub_t["Modelo"] == "TabNet_TL_Scratch"]
                 best_tn = tn_transfer.loc[tn_transfer["Macro_F1_Mean"].idxmax()]
                 best_ft = tn_ft.loc[tn_ft["Macro_F1_Mean"].idxmax()]
-                # Match Scratch on the same source/target (Scratch is identical across S1..S4, take mean or matching row)
+                # Match Scratch on the same source/target (Scratch is identical across S1..S4)
                 scratch_match = tn_scratch[tn_scratch["Origem"] == best_ft["Origem"]]
                 scratch_row = scratch_match.iloc[0] if len(scratch_match) > 0 else tn_scratch.iloc[0]
                 scratch_str = str(scratch_row["Macro_F1"])
-                transfer_gap_pp = round(
-                    (float(best_ft["Macro_F1_Mean"]) - float(scratch_row["Macro_F1_Mean"])) * 100.0,
+                scratch_mean = float(scratch_row["Macro_F1_Mean"])
+                transfer_gap_ft_pp = round(
+                    (float(best_ft["Macro_F1_Mean"]) - scratch_mean) * 100.0,
+                    2,
+                )
+                transfer_gap_best_tn_pp = round(
+                    (float(best_tn["Macro_F1_Mean"]) - scratch_mean) * 100.0,
                     2,
                 )
                 tn_tag = (
@@ -474,15 +515,14 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                 best_tn = tn_sub.loc[tn_sub["Macro_F1_Mean"].idxmax()]
                 tn_tag = f"{best_tn['Origem']}"
                 scratch_str = "—"
-                transfer_gap_pp = np.nan
+                transfer_gap_ft_pp = np.nan
+                transfer_gap_best_tn_pp = np.nan
 
             rf_sub = sub_t[sub_t["Modelo"].str.startswith("RandomForest_")]
             best_rf = rf_sub.loc[rf_sub["Macro_F1_Mean"].idxmax()]
-            rf_variant = str(best_rf["Modelo"]).replace("RandomForest_", "")
 
             svm_sub = sub_t[sub_t["Modelo"].str.startswith("SVM_")]
             best_svm = svm_sub.loc[svm_sub["Macro_F1_Mean"].idxmax()]
-            svm_variant = str(best_svm["Modelo"]).replace("SVM_", "")
 
             best_global = sub_t.loc[sub_t["Macro_F1_Mean"].idxmax()]
 
@@ -494,20 +534,152 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                     "Melhor_TabNet_F1": best_tn["Macro_F1"],
                     "Melhor_TabNet_Mean": float(best_tn["Macro_F1_Mean"]),
                     "TabNet_Scratch_F1": scratch_str,
-                    "Transfer_Gap_FT_minus_Scratch_pp": transfer_gap_pp,
-                    "Melhor_RF_Config": f"{best_rf['Origem']} ({rf_variant})",
+                    "Transfer_Gap_FT_minus_Scratch_pp": transfer_gap_ft_pp,
+                    "Transfer_Gap_Melhor_TabNet_pp": transfer_gap_best_tn_pp,
+                    "Melhor_RF_Config": _format_baseline_config_label(
+                        str(best_rf["Modelo"]), str(best_rf["Origem"])
+                    ),
                     "Melhor_RF_F1": best_rf["Macro_F1"],
                     "Melhor_RF_Mean": float(best_rf["Macro_F1_Mean"]),
-                    "Melhor_SVM_Config": f"{best_svm['Origem']} ({svm_variant})",
+                    "Melhor_SVM_Config": _format_baseline_config_label(
+                        str(best_svm["Modelo"]), str(best_svm["Origem"])
+                    ),
                     "Melhor_SVM_F1": best_svm["Macro_F1"],
                     "Melhor_SVM_Mean": float(best_svm["Macro_F1_Mean"]),
-                    "Melhor_Global_Modelo": f"{best_global['Modelo']} ({best_global['Origem']})",
+                    "Melhor_Global_Modelo": _format_global_model_label(
+                        str(best_global["Modelo"]), str(best_global["Origem"])
+                    ),
                     "Melhor_Global_F1": best_global["Macro_F1"],
                     "Melhor_Global_Mean": float(best_global["Macro_F1_Mean"]),
                 }
             )
 
     return pd.DataFrame(rows)
+
+
+def build_legend_and_audit_df(audit: Dict[str, Any]) -> pd.DataFrame:
+    """Build structured `Legenda_e_Auditoria` documentation table."""
+    integrity_label = (
+        "ÍNTEGRO (168/168)" if audit.get("all_168_jobs_intact") else "ATENÇÃO — VERIFICAR PENDÊNCIAS"
+    )
+    rows: List[Dict[str, str]] = [
+        # 1. Configurações de origem S1-S4
+        {
+            "Secao": "1. Configurações de Origem (S1–S4)",
+            "Item": "S1 — UORED",
+            "Descricao": "Rolamentos UORED (42 kHz, m/s²). Cabeça supervisionada com 2 classes (Normal, Ball). Pré-treino auto-supervisionado inclui Class_Cage sem rótulo.",
+        },
+        {
+            "Secao": "1. Configurações de Origem (S1–S4)",
+            "Item": "S2 — HUST Bearing",
+            "Descricao": "Rolamentos HUST Bearing (51,2 kHz, m/s²). Cabeça supervisionada com 5 classes harmonizadas (Normal, Ball, Inner, Outer, Inner & Outer). Pré-treino inclui Class_44 e Class_46 sem rótulo.",
+        },
+        {
+            "Secao": "1. Configurações de Origem (S1–S4)",
+            "Item": "S3 — MFPT",
+            "Descricao": "Rolamentos MFPT harmonizados em 48,828 kHz (g, janelas de 1,0 s). Cabeça supervisionada com 2 classes (Inner, Outer); Class_23 (Normal) usada apenas para RMS_ref e pré-treino sem rótulo.",
+        },
+        {
+            "Secao": "1. Configurações de Origem (S1–S4)",
+            "Item": "S4 — UORED + HUST + MFPT",
+            "Descricao": "Combinação das 3 fontes (5 classes harmonizadas). Balanceamento hierarchical_class_equalized equaliza o peso total de todas as 5 classes canônicas (corrigindo o peso 3,5× menor de Inner & Outer) e divide igualmente entre datasets dentro de cada classe.",
+        },
+        # 2. Baselines independentes de fonte vs modelos com fontes
+        {
+            "Secao": "2. Baselines Independentes de Fonte vs. Modelos com Fontes",
+            "Item": "Independente de Fonte (TL_LOCO)",
+            "Descricao": "TabNet_TL_Scratch, RandomForest_TL_LOCO e SVM_TL_LOCO treinam exclusivamente nas K−1 condições de treino do alvo (LOCO), sem usar dados de S1–S4. Por isso seus valores são idênticos entre S1–S4 na aba TL_LOCO (mantidos por linha apenas para comparação pareada).",
+        },
+        {
+            "Secao": "2. Baselines Independentes de Fonte vs. Modelos com Fontes",
+            "Item": "Independente de Fonte (Target-Only 20%)",
+            "Descricao": "RandomForest_DA_TargetOnly20 e SVM_DA_TargetOnly20 treinam exclusivamente na partição de adaptação de 20% do alvo (sem fontes), sendo idênticos entre S1–S4 na aba DA_20_80.",
+        },
+        {
+            "Secao": "2. Baselines Independentes de Fonte vs. Modelos com Fontes",
+            "Item": "Modelos com Fontes (S1–S4)",
+            "Descricao": "Em TL_LOCO: TabNet_TL_FineTuning (FT) e TabNet_TL_LinearProbing (LP) partem do encoder pré-treinado em S1–S4. Em DA_20_80: TabNet_DA_ExpandedHead (encoder congelado + cabeça expandida), RF_SourcePlusTarget20 e SVM_SourcePlusTarget20 utilizam S1–S4. Em DG: todos os modelos (TabNet_DG, RF_DG, SVM_DG) treinam 100% nas fontes S1–S4 (zero estatísticas do alvo).",
+        },
+        {
+            "Secao": "2. Baselines Independentes de Fonte vs. Modelos com Fontes",
+            "Item": "Transfer Gap (FT vs. Melhor TabNet)",
+            "Descricao": "Transfer_Gap_FT_minus_Scratch_pp mede (Melhor FT − Scratch) × 100 em p.p.; Transfer_Gap_Melhor_TabNet_pp mede (max(FT, LP) − Scratch) × 100 em p.p., evidenciando ganhos de Linear Probing quando o encoder congelado supera o Fine-Tuning (como na CWRU_48k).",
+        },
+        # 3. Resumo de auditoria e aderência ao plano
+        {
+            "Secao": "3. Auditoria de Integridade e Aderência ao Plano",
+            "Item": "Status Geral da Matriz",
+            "Descricao": f"{integrity_label} — {audit['total_observed_unique_jobs']}/{audit['total_expected_jobs']} jobs auditados ({audit['completed_jobs']} concluídos + {audit['blocked_jobs']} bloqueios esperados no PU sob DG_full_141). Faltantes: {len(audit['missing_jobs'])}, extras: {len(audit['extra_jobs'])}, divergências de status: {len(audit['status_mismatches'])}.",
+        },
+        {
+            "Secao": "3. Auditoria de Integridade e Aderência ao Plano",
+            "Item": "Integridade Numérica e Paridade",
+            "Descricao": f"NaNs inesperados no CSV: {audit['unexpected_csv_nans']} | em metrics.json: {len(audit['unexpected_metric_nans'])} | Paridade CSV vs. JSON: {'OK' if audit['csv_json_row_parity'] else 'DIVERGENTE'} ({audit['csv_rows']} linhas) | Seeds canônicas: 42, 123 e 2026.",
+        },
+        {
+            "Secao": "3. Auditoria de Integridade e Aderência ao Plano",
+            "Item": "Normalização e Zero Vazamento (DG / DA / TL)",
+            "Descricao": "DG usa per_source_rms nas fontes (RMS_normal = 1,0) e RMS_global geométrico em m/s² no alvo (zero estatísticas do alvo); ablação DG_invariant_126 usa pretrainer dedicado de 126 entradas e desbloqueia PU (Volts). DA usa split 20%/80% por gravação (CWRU_12k Normal 2/6; CWRU_48k calibrado pelas 2 gravações normais de adaptação do CWRU_12k; PU com agrupamento SHA-256). Encoder 100% congelado (max_abs_diff = 0,0) em DG, DA e LP.",
+        },
+        {
+            "Secao": "3. Auditoria de Integridade e Aderência ao Plano",
+            "Item": "Agrupamentos LOCO Oficiais (TL)",
+            "Descricao": "CWRU_12k: 4 folds nativos (0–3 HP); CWRU_48k: by_severity (3 folds: Sev_0.007, Sev_0.014, Sev_0.021; RMS externo CWRU_12k Normal); PU: 4 folds nativos (com proteção trim_single_remainder_sample); HUST_Gearbox: by_speed (6 folds: 20Hz–40Hz, VS_0_40_0 — divisão mais difícil); UOEMD: 16 folds nativos. Zero sobreposição de condições e gravações verificado.",
+        },
+    ]
+    return pd.DataFrame(rows)
+
+
+def _style_legend_worksheet(ws: Any) -> None:
+    """Apply clean executive styling to the `Legenda_e_Auditoria` worksheet."""
+    nrows = ws.max_row
+    ncols = ws.max_column
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:{get_column_letter(ncols)}{nrows}"
+    ws.row_dimensions[1].height = 28
+
+    for c in range(1, ncols + 1):
+        cell = ws.cell(row=1, column=c)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = CELL_BORDER
+
+    for r in range(2, nrows + 1):
+        ws.row_dimensions[r].height = 42
+        for c in range(1, ncols + 1):
+            cell = ws.cell(row=r, column=c)
+            cell.border = CELL_BORDER
+            cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+            if c == 1:
+                cell.fill = SECTION_FILL
+                cell.font = SECTION_FONT
+            elif c == 2:
+                cell.font = BOLD_FONT
+            else:
+                cell.font = BODY_FONT
+
+    ws.column_dimensions["A"].width = 36
+    ws.column_dimensions["B"].width = 36
+    ws.column_dimensions["C"].width = 105
+
+
+def _append_sheet_footnotes(ws: Any, footnotes: List[str]) -> None:
+    """Append styled merged footnote rows below the main table without altering auto_filter."""
+    if not footnotes:
+        return
+    ncols = ws.max_column
+    start_row = ws.max_row + 2
+    for offset, note_text in enumerate(footnotes):
+        r = start_row + offset
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=ncols)
+        cell = ws.cell(row=r, column=1, value=note_text)
+        cell.fill = FOOTNOTE_FILL
+        cell.font = FOOTNOTE_FONT
+        cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        for c in range(1, ncols + 1):
+            ws.cell(row=r, column=c).border = CELL_BORDER
+        ws.row_dimensions[r].height = 28
 
 
 def _style_worksheet(
@@ -685,14 +857,20 @@ def write_markdown_summary(
     lines.append("## 2. Resumo Executivo por Protocolo e Alvo (Macro-F1, média ± std nas 3 seeds)")
     lines.append("")
     lines.append(
-        "| Protocolo | Alvo | Melhor TabNet | TabNet Scratch | Transfer Gap (FT - Scratch) | Melhor RF | Melhor SVM | Melhor Global |"
+        "| Protocolo | Alvo | Melhor TabNet | TabNet Scratch | Transfer Gap (FT - Scratch) | Transfer Gap (Melhor TabNet - Scratch) | Melhor RF | Melhor SVM | Melhor Global |"
     )
-    lines.append("|---|---|---:|---:|---:|---:|---:|---|")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---|")
     for _, r in df_exec.iterrows():
         gap_val = r["Transfer_Gap_FT_minus_Scratch_pp"]
         gap_str = (
             f"{gap_val:+.2f} p.p."
             if isinstance(gap_val, (int, float)) and not math.isnan(gap_val)
+            else "—"
+        )
+        best_gap_val = r["Transfer_Gap_Melhor_TabNet_pp"]
+        best_gap_str = (
+            f"{best_gap_val:+.2f} p.p."
+            if isinstance(best_gap_val, (int, float)) and not math.isnan(best_gap_val)
             else "—"
         )
         tn_cell = (
@@ -716,7 +894,7 @@ def write_markdown_summary(
             else "BLOCKED"
         )
         lines.append(
-            f"| `{r['Protocolo']}` | `{r['Alvo']}` | {tn_cell} | {r['TabNet_Scratch_F1']} | {gap_str} | {rf_cell} | {svm_cell} | {glob_cell} |"
+            f"| `{r['Protocolo']}` | `{r['Alvo']}` | {tn_cell} | {r['TabNet_Scratch_F1']} | {gap_str} | {best_gap_str} | {rf_cell} | {svm_cell} | {glob_cell} |"
         )
     lines.append("")
 
@@ -726,6 +904,7 @@ def write_markdown_summary(
     tl_exec = df_exec[df_exec["Protocolo"] == "TL_LOCO"]
     pos_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] > 0]
     neg_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] < 0]
+    pos_best_gaps = tl_exec[tl_exec["Transfer_Gap_Melhor_TabNet_pp"] > 0]
     lines.append(
         f"- **TL (LOCO):** Transfer Gap (`Fine-Tuning − Scratch`) positivo em **{len(pos_gaps)}/{len(tl_exec)}** alvos "
         f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_FT_minus_Scratch_pp:+.2f} p.p.' for _, r in pos_gaps.iterrows())})"
@@ -735,6 +914,8 @@ def write_markdown_summary(
             if len(neg_gaps) > 0
             else "."
         )
+        + f" Considerando o melhor TabNet (`max(FT, LP) − Scratch`), o Transfer Gap é positivo em **{len(pos_best_gaps)}/{len(tl_exec)}** alvos "
+        f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_Melhor_TabNet_pp:+.2f} p.p. [{r.Melhor_TabNet_Config}]' for _, r in pos_best_gaps.iterrows())})."
     )
 
     # DG 141 vs 126 comparison on CWRU_12k and CWRU_48k
@@ -761,6 +942,7 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
     df_raw, df_full, audit = audit_and_load_run(run_dir)
     df_all_metrics = build_all_metrics_table(df_full)
     df_exec = build_executive_summary_df(df_all_metrics)
+    df_legend = build_legend_and_audit_df(audit)
 
     tl_specs = [
         ("TabNet_TL_FineTuning", "TabNet_FT"),
@@ -792,6 +974,7 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
     output_xlsx.parent.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(output_xlsx, engine="openpyxl") as writer:
         df_exec.to_excel(writer, sheet_name="Resumo_Executivo", index=False)
+        df_legend.to_excel(writer, sheet_name="Legenda_e_Auditoria", index=False)
         df_tl.to_excel(writer, sheet_name="TL_LOCO", index=False)
         df_da.to_excel(writer, sheet_name="DA_20_80", index=False)
         df_dg141.to_excel(writer, sheet_name="DG_full_141", index=False)
@@ -803,9 +986,10 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
         _style_worksheet(
             wb["Resumo_Executivo"],
             df_exec,
-            gap_cols=["Transfer_Gap_FT_minus_Scratch_pp"],
+            gap_cols=["Transfer_Gap_FT_minus_Scratch_pp", "Transfer_Gap_Melhor_TabNet_pp"],
             exec_best_highlight=True,
         )
+        _style_legend_worksheet(wb["Legenda_e_Auditoria"])
         _style_worksheet(
             wb["TL_LOCO"],
             df_tl,
@@ -813,11 +997,25 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
             highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in tl_specs],
             gap_cols=["Transfer_Gap_FT_pp", "Transfer_Gap_LP_pp"],
         )
+        _append_sheet_footnotes(
+            wb["TL_LOCO"],
+            [
+                "Nota 1 (Baselines independentes de fonte): TabNet_Scratch, RF_LOCO e SVM_LOCO treinam exclusivamente nos folds LOCO do alvo (sem usar dados de S1–S4). Seus valores repetem-se nas linhas S1–S4 apenas para comparação pareada direta com Fine-Tuning (FT) e Linear Probing (LP).",
+                "Nota 2 (Protocolos LOCO e Transfer Gap): CWRU_48k utiliza agrupamento by_severity (3 folds, RMS externo CWRU_12k Normal) e HUST_Gearbox utiliza by_speed (6 folds, divisão mais difícil). Transfer_Gap_FT_pp = (FT − Scratch) × 100 e Transfer_Gap_LP_pp = (LP − Scratch) × 100.",
+            ],
+        )
         _style_worksheet(
             wb["DA_20_80"],
             df_da,
             highlight_best_target_col="Alvo",
             highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in da_specs],
+        )
+        _append_sheet_footnotes(
+            wb["DA_20_80"],
+            [
+                "Nota 1 (Baselines Target-Only vs. com fontes): RF_Target20 e SVM_Target20 são baselines independentes de fonte (treinados apenas nos 20% de adaptação do alvo), repetidos em S1–S4 apenas para pareamento. TabNet_DA (encoder congelado + cabeça expandida), RF_SrcTgt20 e SVM_SrcTgt20 utilizam efetivamente as fontes S1–S4.",
+                "Nota 2 (Zero vazamento por gravação): Split 20% adaptação / 80% teste por gravação (recording_key), respeitando a exceção CWRU_12k Normal (2/6), calibração externa da CWRU_48k pelas 2 gravações normais de adaptação da CWRU_12k e agrupamento SHA-256 de duplicatas no PU.",
+            ],
         )
         _style_worksheet(
             wb["DG_full_141"],
