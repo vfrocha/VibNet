@@ -97,7 +97,36 @@ SOURCE_CONFIGS: Dict[str, Tuple[str, ...]] = {
     "S2": ("HUST",),
     "S3": ("MFPT",),
     "S4": ("UORED", "HUST", "MFPT"),
+    "S5_All6": ("UORED", "HUST", "MFPT"),
 }
+
+# Explicit separation between self-supervised TabNetPretrainer sources and
+# supervised head sources (Section S5_All6: UOC is strictly excluded because its
+# windows have 2,048 points at 20 kHz = 0.1024 s instead of 1.0 s).
+PRETRAIN_SOURCE_CONFIGS: Dict[str, Tuple[str, ...]] = {
+    "S1": ("UORED",),
+    "S2": ("HUST",),
+    "S3": ("MFPT",),
+    "S4": ("UORED", "HUST", "MFPT"),
+    "S5_All6": (
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+    ),
+}
+
+PRETRAIN_ONLY_SOURCES_BY_CONFIG: Dict[str, Tuple[str, ...]] = {
+    "S1": (),
+    "S2": (),
+    "S3": (),
+    "S4": (),
+    "S5_All6": ("IMS", "Mechanical_Gear", "Electric_Motor"),
+}
+
+IMS_PRETRAIN_MAX_WINDOWS_DEFAULT: int = 1000
 
 DA_DG_TARGETS: Tuple[str, ...] = ("CWRU_12k", "CWRU_48k", "PU")
 TL_TARGETS: Tuple[str, ...] = ("CWRU_12k", "CWRU_48k", "PU", "HUST_Gearbox", "UOEMD")
@@ -107,6 +136,9 @@ DATASET_PHYSICAL_UNITS: Dict[str, str] = {
     "UORED": "m/s^2",
     "HUST": "m/s^2",
     "MFPT": "g",
+    "IMS": "g",
+    "Mechanical_Gear": "V",
+    "Electric_Motor": "m/s^2",
     "CWRU_12k": "g",
     "CWRU_48k": "g",
     "PU": "V",
@@ -139,6 +171,7 @@ SOURCE_CONFIG_AVAILABLE_CLASSES: Dict[str, Tuple[str, ...]] = {
     "S2": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
     "S3": ("Inner", "Outer"),
     "S4": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
+    "S5_All6": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
 }
 
 # Verified mapping from on-disk folder names (`Class_*`) to the 5 harmonized classes.
@@ -209,6 +242,34 @@ DATASET_TO_HARMONIZED_CLASS_MAP: Dict[str, Dict[str, Optional[str]]] = {
         "Class_Inner": "Inner",
         "Class_29": "Inner & Outer",
         "Class_Inner & Outer": "Inner & Outer",
+    },
+    # Pretrain-only 1-second source datasets for S5_All6 (all classes map to None
+    # so they participate strictly in unsupervised TabNetPretrainer and never in
+    # the 5-class supervised bearing head):
+    "IMS": {
+        "Class_6": None,   # Healthy / Normal baseline (RMS_ref = 0.096201 g)
+        "Class_7": None,
+        "Class_8": None,
+        "Class_9": None,
+        "Class_10": None,
+        "Class_11": None,
+        "Class_12": None,
+    },
+    "Mechanical_Gear": {
+        "Class_Healthy": None,
+        "Class_Normal": None,
+        "Class_Eccentricity": None,
+        "Class_Missing Tooth": None,
+        "Class_Root Crack": None,
+        "Class_Surface Fault": None,
+        "Class_Tooth Chipped Fault": None,
+    },
+    "Electric_Motor": {
+        "Class_Healthy": None,
+        "Class_Normal": None,
+        "Class_Combined_Fault": None,
+        "Class_Electrical_Fault": None,
+        "Class_Mechanical_Fault": None,
     },
 }
 
@@ -403,6 +464,12 @@ def diagnose_source_config_class_coverage(
     return {
         "source_config_id": source_config_id,
         "sources": list(sources),
+        "supervised_sources": list(sources),
+        "pretrain_sources": list(PRETRAIN_SOURCE_CONFIGS.get(source_config_id, sources)),
+        "pretrain_only_sources": list(
+            PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(source_config_id, ())
+        ),
+        "excluded_short_window_sources": ["UOC"],
         "classes_by_source": by_source,
         "present_class_ids": present_ids,
         "present_class_names": present_names,
@@ -522,6 +589,142 @@ def load_dataset_window_records(
                 recording_sha256=rec_sha,
             )
         )
+
+    return records, waveforms
+
+
+def load_ims_stratified_cap_window_records(
+    data_root: str | Path,
+    seed: int = 42,
+    max_windows: int = IMS_PRETRAIN_MAX_WINDOWS_DEFAULT,
+    load_waveforms: bool = False,
+) -> Tuple[List[WindowRecord], Optional[List[np.ndarray]]]:
+    """
+    Deterministic, recording-grouped stratified subsampler for `IMS` (`20,000 Hz`,
+    `21,184` 1-second windows on disk) to prevent `IMS` from dominating `S5_All6`
+    unsupervised pretraining (`max_windows = 1,000` by default):
+      - Allocates 50% of the cap (`500` windows) to `Class_6` (Healthy/Normal baseline,
+        `18,392` windows across 6 conditions `Test_1_Bearing_1..4` and `Test_2_Bearing_1..2`),
+        distributed evenly across all conditions containing `Class_6`.
+      - Allocates the remaining 50% (`500` windows) across all fault/degradation strata
+        (`Class_7..Class_12`, `2,792` windows total) with a minimum floor per stratum and
+        proportional remainder so every condition and every fault class is represented.
+      - Uses a deterministic SHA-256 RNG per `(seed, condition, raw_class)` and loads
+        `.npy` waveforms ONLY for the selected recordings.
+    """
+    ds_dir = Path(data_root) / "IMS"
+    if not ds_dir.is_dir():
+        raise FileNotFoundError(f"IMS dataset directory not found: {ds_dir}")
+
+    all_files = sorted(ds_dir.rglob("*.npy"))
+    if not all_files:
+        raise ValueError(f"No .npy files found under {ds_dir}")
+
+    if max_windows <= 0 or len(all_files) <= max_windows:
+        selected_files = all_files
+    else:
+        normal_by_cond: Dict[str, List[Path]] = defaultdict(list)
+        fault_by_stratum: Dict[Tuple[str, str], List[Path]] = defaultdict(list)
+
+        for fp in all_files:
+            rel = fp.relative_to(ds_dir).parts
+            if len(rel) != 3:
+                raise ValueError(f"Invalid directory nesting depth ({len(rel)} != 3) for '{fp}'.")
+            cond_name, raw_cls, _ = rel
+            if raw_cls == "Class_6":
+                normal_by_cond[cond_name].append(fp)
+            else:
+                fault_by_stratum[(cond_name, raw_cls)].append(fp)
+
+        total_fault_avail = sum(len(v) for v in fault_by_stratum.values())
+        total_norm_avail = sum(len(v) for v in normal_by_cond.values())
+
+        target_norm = min(total_norm_avail, max_windows // 2)
+        target_fault = min(total_fault_avail, max_windows - target_norm)
+        if target_norm + target_fault < max_windows:
+            target_norm = min(total_norm_avail, max_windows - target_fault)
+
+        selected_set: List[Path] = []
+
+        # 1. Even allocation of Class_6 across conditions
+        norm_conds = sorted(normal_by_cond.keys())
+        rem_norm = target_norm
+        for idx_c, cond_name in enumerate(norm_conds):
+            pool = sorted(normal_by_cond[cond_name])
+            c_left = len(norm_conds) - idx_c
+            quota = min(len(pool), int(round(rem_norm / float(max(c_left, 1)))))
+            token = f"IMS_CAP::{int(seed)}::{cond_name}::Class_6"
+            rng = random.Random(int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16))
+            shuffled = list(pool)
+            rng.shuffle(shuffled)
+            selected_set.extend(shuffled[:quota])
+            rem_norm -= quota
+
+        # 2. Stratified proportional allocation with minimum floor across fault strata
+        strata = sorted(fault_by_stratum.keys())
+        if strata and target_fault > 0:
+            quotas: Dict[Tuple[str, str], int] = {}
+            floor_per_stratum = min(15, max(1, target_fault // (2 * len(strata))))
+            allocated = 0
+            for st in strata:
+                q = min(len(fault_by_stratum[st]), floor_per_stratum)
+                quotas[st] = q
+                allocated += q
+            rem_fault = max(0, target_fault - allocated)
+            if rem_fault > 0:
+                spare_total = sum(len(fault_by_stratum[st]) - quotas[st] for st in strata)
+                if spare_total > 0:
+                    initial_rem_fault = rem_fault
+                    fractional: List[Tuple[float, Tuple[str, str]]] = []
+                    for st in strata:
+                        spare = len(fault_by_stratum[st]) - quotas[st]
+                        exact_add = (initial_rem_fault * spare) / float(spare_total)
+                        int_add = min(spare, int(math.floor(exact_add)))
+                        quotas[st] += int_add
+                        rem_fault -= int_add
+                        fractional.append((exact_add - int_add, st))
+                    for _, st in sorted(fractional, key=lambda x: (-x[0], x[1])):
+                        if rem_fault <= 0:
+                            break
+                        if quotas[st] < len(fault_by_stratum[st]):
+                            quotas[st] += 1
+                            rem_fault -= 1
+
+            for st in strata:
+                cond_name, raw_cls = st
+                pool = sorted(fault_by_stratum[st])
+                token = f"IMS_CAP::{int(seed)}::{cond_name}::{raw_cls}"
+                rng = random.Random(int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16))
+                shuffled = list(pool)
+                rng.shuffle(shuffled)
+                selected_set.extend(shuffled[: quotas[st]])
+
+        selected_files = sorted(selected_set)
+
+    records: List[WindowRecord] = []
+    waveforms: Optional[List[np.ndarray]] = [] if load_waveforms else None
+    for fpath in selected_files:
+        cond_name, raw_cls, fname = fpath.relative_to(ds_dir).parts
+        rec_prefix, w_idx = parse_window_filename(fname)
+        rec_key = build_recording_key("IMS", cond_name, raw_cls, rec_prefix)
+        sample_id = f"IMS/{cond_name}/{raw_cls}/{fname}"
+        records.append(
+            WindowRecord(
+                sample_id=sample_id,
+                dataset="IMS",
+                condition=cond_name,
+                raw_class=raw_cls,
+                harmonized_class=None,
+                harmonized_class_id=None,
+                recording_prefix=rec_prefix,
+                recording_key=rec_key,
+                window_index=w_idx,
+                recording_sha256="",
+            )
+        )
+        if waveforms is not None:
+            arr = np.load(fpath, allow_pickle=False)
+            waveforms.append(np.asarray(arr, dtype=np.float64).reshape(-1))
 
     return records, waveforms
 
@@ -1022,6 +1225,13 @@ def create_source_recording_split(
         }
     )
     recording_entries: List[RecordingEntryManifest] = []
+    # In S5_All6, the 3 supervised sources (UORED, HUST, MFPT) must keep the exact
+    # same 80/20 recording split as S4, while the 3 pretrain-only sources (IMS,
+    # Mechanical_Gear, Electric_Motor) go 100% into pretrain_only_train.
+    sup_seed_cfg_id = "S4" if source_config_id == "S5_All6" else source_config_id
+    pure_pretrain_only_sources = set(
+        PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(source_config_id, ())
+    )
 
     for (ds_name, cls_name), rec_map in sorted(group_to_rec_windows.items()):
         unique_recs = sorted(rec_map.keys())
@@ -1035,7 +1245,7 @@ def create_source_recording_split(
         if n_recs - n_val < 1:
             n_val = n_recs - 1
 
-        seed_token = f"SRC::{source_config_id}::{ds_name}::{cls_name}::{int(seed)}"
+        seed_token = f"SRC::{sup_seed_cfg_id}::{ds_name}::{cls_name}::{int(seed)}"
         grp_seed = int(
             hashlib.sha256(seed_token.encode("utf-8")).hexdigest()[:8], 16
         )
@@ -1113,25 +1323,31 @@ def create_source_recording_split(
         for (ds_name, raw_cls_name), rec_map in sorted(unsup_group_to_rec_windows.items()):
             unique_recs = sorted(rec_map.keys())
             n_recs = len(unique_recs)
-            if n_recs < 2:
-                raise InsufficientRecordingsError(
-                    f"Unsupervised pretraining class '{ds_name}/{raw_cls_name}' has only "
-                    f"{n_recs} recording(s); at least 2 are required for a recording-level split."
+            if ds_name in pure_pretrain_only_sources:
+                # Pure pretrain-only source datasets (IMS, Mechanical_Gear, Electric_Motor)
+                # have no supervised validation head and go 100% into pretrain_only_train.
+                val_recs = []
+                tr_recs = list(unique_recs)
+            else:
+                if n_recs < 2:
+                    raise InsufficientRecordingsError(
+                        f"Unsupervised pretraining class '{ds_name}/{raw_cls_name}' has only "
+                        f"{n_recs} recording(s); at least 2 are required for a recording-level split."
+                    )
+                n_val = max(1, int(round(n_recs * val_fraction)))
+                if n_recs - n_val < 1:
+                    n_val = n_recs - 1
+
+                seed_token = f"SRC_PRETRAIN::{sup_seed_cfg_id}::{ds_name}::{raw_cls_name}::{int(seed)}"
+                grp_seed = int(
+                    hashlib.sha256(seed_token.encode("utf-8")).hexdigest()[:8], 16
                 )
-            n_val = max(1, int(round(n_recs * val_fraction)))
-            if n_recs - n_val < 1:
-                n_val = n_recs - 1
+                rng = random.Random(grp_seed)
+                shuffled = list(unique_recs)
+                rng.shuffle(shuffled)
 
-            seed_token = f"SRC_PRETRAIN::{source_config_id}::{ds_name}::{raw_cls_name}::{int(seed)}"
-            grp_seed = int(
-                hashlib.sha256(seed_token.encode("utf-8")).hexdigest()[:8], 16
-            )
-            rng = random.Random(grp_seed)
-            shuffled = list(unique_recs)
-            rng.shuffle(shuffled)
-
-            val_recs = sorted(shuffled[:n_val])
-            tr_recs = sorted(shuffled[n_val:])
+                val_recs = sorted(shuffled[:n_val])
+                tr_recs = sorted(shuffled[n_val:])
 
             tr_wins = [i for r_key in tr_recs for i in rec_map[r_key]]
             val_wins = [i for r_key in val_recs for i in rec_map[r_key]]
@@ -2463,8 +2679,12 @@ def prepare_self_supervised_pretraining_inputs(
     """
     if source_config_id not in SOURCE_CONFIGS:
         raise KeyError(f"Unknown source_config_id '{source_config_id}'.")
-    active_sources = SOURCE_CONFIGS[source_config_id]
+    active_sources = PRETRAIN_SOURCE_CONFIGS.get(
+        source_config_id, SOURCE_CONFIGS[source_config_id]
+    )
     active_set = set(active_sources)
+    if "UOC" in active_set:
+        raise ValueError("UOC is strictly excluded from 1-second pretraining sources.")
 
     arr_141 = np.asarray(X_all_141, dtype=np.float32)
     if arr_141.ndim != 2 or arr_141.shape[0] != len(records) or arr_141.shape[1] != 141:

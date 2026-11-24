@@ -200,16 +200,53 @@ CANONICAL_DATASETS: Dict[str, DatasetSpec] = {
     ),
 }
 
+# Additional strict 1.0-second pretraining-only source datasets (S5_All6 extension).
+# Kept in a separate mapping so `len(CANONICAL_DATASETS) == 10` remains invariant for
+# legacy architecture tests while `get_dataset_spec("IMS")` and `get_sampling_rate_hz("IMS")`
+# resolve deterministically without silent fallbacks.
+EXTENDED_PRETRAIN_DATASETS: Dict[str, DatasetSpec] = {
+    "IMS": DatasetSpec(
+        name="IMS",
+        sampling_rate_hz=20000,
+        role_default="pretrain_only_source",
+        window_length_samples=20000,
+        overlap_ratio=0.0,
+        normal_class="Class_6",
+        reference_dataset="IMS",
+        num_conditions=6,
+        num_classes=7,
+        total_windows_audit=21184,
+        loco_eligible=False,
+        class_vocabulary=(
+            "Class_6",
+            "Class_7",
+            "Class_8",
+            "Class_9",
+            "Class_10",
+            "Class_11",
+            "Class_12",
+        ),
+        notes=(
+            "NASA IMS bearing run-to-failure dataset (20,000 Hz, strict 1.0-second windows "
+            "of 20,000 points; Class_6 = healthy baseline with RMS_ref = 0.096201 g)."
+        ),
+    ),
+}
+
 
 def get_dataset_spec(name: str) -> DatasetSpec:
     """Return the canonical `DatasetSpec` for `name`, raising `KeyError` if unknown."""
-    if name not in CANONICAL_DATASETS:
-        valid = ", ".join(sorted(CANONICAL_DATASETS.keys()))
-        raise KeyError(
-            f"Unknown dataset '{name}'. Expected one of: {valid}. "
-            "Silent sampling-rate fallbacks are disallowed."
-        )
-    return CANONICAL_DATASETS[name]
+    if name in CANONICAL_DATASETS:
+        return CANONICAL_DATASETS[name]
+    if name in EXTENDED_PRETRAIN_DATASETS:
+        return EXTENDED_PRETRAIN_DATASETS[name]
+    valid = ", ".join(
+        sorted(list(CANONICAL_DATASETS.keys()) + list(EXTENDED_PRETRAIN_DATASETS.keys()))
+    )
+    raise KeyError(
+        f"Unknown dataset '{name}'. Expected one of: {valid}. "
+        "Silent sampling-rate fallbacks are disallowed."
+    )
 
 
 def get_sampling_rate_hz(name: str) -> int:

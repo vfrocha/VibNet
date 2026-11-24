@@ -37,6 +37,8 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     DA_DG_TARGETS,
     DATASET_PHYSICAL_UNITS,
     HARMONIZED_CLASSES,
+    PRETRAIN_ONLY_SOURCES_BY_CONFIG,
+    PRETRAIN_SOURCE_CONFIGS,
     SOURCE_CONFIGS,
     TL_TARGETS,
     WindowRecord,
@@ -361,6 +363,13 @@ def build_execution_plan(
                                 "feature_dimension": f_dim,
                                 "source_config": sc,
                                 "sources": list(SOURCE_CONFIGS[sc]),
+                                "supervised_sources": list(SOURCE_CONFIGS[sc]),
+                                "pretrain_sources": list(
+                                    PRETRAIN_SOURCE_CONFIGS.get(sc, SOURCE_CONFIGS[sc])
+                                ),
+                                "pretrain_only_sources": list(
+                                    PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(sc, ())
+                                ),
                                 "target": tgt,
                                 "target_physical_unit": DATASET_PHYSICAL_UNITS.get(tgt, "unknown"),
                                 "seed": int(seed),
@@ -621,8 +630,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--source-configs",
         nargs="+",
         default=["S1", "S2", "S3", "S4"],
-        choices=["S1", "S2", "S3", "S4"],
-        help="Configurações de origem (S1=UORED, S2=HUST, S3=MFPT, S4=UORED+HUST+MFPT).",
+        choices=["S1", "S2", "S3", "S4", "S5_All6"],
+        help=(
+            "Configurações de origem (S1=UORED, S2=HUST, S3=MFPT, S4=UORED+HUST+MFPT, "
+            "S5_All6=Pretrain nas 6 bases de 1s [UORED+HUST+MFPT+IMS+Mechanical_Gear+Electric_Motor] "
+            "com cabeça supervisionada em UORED+HUST+MFPT)."
+        ),
     )
     parser.add_argument(
         "--targets",
@@ -699,6 +712,47 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "json_manifest_path": manifest_info["json_manifest_path"],
             "csv_manifest_path": manifest_info["csv_manifest_path"],
             "total_recording_manifest_rows": manifest_info["total_recording_manifest_rows"],
+        }
+
+    if args.resume_dir is not None:
+        r_dir = args.resume_dir.expanduser().resolve()
+        jobs_root = r_dir / "jobs"
+        existing_done = 0
+        if jobs_root.is_dir():
+            existing_done = sum(
+                1 for d in jobs_root.iterdir() if d.is_dir() and is_job_completed(d)
+            )
+        already_completed_in_plan = 0
+        new_executable_in_plan = 0
+        new_blocked_in_plan = 0
+        s1_to_s4_reexecuted = 0
+        for j in plan.get("jobs", []):
+            jid = _make_job_id(
+                str(j["protocol"]),
+                str(j["source_config"]),
+                str(j["target"]),
+                int(j["seed"]),
+                feature_mode=str(j.get("feature_mode", "full_141")),
+            )
+            jdir = jobs_root / jid
+            if is_job_completed(jdir):
+                already_completed_in_plan += 1
+            else:
+                if str(j["source_config"]) in ("S1", "S2", "S3", "S4"):
+                    s1_to_s4_reexecuted += 1
+                if str(j.get("execution_status", "")).startswith("BLOCKED"):
+                    new_blocked_in_plan += 1
+                else:
+                    new_executable_in_plan += 1
+        plan["resume_audit"] = {
+            "resume_dir": str(r_dir),
+            "existing_completed_or_blocked_jobs_in_resume_dir": existing_done,
+            "planned_jobs_in_request": len(plan.get("jobs", [])),
+            "already_completed_in_request_to_skip": already_completed_in_plan,
+            "new_jobs_to_process": new_executable_in_plan + new_blocked_in_plan,
+            "new_executable_jobs": new_executable_in_plan,
+            "new_expected_blocked_jobs": new_blocked_in_plan,
+            "s1_to_s4_jobs_to_reexecute": s1_to_s4_reexecuted,
         }
 
     if args.dry_run:

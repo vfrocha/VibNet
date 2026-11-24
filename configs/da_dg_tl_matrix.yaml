@@ -34,14 +34,17 @@ source_configurations:
     available_classes: ["Normal", "Ball", "Inner", "Outer", "Inner & Outer"]
     head_output_dim: 5
     description: "UORED + HUST Bearing + MFPT combined (5-class head: all 5 harmonized classes)"
-
-# Optional future self-supervised pretraining pool (not active in S1..S4 matrix)
-optional_pretrain_only_configurations:
-  S5_All7:
-    enabled: false
-    unsupervised_only: true
-    sources: ["UORED", "HUST", "MFPT", "CWRU_12k", "CWRU_48k", "PU", "UOEMD"]
-    description: "Optional future unsupervised-only TabNetPretrainer across 7 domains (disabled for S1..S4 benchmark)"
+  S5_All6:
+    sources: ["UORED", "HUST", "MFPT"]
+    pretrain_sources: ["UORED", "HUST", "MFPT", "IMS", "Mechanical_Gear", "Electric_Motor"]
+    supervised_sources: ["UORED", "HUST", "MFPT"]
+    pretrain_only_sources: ["IMS", "Mechanical_Gear", "Electric_Motor"]
+    ims_pretrain_max_windows: 1000
+    excluded_sources:
+      UOC: "Excluded to preserve strict 1.0-second windowing across 100% of the pipeline (UOC has 2,048 samples at 20 kHz = 0.1024 s)"
+    available_classes: ["Normal", "Ball", "Inner", "Outer", "Inner & Outer"]
+    head_output_dim: 5
+    description: "All 6 strict 1-second source datasets for TabNetPretrainer (UORED + HUST + MFPT + IMS [stratified cap=1000] + Mechanical_Gear + Electric_Motor; UOC excluded) with 5-class supervised head on UORED + HUST + MFPT (identical to S4)"
 
 # 2. Target datasets by protocol
 targets:

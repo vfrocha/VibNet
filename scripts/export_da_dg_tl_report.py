@@ -42,7 +42,9 @@ except ImportError as exc:
 
 DEFAULT_RUN_DIR = Path("results/da_dg_tl_matrix/matrix_run_20261119_174558")
 
-EXPECTED_SOURCES = ("S1", "S2", "S3", "S4")
+BASE_EXPECTED_SOURCES = ("S1", "S2", "S3", "S4")
+EXTENDED_EXPECTED_SOURCES = ("S1", "S2", "S3", "S4", "S5_All6")
+EXPECTED_SOURCES = EXTENDED_EXPECTED_SOURCES
 EXPECTED_SEEDS = (42, 123, 2026)
 EXPECTED_TARGETS_BY_BLOCK = {
     "TL_LOCO": ("CWRU_12k", "CWRU_48k", "PU", "HUST_Gearbox", "UOEMD"),
@@ -126,10 +128,19 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
     df_raw = pd.read_csv(csv_path)
     summary_json = json.loads(json_path.read_text(encoding="utf-8"))
 
-    # Expected 168 jobs set
+    observed_source_configs = set(df_raw["source_config"].dropna().astype(str).unique())
+    active_expected_sources = (
+        EXTENDED_EXPECTED_SOURCES
+        if "S5_All6" in observed_source_configs
+        else BASE_EXPECTED_SOURCES
+    )
+    expected_completed_count = 39 * len(active_expected_sources)
+    expected_blocked_count = 3 * len(active_expected_sources)
+
+    # Expected jobs set (168 for S1..S4, or 210 for S1..S4 + S5_All6)
     expected_keys: Dict[Tuple[str, str, str, int], str] = {}
     for block, targets in EXPECTED_TARGETS_BY_BLOCK.items():
-        for sc in EXPECTED_SOURCES:
+        for sc in active_expected_sources:
             for tgt in targets:
                 for seed in EXPECTED_SEEDS:
                     exp_status = (
@@ -280,6 +291,7 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
         "csv_rows": int(len(df_raw)),
         "json_rows": int(json_rows_count),
         "stray_empty_job_dirs": stray_job_dirs,
+        "active_source_configs": list(active_expected_sources),
         "all_168_jobs_intact": (
             len(missing_jobs) == 0
             and len(extra_jobs) == 0
@@ -287,8 +299,8 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
             and len(missing_metrics_files) == 0
             and unexpected_csv_nans == 0
             and len(unexpected_metric_nans) == 0
-            and int((unique_jobs_df["status"] == "COMPLETED").sum()) == 156
-            and int((unique_jobs_df["status"] == "BLOCKED_INCOMPATIBLE_UNIT").sum()) == 12
+            and int((unique_jobs_df["status"] == "COMPLETED").sum()) == expected_completed_count
+            and int((unique_jobs_df["status"] == "BLOCKED_INCOMPATIBLE_UNIT").sum()) == expected_blocked_count
         ),
     }
     return df_raw, df_full, audit
@@ -363,11 +375,13 @@ def build_protocol_sheet_df(
     with `média ± std` and separate numeric `Mean` / `Std` columns per model.
     """
     sub = df_all_metrics[df_all_metrics["Protocolo"] == block_name]
+    present_sources_set = set(df_all_metrics["Origem"].dropna().astype(str).unique())
+    active_sources = [s for s in EXPECTED_SOURCES if s in present_sources_set] or list(BASE_EXPECTED_SOURCES)
     targets = EXPECTED_TARGETS_BY_BLOCK[block_name]
     rows: List[Dict[str, Any]] = []
 
     for tgt in targets:
-        for sc in EXPECTED_SOURCES:
+        for sc in active_sources:
             row: Dict[str, Any] = {"Alvo": tgt, "Origem": sc}
             is_blocked = block_name == "DG_full_141" and tgt == "PU"
             if is_blocked:

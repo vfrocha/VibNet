@@ -1297,6 +1297,122 @@ class TestDADGTLProtocol(unittest.TestCase):
         self.assertTrue(trimmed)
         self.assertEqual(len(X_t) % 64, 0)
 
+    def test_25_s5_all6_pretraining_sources_ims_cap_and_no_uoc(self) -> None:
+        """
+        Test 25:
+        Verify `S5_All6` configuration and leak-free separation between pretrain
+        sources and supervised head sources:
+          - `PRETRAIN_SOURCE_CONFIGS["S5_All6"]` has the exact 6 strict 1-second
+            sources (`UORED`, `HUST`, `MFPT`, `IMS`, `Mechanical_Gear`, `Electric_Motor`).
+          - `UOC` is strictly excluded (0.1024s windows).
+          - `SOURCE_CONFIGS["S5_All6"]` (supervised head sources) is `("UORED", "HUST", "MFPT")`
+            with 5 harmonized classes, and `create_source_recording_split` produces the
+            exact same `source_train` and `source_val` recordings for `UORED`/`HUST`/`MFPT`
+            as `S4`, while routing 100% of `IMS`, `Mechanical_Gear`, and `Electric_Motor`
+            recordings into `pretrain_only_train` (`pretrain_train`) with zero validation
+            leakage and zero labels exposed to `TabNetPretrainer`.
+        """
+        from src.vibnet.data.registry import get_sampling_rate_hz
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            PRETRAIN_ONLY_SOURCES_BY_CONFIG,
+            PRETRAIN_SOURCE_CONFIGS,
+            SOURCE_CONFIGS,
+        )
+
+        self.assertEqual(
+            PRETRAIN_SOURCE_CONFIGS["S5_All6"],
+            ("UORED", "HUST", "MFPT", "IMS", "Mechanical_Gear", "Electric_Motor"),
+        )
+        self.assertNotIn("UOC", PRETRAIN_SOURCE_CONFIGS["S5_All6"])
+        self.assertEqual(SOURCE_CONFIGS["S5_All6"], ("UORED", "HUST", "MFPT"))
+        self.assertEqual(
+            PRETRAIN_ONLY_SOURCES_BY_CONFIG["S5_All6"],
+            ("IMS", "Mechanical_Gear", "Electric_Motor"),
+        )
+        self.assertEqual(get_sampling_rate_hz("IMS"), 20000)
+        self.assertEqual(get_sampling_rate_hz("Mechanical_Gear"), 5000)
+        self.assertEqual(get_sampling_rate_hz("Electric_Motor"), 50000)
+
+        cov_s5 = diagnose_source_config_class_coverage("S5_All6")
+        self.assertEqual(cov_s5["head_output_dim"], 5)
+        self.assertEqual(
+            cov_s5["pretrain_sources"],
+            ["UORED", "HUST", "MFPT", "IMS", "Mechanical_Gear", "Electric_Motor"],
+        )
+        self.assertEqual(cov_s5["supervised_sources"], ["UORED", "HUST", "MFPT"])
+
+        # Build synthetic records for all 6 sources and verify S5_All6 split parity with S4
+        uored_recs, _ = _make_synthetic_dataset_records(
+            "UORED", [("Class_Normal", 5, 2), ("Class_Ball", 5, 2), ("Class_Cage", 5, 2)], seed=42
+        )
+        hust_recs, _ = _make_synthetic_dataset_records(
+            "HUST",
+            [
+                ("Class_Normal", 5, 2),
+                ("Class_43", 5, 2),
+                ("Class_41", 5, 2),
+                ("Class_42", 5, 2),
+                ("Class_45", 5, 2),
+                ("Class_44", 5, 2),
+            ],
+            seed=43,
+        )
+        mfpt_recs, _ = _make_synthetic_dataset_records(
+            "MFPT", [("Class_23", 3, 2), ("Class_24", 5, 2), ("Class_25", 5, 2)], seed=44
+        )
+        ims_recs, _ = _make_synthetic_dataset_records(
+            "IMS", [("Class_6", 6, 1), ("Class_7", 4, 1)], seed=45
+        )
+        mg_recs, _ = _make_synthetic_dataset_records(
+            "Mechanical_Gear", [("Class_Healthy", 4, 2), ("Class_Surface Fault", 4, 2)], seed=46
+        )
+        em_recs, _ = _make_synthetic_dataset_records(
+            "Electric_Motor", [("Class_Healthy", 2, 2), ("Class_Combined_Fault", 3, 2)], seed=47
+        )
+
+        s4_recs = uored_recs + hust_recs + mfpt_recs
+        s5_recs = s4_recs + ims_recs + mg_recs + em_recs
+
+        parts_s4, man_s4 = create_source_recording_split(
+            s4_recs, seed=42, val_fraction=0.20, source_config_id="S4"
+        )
+        parts_s5, man_s5 = create_source_recording_split(
+            s5_recs, seed=42, val_fraction=0.20, source_config_id="S5_All6"
+        )
+
+        # Supervised train and val recording sets in S5_All6 must be identical to S4
+        self.assertEqual(man_s5.partition_recordings["source_train"], man_s4.partition_recordings["source_train"])
+        self.assertEqual(man_s5.partition_recordings["source_val"], man_s4.partition_recordings["source_val"])
+        self.assertEqual(
+            man_s5.partition_recordings["pretrain_only_val"],
+            man_s4.partition_recordings["pretrain_only_val"],
+        )
+
+        # All IMS, Mechanical_Gear, Electric_Motor windows must be in pretrain_train and 0 in val
+        extra_win_count = len(ims_recs) + len(mg_recs) + len(em_recs)
+        self.assertEqual(
+            len(parts_s5["pretrain_train"]),
+            len(parts_s4["pretrain_train"]) + extra_win_count,
+        )
+
+        X_syn = np.random.default_rng(42).normal(0, 1, size=(len(s5_recs), 141)).astype(np.float32)
+        pre_s5 = prepare_self_supervised_pretraining_inputs(
+            records=s5_recs,
+            partitions=parts_s5,
+            X_all_141=X_syn,
+            source_config_id="S5_All6",
+            feature_mode="full_141",
+        )
+        self.assertEqual(
+            pre_s5.active_sources,
+            ("UORED", "HUST", "MFPT", "IMS", "Mechanical_Gear", "Electric_Motor"),
+        )
+        self.assertFalse(pre_s5.labels_exposed_to_pretrainer)
+        self.assertEqual(
+            len(set(pre_s5.pretrain_recording_keys) & set(pre_s5.excluded_validation_recording_keys)),
+            0,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

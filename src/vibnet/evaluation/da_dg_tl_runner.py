@@ -49,6 +49,9 @@ from src.vibnet.data.registry import get_dataset_spec, get_sampling_rate_hz
 from src.vibnet.evaluation.balancing import trim_single_remainder_sample
 from src.vibnet.evaluation.da_dg_tl_protocol import (
     DATASET_PHYSICAL_UNITS,
+    IMS_PRETRAIN_MAX_WINDOWS_DEFAULT,
+    PRETRAIN_ONLY_SOURCES_BY_CONFIG,
+    PRETRAIN_SOURCE_CONFIGS,
     SOURCE_CONFIGS,
     WindowRecord,
     assert_zero_recording_overlap,
@@ -62,6 +65,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     fit_self_supervised_tabnet_pretrainer,
     fit_source_only_standard_scaler,
     load_dataset_window_records,
+    load_ims_stratified_cap_window_records,
     parse_window_filename,
     predict_with_variable_class_head,
     prepare_self_supervised_pretraining_inputs,
@@ -187,6 +191,8 @@ def load_native_tl_dataset_records(
 
 
 def _is_normal_raw_class(dataset_name: str, raw_class: str) -> bool:
+    if dataset_name == "IMS" and raw_class == "Class_6":
+        return True
     norm_candidates = {
         "Class_Normal",
         "Class_Healthy",
@@ -357,6 +363,7 @@ class MatrixExecutionContext:
         self.project_root = project_root
         self.hp = dict(config.get("models", {}).get("tabnet_hyperparameters", {}))
         self._raw_harmonized_cache: Dict[str, Tuple[List[WindowRecord], List[np.ndarray]]] = {}
+        self._ims_capped_cache: Dict[Tuple[int, int], Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._raw_native_tl_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
         self._tl_fold_feature_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
         self._source_bundle_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
@@ -374,6 +381,27 @@ class MatrixExecutionContext:
             assert waves is not None
             self._raw_harmonized_cache[dataset_name] = (recs, waves)
         return self._raw_harmonized_cache[dataset_name]
+
+    def get_source_dataset_for_pretraining(
+        self,
+        dataset_name: str,
+        seed: int,
+        ims_max_windows: int = IMS_PRETRAIN_MAX_WINDOWS_DEFAULT,
+    ) -> Tuple[List[WindowRecord], List[np.ndarray]]:
+        if dataset_name == "IMS":
+            cache_key = (int(seed), int(ims_max_windows))
+            if cache_key not in self._ims_capped_cache:
+                root = resolve_unnormalized_dataset_root("IMS", self.project_root)
+                recs, waves = load_ims_stratified_cap_window_records(
+                    data_root=root,
+                    seed=int(seed),
+                    max_windows=int(ims_max_windows),
+                    load_waveforms=True,
+                )
+                assert waves is not None
+                self._ims_capped_cache[cache_key] = (recs, waves)
+            return self._ims_capped_cache[cache_key]
+        return self.get_harmonized_dataset(dataset_name)
 
     def get_native_tl_dataset(self, dataset_name: str) -> Tuple[List[NativeTLRecord], List[np.ndarray]]:
         if dataset_name not in self._raw_native_tl_cache:
@@ -427,6 +455,7 @@ class MatrixExecutionContext:
         if feat_cache_key in self._source_features_141_cache:
             feat_pack = self._source_features_141_cache[feat_cache_key]
             active_sources = feat_pack["active_sources"]
+            supervised_sources = feat_pack["supervised_sources"]
             source_records = feat_pack["source_records"]
             src_partitions = feat_pack["src_partitions"]
             src_manifest = feat_pack["src_manifest"]
@@ -434,11 +463,24 @@ class MatrixExecutionContext:
             dg_norm = feat_pack["dg_norm"]
             source_self_rms = feat_pack["source_self_rms"]
         else:
-            active_sources = SOURCE_CONFIGS[source_config_id]
+            supervised_sources = SOURCE_CONFIGS[source_config_id]
+            active_sources = PRETRAIN_SOURCE_CONFIGS.get(
+                source_config_id, supervised_sources
+            )
+            sc_cfg = (
+                self.config.get("source_configurations", {}).get(source_config_id, {})
+                if isinstance(self.config.get("source_configurations"), dict)
+                else {}
+            )
+            ims_cap = int(
+                sc_cfg.get("ims_pretrain_max_windows", IMS_PRETRAIN_MAX_WINDOWS_DEFAULT)
+            )
             source_records = []
             source_waveforms: List[np.ndarray] = []
             for s_name in active_sources:
-                recs, waves = self.get_harmonized_dataset(s_name)
+                recs, waves = self.get_source_dataset_for_pretraining(
+                    s_name, seed=int(seed), ims_max_windows=ims_cap
+                )
                 source_records.extend(recs)
                 source_waveforms.extend(waves)
 
@@ -451,15 +493,21 @@ class MatrixExecutionContext:
             )
             pretrain_idxs = list(src_partitions["pretrain_train"])
 
-            # Always fit leak-free DGRMSNormalizer from source training normals so any
-            # DG job sharing SELF_RMS_TRAIN has the exact geometric RMS_global in m/s^2
-            # ready for target normalization without touching target statistics.
-            source_normal_train_windows: Dict[str, List[np.ndarray]] = {s: [] for s in active_sources}
+            # Always fit leak-free DGRMSNormalizer strictly from the supervised bearing
+            # sources (`UORED`, `HUST`, `MFPT`), never including `Mechanical_Gear` (in Volts)
+            # or pretrain-only sources in the physical m/s^2 target reference.
+            sup_set = set(supervised_sources)
+            source_normal_train_windows: Dict[str, List[np.ndarray]] = {
+                s: [] for s in supervised_sources
+            }
             for idx in pretrain_idxs:
                 rec = source_records[idx]
-                if rec.harmonized_class == "Normal" or _is_normal_raw_class(rec.dataset, rec.raw_class):
+                if rec.dataset in sup_set and (
+                    rec.harmonized_class == "Normal"
+                    or _is_normal_raw_class(rec.dataset, rec.raw_class)
+                ):
                     source_normal_train_windows[rec.dataset].append(source_waveforms[idx])
-            source_units = {s: DATASET_PHYSICAL_UNITS[s] for s in active_sources}
+            source_units = {s: DATASET_PHYSICAL_UNITS[s] for s in supervised_sources}
             dg_norm = fit_dg_rms_normalizer(
                 source_normal_windows=source_normal_train_windows,
                 source_units=source_units,
@@ -470,7 +518,7 @@ class MatrixExecutionContext:
             X_source_141 = np.zeros((len(source_records), 141), dtype=np.float32)
             source_self_rms: Dict[str, float] = {}
 
-            if norm_family == "DG_GLOBAL_MS2":
+            if norm_family == "DG_GLOBAL_MS2" and set(active_sources) == sup_set:
                 for s_name in active_sources:
                     ds_indices = [i for i, r in enumerate(source_records) if r.dataset == s_name]
                     ds_norm_waves = dg_norm.transform_source_windows(
@@ -495,6 +543,7 @@ class MatrixExecutionContext:
 
             self._source_features_141_cache[feat_cache_key] = {
                 "active_sources": active_sources,
+                "supervised_sources": supervised_sources,
                 "source_records": source_records,
                 "src_partitions": src_partitions,
                 "src_manifest": src_manifest,
