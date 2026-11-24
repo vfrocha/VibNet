@@ -674,11 +674,10 @@ def load_ims_stratified_cap_window_records(
             if rem_fault > 0:
                 spare_total = sum(len(fault_by_stratum[st]) - quotas[st] for st in strata)
                 if spare_total > 0:
-                    initial_rem_fault = rem_fault
                     fractional: List[Tuple[float, Tuple[str, str]]] = []
                     for st in strata:
                         spare = len(fault_by_stratum[st]) - quotas[st]
-                        exact_add = (initial_rem_fault * spare) / float(spare_total)
+                        exact_add = (rem_fault * spare) / float(spare_total)
                         int_add = min(spare, int(math.floor(exact_add)))
                         quotas[st] += int_add
                         rem_fault -= int_add
