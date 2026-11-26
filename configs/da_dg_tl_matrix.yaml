@@ -45,6 +45,24 @@ source_configurations:
     available_classes: ["Normal", "Ball", "Inner", "Outer", "Inner & Outer"]
     head_output_dim: 5
     description: "All 6 strict 1-second source datasets for TabNetPretrainer (UORED + HUST + MFPT + IMS [stratified cap=1000] + Mechanical_Gear + Electric_Motor; UOC excluded) with 5-class supervised head on UORED + HUST + MFPT (identical to S4)"
+  S6_All7:
+    sources: ["UORED", "HUST", "MFPT"]
+    pretrain_sources: ["UORED", "HUST", "MFPT", "IMS", "Mechanical_Gear", "Electric_Motor", "UOC"]
+    supervised_sources: ["UORED", "HUST", "MFPT"]
+    pretrain_only_sources: ["IMS", "Mechanical_Gear", "Electric_Motor", "UOC"]
+    ims_pretrain_max_windows: 1000
+    uoc_pretrain_max_windows: null
+    short_window_exceptions:
+      UOC:
+        sampling_rate_hz: 20000
+        window_length_samples: 2048
+        window_duration_seconds: 0.1024
+        normal_class: "Class_35"
+        total_windows: 936
+        policy: "documented_short_window_exception_pretrain_only"
+    available_classes: ["Normal", "Ball", "Inner", "Outer", "Inner & Outer"]
+    head_output_dim: 5
+    description: "All 7 source datasets for TabNetPretrainer (S5_All6 + UOC [936 integral windows, 2,048 pts = 0.1024 s at 20 kHz, pretrain-only]) with 5-class supervised head on UORED + HUST + MFPT (identical to S4/S5_All6)"
 
 # 2. Target datasets by protocol
 targets:
@@ -200,14 +218,21 @@ models:
     DG:
       - "RandomForest (Source-Only)"
       - "SVM (Source-Only)"
+      - "LightGBM (Source-Only)"
+      - "TabNet Scratch (Source-Only)"
     DA:
       - "RandomForest (Target-Only 20%)"
       - "SVM (Target-Only 20%)"
+      - "LightGBM (Target-Only 20%)"
+      - "TabNet Scratch (Target-Only 20%)"
       - "RandomForest (Source + Target 20%)"
       - "SVM (Source + Target 20%)"
+      - "LightGBM (Source + Target 20%)"
+      - "TabNet Scratch (Source + Target 20%)"
     TL:
       - "RandomForest (Target LOCO Train)"
       - "SVM (Target LOCO Train)"
+      - "LightGBM (Target LOCO Train)"
   tabnet_hyperparameters:
     n_d: 16
     n_a: 16

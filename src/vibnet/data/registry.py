@@ -231,6 +231,31 @@ EXTENDED_PRETRAIN_DATASETS: Dict[str, DatasetSpec] = {
             "of 20,000 points; Class_6 = healthy baseline with RMS_ref = 0.096201 g)."
         ),
     ),
+    "UOC": DatasetSpec(
+        name="UOC",
+        sampling_rate_hz=20000,
+        role_default="pretrain_only_source",
+        window_length_samples=2048,
+        overlap_ratio=0.0,
+        normal_class="Class_35",
+        reference_dataset="UOC",
+        num_conditions=1,
+        num_classes=5,
+        total_windows_audit=936,
+        loco_eligible=False,
+        class_vocabulary=(
+            "Class_35",
+            "Class_36",
+            "Class_37",
+            "Class_38",
+            "Class_39",
+        ),
+        notes=(
+            "University of Connecticut Gear Fault dataset (20,000 Hz, 2,048 samples = 0.1024 s "
+            "documented short-window exception for S6_All7 pretrain-only; Class_35 = Healthy "
+            "baseline with detrended RMS_ref = 0.045782 m/s^2)."
+        ),
+    ),
 }
 
 

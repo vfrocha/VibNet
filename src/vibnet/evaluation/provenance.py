@@ -30,6 +30,7 @@ TRACKED_PACKAGES: Tuple[str, ...] = (
     "scikit-learn",
     "imbalanced-learn",
     "xgboost",
+    "lightgbm",
     "torch",
     "pytorch-tabnet",
     "PyWavelets",

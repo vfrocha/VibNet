@@ -98,11 +98,14 @@ SOURCE_CONFIGS: Dict[str, Tuple[str, ...]] = {
     "S3": ("MFPT",),
     "S4": ("UORED", "HUST", "MFPT"),
     "S5_All6": ("UORED", "HUST", "MFPT"),
+    "S6_All7": ("UORED", "HUST", "MFPT"),
 }
 
 # Explicit separation between self-supervised TabNetPretrainer sources and
-# supervised head sources (Section S5_All6: UOC is strictly excluded because its
-# windows have 2,048 points at 20 kHz = 0.1024 s instead of 1.0 s).
+# supervised head sources:
+# - S5_All6 strictly excludes UOC (2,048 points at 20 kHz = 0.1024 s instead of 1.0 s).
+# - S6_All7 adds UOC as a documented short-window pretrain-only exception for direct
+#   comparison against S5_All6.
 PRETRAIN_SOURCE_CONFIGS: Dict[str, Tuple[str, ...]] = {
     "S1": ("UORED",),
     "S2": ("HUST",),
@@ -116,6 +119,15 @@ PRETRAIN_SOURCE_CONFIGS: Dict[str, Tuple[str, ...]] = {
         "Mechanical_Gear",
         "Electric_Motor",
     ),
+    "S6_All7": (
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC",
+    ),
 }
 
 PRETRAIN_ONLY_SOURCES_BY_CONFIG: Dict[str, Tuple[str, ...]] = {
@@ -124,6 +136,15 @@ PRETRAIN_ONLY_SOURCES_BY_CONFIG: Dict[str, Tuple[str, ...]] = {
     "S3": (),
     "S4": (),
     "S5_All6": ("IMS", "Mechanical_Gear", "Electric_Motor"),
+    "S6_All7": ("IMS", "Mechanical_Gear", "Electric_Motor", "UOC"),
+}
+
+UOC_SHORT_WINDOW_EXCEPTION_METADATA: Dict[str, Any] = {
+    "sampling_rate_hz": 20000,
+    "window_length_samples": 2048,
+    "window_duration_seconds": 0.1024,
+    "normal_class": "Class_35",
+    "policy": "documented_short_window_exception_pretrain_only",
 }
 
 IMS_PRETRAIN_MAX_WINDOWS_DEFAULT: int = 1000
@@ -139,6 +160,7 @@ DATASET_PHYSICAL_UNITS: Dict[str, str] = {
     "IMS": "g",
     "Mechanical_Gear": "V",
     "Electric_Motor": "m/s^2",
+    "UOC": "m/s^2",
     "CWRU_12k": "g",
     "CWRU_48k": "g",
     "PU": "V",
@@ -172,6 +194,7 @@ SOURCE_CONFIG_AVAILABLE_CLASSES: Dict[str, Tuple[str, ...]] = {
     "S3": ("Inner", "Outer"),
     "S4": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
     "S5_All6": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
+    "S6_All7": ("Normal", "Ball", "Inner", "Outer", "Inner & Outer"),
 }
 
 # Verified mapping from on-disk folder names (`Class_*`) to the 5 harmonized classes.
@@ -270,6 +293,14 @@ DATASET_TO_HARMONIZED_CLASS_MAP: Dict[str, Dict[str, Optional[str]]] = {
         "Class_Combined_Fault": None,
         "Class_Electrical_Fault": None,
         "Class_Mechanical_Fault": None,
+    },
+    # Pretrain-only short-window source dataset for S6_All7 (0.1024 s at 20 kHz):
+    "UOC": {
+        "Class_35": None,  # Healthy baseline (detrended RMS_ref = 0.045782 m/s^2)
+        "Class_36": None,  # Missing Tooth
+        "Class_37": None,  # Root Crack
+        "Class_38": None,  # Spalling
+        "Class_39": None,  # Chipping Tip
     },
 }
 
@@ -461,15 +492,22 @@ def diagnose_source_config_class_coverage(
     head_index_to_class = {idx: name for idx, name in enumerate(present_names)}
     class_to_head_index = {name: idx for idx, name in enumerate(present_names)}
 
+    pretrain_srcs = list(PRETRAIN_SOURCE_CONFIGS.get(source_config_id, sources))
+    short_window_exceptions = (
+        {"UOC": dict(UOC_SHORT_WINDOW_EXCEPTION_METADATA)}
+        if "UOC" in pretrain_srcs
+        else {}
+    )
     return {
         "source_config_id": source_config_id,
         "sources": list(sources),
         "supervised_sources": list(sources),
-        "pretrain_sources": list(PRETRAIN_SOURCE_CONFIGS.get(source_config_id, sources)),
+        "pretrain_sources": pretrain_srcs,
         "pretrain_only_sources": list(
             PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(source_config_id, ())
         ),
-        "excluded_short_window_sources": ["UOC"],
+        "excluded_short_window_sources": [] if "UOC" in pretrain_srcs else ["UOC"],
+        "short_window_exceptions": short_window_exceptions,
         "classes_by_source": by_source,
         "present_class_ids": present_ids,
         "present_class_names": present_names,
@@ -1451,10 +1489,12 @@ def create_source_recording_split(
         }
     )
     recording_entries: List[RecordingEntryManifest] = []
-    # In S5_All6, the 3 supervised sources (UORED, HUST, MFPT) must keep the exact
-    # same 80/20 recording split as S4, while the 3 pretrain-only sources (IMS,
-    # Mechanical_Gear, Electric_Motor) go 100% into pretrain_only_train.
-    sup_seed_cfg_id = "S4" if source_config_id == "S5_All6" else source_config_id
+    # In S5_All6 and S6_All7, the 3 supervised sources (UORED, HUST, MFPT) must keep the
+    # exact same 80/20 recording split as S4, while pretrain-only sources go 100% into
+    # pretrain_only_train.
+    sup_seed_cfg_id = (
+        "S4" if source_config_id in ("S5_All6", "S6_All7") else source_config_id
+    )
     pure_pretrain_only_sources = set(
         PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(source_config_id, ())
     )
@@ -3001,9 +3041,10 @@ class SelfSupervisedPretrainingInputs:
     additional_unsupervised_counts_by_class: Dict[str, Dict[str, int]]
     excluded_validation_recording_keys: Tuple[str, ...]
     labels_exposed_to_pretrainer: bool = False
+    short_window_exceptions: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     def to_audit_dict(self) -> Dict[str, Any]:
-        return {
+        payload: Dict[str, Any] = {
             "source_config_id": self.source_config_id,
             "active_sources": list(self.active_sources),
             "feature_mode": self.feature_mode,
@@ -3019,6 +3060,9 @@ class SelfSupervisedPretrainingInputs:
             "excluded_validation_recording_count": len(self.excluded_validation_recording_keys),
             "labels_exposed_to_pretrainer": bool(self.labels_exposed_to_pretrainer),
         }
+        if self.short_window_exceptions:
+            payload["short_window_exceptions"] = self.short_window_exceptions
+        return payload
 
 
 def prepare_self_supervised_pretraining_inputs(
@@ -3049,7 +3093,7 @@ def prepare_self_supervised_pretraining_inputs(
         source_config_id, SOURCE_CONFIGS[source_config_id]
     )
     active_set = set(active_sources)
-    if "UOC" in active_set:
+    if "UOC" in active_set and source_config_id != "S6_All7":
         raise ValueError("UOC is strictly excluded from 1-second pretraining sources.")
 
     arr_141 = np.asarray(X_all_141, dtype=np.float32)
@@ -3127,6 +3171,14 @@ def prepare_self_supervised_pretraining_inputs(
                 "excluded_val_windows": len(val_w),
             }
 
+    short_win_meta: Dict[str, Dict[str, Any]] = {}
+    if "UOC" in active_set:
+        uoc_count = sum(1 for i in pretrain_idxs if records[i].dataset == "UOC")
+        short_win_meta["UOC"] = {
+            **UOC_SHORT_WINDOW_EXCEPTION_METADATA,
+            "pretrain_windows": int(uoc_count),
+        }
+
     return SelfSupervisedPretrainingInputs(
         source_config_id=source_config_id,
         active_sources=tuple(active_sources),
@@ -3143,6 +3195,7 @@ def prepare_self_supervised_pretraining_inputs(
         additional_unsupervised_counts_by_class=add_counts_by_cls,
         excluded_validation_recording_keys=tuple(sorted(val_recs)),
         labels_exposed_to_pretrainer=False,
+        short_window_exceptions=short_win_meta,
     )
 
 
@@ -4053,50 +4106,18 @@ class ClassicalBaselineRunResult:
     joint_learning_note: str
 
 
-def train_eval_classical_da_dg_baseline(
+def _assemble_da_dg_training_inputs(
     protocol: str,
     variant: str,
-    model_name: str,
-    X_test_raw: np.ndarray,
-    y_test: Sequence[int | str],
-    seed: int = 42,
     X_source_train_raw: Optional[np.ndarray] = None,
     y_source_train: Optional[Sequence[int | str]] = None,
     source_sample_weights: Optional[np.ndarray] = None,
     X_target_adapt_raw: Optional[np.ndarray] = None,
     y_target_adapt: Optional[Sequence[int | str]] = None,
     target_sample_weights: Optional[np.ndarray] = None,
-    hyperparameters: Optional[Mapping[str, Any]] = None,
-) -> ClassicalBaselineRunResult:
-    """
-    Train and evaluate the classical baselines required by Section 10:
-      - **DG** (`protocol="DG"`, `variant="Source-Only"`):
-        * `RandomForest` or `SVM` trained exclusively on source training data.
-        * `StandardScaler` fitted exclusively on `X_source_train_raw`.
-      - **DA Target-only 20%** (`protocol="DA"`, `variant="Target-Only 20%"`):
-        * `RandomForest` or `SVM` trained exclusively on the target's 20% labeled
-          adaptation partition (`X_target_adapt_raw`, `y_target_adapt`).
-        * `StandardScaler` fitted exclusively on `X_target_adapt_raw`.
-      - **DA Source + Target 20%** (`protocol="DA"`, `variant="Source + Target 20%"`):
-        * `RandomForest` or `SVM` trained jointly on the pooled source training data
-          and the target's 20% adaptation partition (`vstack([X_source_train_raw, X_target_adapt_raw])`).
-        * `StandardScaler` fitted exclusively on the combined training set (`source + target 20%`).
-        * Explicitly documented as a joint-learning baseline (not equivalent to explicit
-          TabNet head transfer/expansion).
-      - No variant ever uses `X_test_raw` or `y_test` for training, normalization,
-        hyperparameter selection, or adjustment.
-      - Both `SVM` (where standardization is mandatory for RBF kernel distances) and
-        `RandomForest` (where standardization is kept for strict pipeline uniformity,
-        as monotonic linear rescaling does not alter decision tree split thresholds)
-        receive the training-only `StandardScaler`.
-    """
+) -> Tuple[str, np.ndarray, List[str], Optional[np.ndarray], str]:
+    """Assemble `(proto_norm, X_tr_raw, y_tr_names, w_tr, note)` for DA/DG baselines without touching test data."""
     proto_norm = protocol.strip().upper()
-    model_norm = model_name.strip()
-    if model_norm not in ("RandomForest", "SVM"):
-        raise ValueError(
-            f"Unsupported classical model '{model_name}'. Expected 'RandomForest' or 'SVM'."
-        )
-
     if proto_norm == "DG" or variant == "Source-Only":
         if X_source_train_raw is None or y_source_train is None:
             raise ValueError("DG / Source-Only baseline requires X_source_train_raw and y_source_train.")
@@ -4157,6 +4178,62 @@ def train_eval_classical_da_dg_baseline(
         raise ValueError(
             f"Unsupported protocol/variant combination: protocol='{protocol}', variant='{variant}'."
         )
+    return proto_norm, X_tr_raw, y_tr_names, w_tr, note
+
+
+def compute_safe_lgbm_min_child_samples(n_samples: int, n_classes: int) -> int:
+    """Guard `min_child_samples` on small adaptation partitions (e.g., 20% of CWRU_48k)."""
+    return int(min(20, max(2, int(n_samples) // max(1, 2 * int(n_classes)))))
+
+
+def train_eval_classical_da_dg_baseline(
+    protocol: str,
+    variant: str,
+    model_name: str,
+    X_test_raw: np.ndarray,
+    y_test: Sequence[int | str],
+    seed: int = 42,
+    X_source_train_raw: Optional[np.ndarray] = None,
+    y_source_train: Optional[Sequence[int | str]] = None,
+    source_sample_weights: Optional[np.ndarray] = None,
+    X_target_adapt_raw: Optional[np.ndarray] = None,
+    y_target_adapt: Optional[Sequence[int | str]] = None,
+    target_sample_weights: Optional[np.ndarray] = None,
+    hyperparameters: Optional[Mapping[str, Any]] = None,
+) -> ClassicalBaselineRunResult:
+    """
+    Train and evaluate the classical baselines required by Section 10:
+      - **DG** (`protocol="DG"`, `variant="Source-Only"`):
+        * `RandomForest`, `SVM`, or `LightGBM` trained exclusively on source training data.
+        * `StandardScaler` fitted exclusively on `X_source_train_raw`.
+      - **DA Target-only 20%** (`protocol="DA"`, `variant="Target-Only 20%"`):
+        * `RandomForest`, `SVM`, or `LightGBM` trained exclusively on the target's 20%
+          labeled adaptation partition (`X_target_adapt_raw`, `y_target_adapt`).
+        * `StandardScaler` fitted exclusively on `X_target_adapt_raw`.
+      - **DA Source + Target 20%** (`protocol="DA"`, `variant="Source + Target 20%"`):
+        * `RandomForest`, `SVM`, or `LightGBM` trained jointly on the pooled source training
+          data and the target's 20% adaptation partition.
+        * `StandardScaler` fitted exclusively on the combined training set (`source + target 20%`).
+      - No variant ever uses `X_test_raw` or `y_test` for training, normalization,
+        hyperparameter selection, or adjustment.
+    """
+    model_norm = model_name.strip()
+    if model_norm not in ("RandomForest", "SVM", "LightGBM"):
+        raise ValueError(
+            f"Unsupported classical model '{model_name}'. "
+            "Expected 'RandomForest', 'SVM', or 'LightGBM'."
+        )
+
+    proto_norm, X_tr_raw, y_tr_names, w_tr, note = _assemble_da_dg_training_inputs(
+        protocol=protocol,
+        variant=variant,
+        X_source_train_raw=X_source_train_raw,
+        y_source_train=y_source_train,
+        source_sample_weights=source_sample_weights,
+        X_target_adapt_raw=X_target_adapt_raw,
+        y_target_adapt=y_target_adapt,
+        target_sample_weights=target_sample_weights,
+    )
 
     head_class_names = canonicalize_class_sequence(y_tr_names)
     if len(head_class_names) < 2:
@@ -4185,7 +4262,7 @@ def train_eval_classical_da_dg_baseline(
             "n_jobs": int(hp.get("n_jobs", -1)),
         }
         clf = RandomForestClassifier(**eff_hp)
-    else:  # SVM
+    elif model_norm == "SVM":
         eff_hp = {
             "kernel": str(hp.get("kernel", "rbf")),
             "C": float(hp.get("C", 10.0)),
@@ -4195,6 +4272,26 @@ def train_eval_classical_da_dg_baseline(
             "random_state": int(seed),
         }
         clf = SVC(**eff_hp)
+    else:  # LightGBM
+        from lightgbm import LGBMClassifier
+
+        safe_min_child = compute_safe_lgbm_min_child_samples(
+            len(X_tr_scaled), len(head_class_names)
+        )
+        eff_hp = {
+            "n_estimators": int(hp.get("n_estimators", 300)),
+            "learning_rate": float(hp.get("learning_rate", 0.05)),
+            "num_leaves": int(hp.get("num_leaves", 31)),
+            "min_child_samples": int(hp.get("min_child_samples", safe_min_child)),
+            "subsample": float(hp.get("subsample", 0.8)),
+            "colsample_bytree": float(hp.get("colsample_bytree", 0.8)),
+            "class_weight": hp.get("class_weight", "balanced" if w_tr is None else None),
+            "random_state": int(seed),
+            "n_jobs": int(hp.get("n_jobs", -1)),
+            "verbosity": -1,
+            "force_col_wise": True,
+        }
+        clf = LGBMClassifier(**eff_hp)
 
     clf.fit(X_tr_scaled, y_tr_local, sample_weight=w_tr)
     preds_local = np.asarray(clf.predict(X_te_scaled), dtype=np.int64)
@@ -4225,6 +4322,174 @@ def train_eval_classical_da_dg_baseline(
         scaler_scale=scaler.scale_.copy(),
         hyperparameters={k: v for k, v in eff_hp.items() if k != "n_jobs"},
         joint_learning_note=note,
+    )
+
+
+def train_eval_tabnet_scratch_da_dg_baseline(
+    protocol: str,
+    variant: str,
+    X_test_raw: np.ndarray,
+    y_test: Sequence[int | str],
+    seed: int = 42,
+    X_source_train_raw: Optional[np.ndarray] = None,
+    y_source_train: Optional[Sequence[int | str]] = None,
+    source_sample_weights: Optional[np.ndarray] = None,
+    X_source_val_raw: Optional[np.ndarray] = None,
+    y_source_val: Optional[Sequence[int | str]] = None,
+    X_target_adapt_raw: Optional[np.ndarray] = None,
+    y_target_adapt: Optional[Sequence[int | str]] = None,
+    target_sample_weights: Optional[np.ndarray] = None,
+    tabnet_params: Optional[Mapping[str, Any]] = None,
+    fixed_epochs: Optional[int] = None,
+) -> ClassicalBaselineRunResult:
+    """
+    Train and evaluate a TabNet classifier *from scratch* (no `TabNetPretrainer`
+    unsupervised initialization) for DG (`Source-Only`) and DA (`Target-Only 20%` and
+    `Source + Target 20%`), enforcing strict zero-target-leakage:
+      - `StandardScaler` is fitted strictly on training features (`X_tr_raw`).
+      - `trim_single_remainder_sample` prevents `N % batch_size == 1` crashes in BatchNorm1d.
+      - In DG (`Source-Only`), optional early stopping uses `source_val` ONLY (never target).
+      - In DA, no target test validation set is ever consulted; trains for `fixed_epochs`
+        (matching the fixed adaptation epoch policy).
+    """
+    from pytorch_tabnet.tab_model import TabNetClassifier
+    import torch
+
+    proto_norm, X_tr_raw, y_tr_names, w_tr, note = _assemble_da_dg_training_inputs(
+        protocol=protocol,
+        variant=variant,
+        X_source_train_raw=X_source_train_raw,
+        y_source_train=y_source_train,
+        source_sample_weights=source_sample_weights,
+        X_target_adapt_raw=X_target_adapt_raw,
+        y_target_adapt=y_target_adapt,
+        target_sample_weights=target_sample_weights,
+    )
+
+    head_class_names = canonicalize_class_sequence(y_tr_names)
+    if len(head_class_names) < 2:
+        raise ValueError(
+            f"TabNetScratch baseline requires at least 2 distinct training classes, "
+            f"got {head_class_names}."
+        )
+    cls_to_local = {name: idx for idx, name in enumerate(head_class_names)}
+    y_tr_local = np.asarray([cls_to_local[name] for name in y_tr_names], dtype=np.int64)
+
+    scaler = StandardScaler()
+    X_tr_scaled = scaler.fit_transform(X_tr_raw).astype(np.float32)
+    X_te_scaled = scaler.transform(np.asarray(X_test_raw, dtype=np.float32)).astype(np.float32)
+
+    hp = dict(tabnet_params or {})
+    bs = min(int(hp.get("batch_size", 64)), max(2, len(X_tr_scaled)))
+    if len(X_tr_scaled) > bs and (len(X_tr_scaled) % bs == 1):
+        idxs_all = list(range(len(X_tr_scaled)))
+        kept_idxs, _, _ = trim_single_remainder_sample(
+            idxs_all, y_tr_local.tolist(), batch_size=bs, seed=int(seed)
+        )
+        keep_arr = np.asarray(kept_idxs, dtype=np.int64)
+        X_fit = X_tr_scaled[keep_arr]
+        y_fit = y_tr_local[keep_arr]
+        w_fit = w_tr[keep_arr] if w_tr is not None else None
+    else:
+        X_fit = X_tr_scaled
+        y_fit = y_tr_local
+        w_fit = w_tr
+
+    random.seed(int(seed))
+    np.random.seed(int(seed))
+    torch.manual_seed(int(seed))
+
+    lr = float(hp.get("lr_tl_finetune", hp.get("lr_head_source", 0.01)))
+    clf = TabNetClassifier(
+        n_d=int(hp.get("n_d", 16)),
+        n_a=int(hp.get("n_a", 16)),
+        n_steps=int(hp.get("n_steps", 4)),
+        gamma=float(hp.get("gamma", 1.3)),
+        n_independent=int(hp.get("n_independent", 2)),
+        n_shared=int(hp.get("n_shared", 2)),
+        mask_type=str(hp.get("mask_type", "sparsemax")),
+        optimizer_fn=torch.optim.Adam,
+        optimizer_params={"lr": lr},
+        seed=int(seed),
+        verbose=0,
+    )
+
+    eff_vbs = min(bs, max(2, len(X_fit) // 2))
+    fit_kwargs: Dict[str, Any] = {
+        "X_train": X_fit,
+        "y_train": y_fit,
+        "batch_size": bs,
+        "virtual_batch_size": eff_vbs,
+        "drop_last": False,
+        "weights": w_fit if w_fit is not None else 1,
+    }
+
+    if (
+        proto_norm == "DG"
+        and X_source_val_raw is not None
+        and y_source_val is not None
+        and len(X_source_val_raw) > 0
+    ):
+        y_val_names = _normalize_labels_to_class_names(y_source_val)
+        if set(y_val_names).issubset(cls_to_local.keys()):
+            X_val_scaled = scaler.transform(
+                np.asarray(X_source_val_raw, dtype=np.float32)
+            ).astype(np.float32)
+            y_val_local = np.asarray([cls_to_local[n] for n in y_val_names], dtype=np.int64)
+            fit_kwargs["eval_set"] = [(X_val_scaled, y_val_local)]
+            fit_kwargs["max_epochs"] = int(hp.get("head_max_epochs", 40))
+            fit_kwargs["patience"] = int(hp.get("head_patience", 10))
+        else:
+            fit_kwargs["max_epochs"] = int(fixed_epochs or hp.get("head_max_epochs", 40))
+            fit_kwargs["patience"] = 0
+    else:
+        fit_kwargs["max_epochs"] = int(fixed_epochs or hp.get("head_max_epochs", 40))
+        fit_kwargs["patience"] = 0
+
+    clf.fit(**fit_kwargs)
+    preds_local = np.asarray(clf.predict(X_te_scaled), dtype=np.int64)
+    probs_head = np.asarray(clf.predict_proba(X_te_scaled), dtype=np.float64)
+
+    pred_names = tuple(head_class_names[int(idx)] for idx in preds_local)
+    pred_canonical_ids = np.asarray(
+        [HARMONIZED_CLASS_TO_ID[name] for name in pred_names], dtype=np.int64
+    )
+
+    metrics = evaluate_variable_space_predictions(
+        y_true=y_test,
+        y_pred=pred_canonical_ids,
+        head_class_names=head_class_names,
+        y_proba=probs_head,
+    )
+
+    eff_hp = {
+        "n_d": int(hp.get("n_d", 16)),
+        "n_a": int(hp.get("n_a", 16)),
+        "n_steps": int(hp.get("n_steps", 4)),
+        "gamma": float(hp.get("gamma", 1.3)),
+        "n_independent": int(hp.get("n_independent", 2)),
+        "n_shared": int(hp.get("n_shared", 2)),
+        "mask_type": str(hp.get("mask_type", "sparsemax")),
+        "lr": lr,
+        "batch_size": bs,
+        "max_epochs": int(fit_kwargs["max_epochs"]),
+        "patience": int(fit_kwargs["patience"]),
+        "from_unsupervised": False,
+    }
+
+    return ClassicalBaselineRunResult(
+        protocol=proto_norm,
+        variant=variant,
+        model_name="TabNetScratch",
+        head_class_names=head_class_names,
+        y_pred_canonical_ids=pred_canonical_ids,
+        y_pred_class_names=pred_names,
+        y_proba_head=probs_head,
+        metrics=metrics,
+        scaler_mean=scaler.mean_.copy(),
+        scaler_scale=scaler.scale_.copy(),
+        hyperparameters=eff_hp,
+        joint_learning_note=note + " TabNet trained from scratch (no unsupervised pretraining).",
     )
 
 

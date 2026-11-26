@@ -41,6 +41,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     PRETRAIN_SOURCE_CONFIGS,
     SOURCE_CONFIGS,
     TL_TARGETS,
+    UOC_SHORT_WINDOW_EXCEPTION_METADATA,
     WindowRecord,
     allocate_non_overwriting_run_dir,
     assess_source_rms_comparability,
@@ -416,6 +417,10 @@ def build_execution_plan(
                             }
                         )
 
+    plan_short_window_exceptions: Dict[str, Any] = {}
+    if "S6_All7" in source_configs:
+        plan_short_window_exceptions["UOC"] = dict(UOC_SHORT_WINDOW_EXCEPTION_METADATA)
+
     return {
         "experiment_id": config.get("experiment_id", "da_dg_tl_matrix"),
         "protocols": list(protocols),
@@ -425,6 +430,7 @@ def build_execution_plan(
         "tl_target_loco_grouping": tl_grouping_map,
         "tl_loco_fold_audit": tl_loco_audit,
         "source_configs": list(source_configs),
+        "short_window_exceptions": plan_short_window_exceptions,
         "seeds": [int(s) for s in seeds],
         "total_planned_runs": len(jobs),
         "source_variable_head_coverage": coverage_by_src,
@@ -665,10 +671,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--source-configs",
         nargs="+",
         default=["S1", "S2", "S3", "S4"],
-        choices=["S1", "S2", "S3", "S4", "S5_All6"],
+        choices=["S1", "S2", "S3", "S4", "S5_All6", "S6_All7"],
         help=(
             "Configurações de origem (S1=UORED, S2=HUST, S3=MFPT, S4=UORED+HUST+MFPT, "
-            "S5_All6=Pretrain nas 6 bases de 1s [UORED+HUST+MFPT+IMS+Mechanical_Gear+Electric_Motor] "
+            "S5_All6=Pretrain nas 6 bases de 1s [UORED+HUST+MFPT+IMS+Mechanical_Gear+Electric_Motor], "
+            "S6_All7=S5_All6 + UOC [936 janelas de 0.1024s a 20 kHz, pretrain-only] "
             "com cabeça supervisionada em UORED+HUST+MFPT)."
         ),
     )

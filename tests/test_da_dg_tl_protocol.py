@@ -1621,6 +1621,375 @@ class TestDADGTLProtocol(unittest.TestCase):
         for f in pu_folds:
             self.assertEqual(len(set(f.adapt_recording_keys) & set(f.test_recording_keys)), 0)
 
+    def test_28_s6_all7_uoc_loading_rms_ref_and_short_window_exception(self) -> None:
+        """
+        Test 28:
+        Verify `S6_All7` and `UOC` short-window integration:
+          - `get_dataset_spec("UOC")` resolves 20,000 Hz, 2,048 samples (0.1024 s), Class_35.
+          - On-disk `data/processed/UOC` loads 936 windows (104 Class_35 Healthy, detrended
+            RMS_ref ≈ 0.045782 m/s^2).
+          - `UOC` remains strictly blocked in `S5_All6` while allowed in `S6_All7`,
+            recording `short_window_exceptions["UOC"]` in `pretrain_audit`.
+          - `S6_All7` preserves the exact same `source_train` / `source_val` split on
+            `UORED + HUST + MFPT` as `S4` and `S5_All6`, with `UOC` 100% in `pretrain_only_train`.
+        """
+        from src.vibnet.data.registry import get_dataset_spec
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            PRETRAIN_SOURCE_CONFIGS,
+            create_source_recording_split,
+            diagnose_source_config_class_coverage,
+            load_dataset_window_records,
+            prepare_self_supervised_pretraining_inputs,
+        )
+        from src.vibnet.evaluation.da_dg_tl_runner import (
+            _is_normal_raw_class,
+            resolve_unnormalized_dataset_root,
+        )
+        from src.vibnet.preprocessing.signal_norm import (
+            compute_reference_rms,
+            detrend_linear_window,
+        )
+
+        uoc_spec = get_dataset_spec("UOC")
+        self.assertEqual(uoc_spec.sampling_rate_hz, 20000)
+        self.assertEqual(uoc_spec.window_length_samples, 2048)
+        self.assertEqual(uoc_spec.normal_class, "Class_35")
+        self.assertTrue(_is_normal_raw_class("UOC", "Class_35"))
+        self.assertFalse(_is_normal_raw_class("UOC", "Class_39"))
+
+        uoc_root = resolve_unnormalized_dataset_root("UOC", PROJECT_ROOT)
+        uoc_recs, uoc_waves = load_dataset_window_records("UOC", uoc_root, load_waveforms=True)
+        assert uoc_waves is not None
+        self.assertEqual(len(uoc_recs), 936)
+        self.assertTrue(all(r.harmonized_class_id is None for r in uoc_recs))
+        c35_waves = [
+            np.asarray(detrend_linear_window(uoc_waves[i]), dtype=np.float64)
+            for i, r in enumerate(uoc_recs)
+            if r.raw_class == "Class_35"
+        ]
+        self.assertEqual(len(c35_waves), 104)
+        self.assertAlmostEqual(float(compute_reference_rms(c35_waves)), 0.045782, places=4)
+
+        self.assertIn("UOC", PRETRAIN_SOURCE_CONFIGS["S6_All7"])
+        cov_s6 = diagnose_source_config_class_coverage("S6_All7")
+        self.assertEqual(cov_s6["excluded_short_window_sources"], [])
+        self.assertIn("UOC", cov_s6["short_window_exceptions"])
+
+        # Synthetic supervised + UOC check: S5_All6 must still reject UOC, S6_All7 accepts it
+        sup_recs = []
+        for idx, (ds, cls) in enumerate(
+            [
+                ("UORED", "Class_Normal"), ("UORED", "Class_Normal"),
+                ("UORED", "Class_Ball"), ("UORED", "Class_Ball"),
+                ("HUST", "Class_Normal"), ("HUST", "Class_Normal"),
+                ("HUST", "Class_41"), ("HUST", "Class_41"),
+                ("MFPT", "Class_24"), ("MFPT", "Class_24"),
+                ("MFPT", "Class_25"), ("MFPT", "Class_25"),
+            ]
+        ):
+            rec_p = f"s{idx:05d}"
+            sup_recs.append(
+                WindowRecord(
+                    sample_id=f"{ds}/Cond/{cls}/{rec_p}_w00.npy",
+                    dataset=ds,
+                    condition="Cond",
+                    raw_class=cls,
+                    harmonized_class=None if cls == "Class_23" else "Normal" if "Normal" in cls else "Ball" if "Ball" in cls else "Inner" if cls in ("Class_41", "Class_24") else "Outer",
+                    harmonized_class_id=0 if "Normal" in cls else 1 if "Ball" in cls else 2 if cls in ("Class_41", "Class_24") else 3,
+                    recording_prefix=rec_p,
+                    recording_key=f"{ds}::Cond::{cls}::{rec_p}",
+                    window_index=0,
+                )
+            )
+        combined_s6 = sup_recs + uoc_recs[:20]
+        parts_s4, _ = create_source_recording_split(sup_recs, seed=42, source_config_id="S4")
+        parts_s6, _ = create_source_recording_split(combined_s6, seed=42, source_config_id="S6_All7")
+        self.assertEqual(
+            [sup_recs[i].recording_key for i in parts_s4["source_train"]],
+            [combined_s6[i].recording_key for i in parts_s6["source_train"]],
+        )
+        self.assertEqual(
+            [sup_recs[i].recording_key for i in parts_s4["source_val"]],
+            [combined_s6[i].recording_key for i in parts_s6["source_val"]],
+        )
+
+        X_dummy = np.zeros((len(combined_s6), 141), dtype=np.float32)
+        with self.assertRaises(ValueError):
+            prepare_self_supervised_pretraining_inputs(
+                records=combined_s6,
+                partitions=parts_s6,
+                X_all_141=X_dummy,
+                source_config_id="S5_All6",
+            )
+        pre_s6 = prepare_self_supervised_pretraining_inputs(
+            records=combined_s6,
+            partitions=parts_s6,
+            X_all_141=X_dummy,
+            source_config_id="S6_All7",
+        )
+        audit_s6 = pre_s6.to_audit_dict()
+        self.assertIn("UOC", audit_s6["short_window_exceptions"])
+        self.assertEqual(audit_s6["short_window_exceptions"]["UOC"]["window_length_samples"], 2048)
+
+    def test_29_lightgbm_baseline_sample_weights_and_small_partition_guard(self) -> None:
+        """
+        Test 29:
+        Verify `LightGBM` baseline in `train_eval_classical_da_dg_baseline` across
+        DG (`Source-Only` with `sample_weight`), small-partition `DA Target-Only 20%`
+        (`min_child_samples` guard), and `DA Source + Target 20%`.
+        """
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            compute_safe_lgbm_min_child_samples,
+            train_eval_classical_da_dg_baseline,
+        )
+
+        self.assertEqual(compute_safe_lgbm_min_child_samples(18, 3), 3)
+        self.assertEqual(compute_safe_lgbm_min_child_samples(1000, 5), 20)
+
+        rng = np.random.default_rng(42)
+        X_src = rng.normal(0.0, 1.0, size=(60, 16)).astype(np.float32)
+        y_src = ["Normal"] * 20 + ["Inner"] * 20 + ["Outer"] * 20
+        w_src = np.ones(60, dtype=np.float64)
+        w_src[:20] = 1.5
+
+        # Small adaptation partition (e.g., 15 samples across 3 classes)
+        X_adapt = rng.normal(0.2, 1.0, size=(15, 16)).astype(np.float32)
+        y_adapt = ["Normal"] * 5 + ["Inner"] * 5 + ["Outer"] * 5
+        X_test = rng.normal(0.0, 1.0, size=(30, 16)).astype(np.float32)
+        y_test = ["Normal"] * 10 + ["Inner"] * 10 + ["Outer"] * 10
+
+        res_dg = train_eval_classical_da_dg_baseline(
+            protocol="DG",
+            variant="Source-Only",
+            model_name="LightGBM",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_source_train_raw=X_src,
+            y_source_train=y_src,
+            source_sample_weights=w_src,
+        )
+        self.assertEqual(res_dg.model_name, "LightGBM")
+        self.assertFalse(math.isnan(res_dg.metrics["macro_f1"]))
+
+        res_to = train_eval_classical_da_dg_baseline(
+            protocol="DA",
+            variant="Target-Only 20%",
+            model_name="LightGBM",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_target_adapt_raw=X_adapt,
+            y_target_adapt=y_adapt,
+        )
+        self.assertEqual(res_to.hyperparameters["min_child_samples"], 2)
+        self.assertFalse(math.isnan(res_to.metrics["macro_f1"]))
+
+        res_st = train_eval_classical_da_dg_baseline(
+            protocol="DA",
+            variant="Source + Target 20%",
+            model_name="LightGBM",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_source_train_raw=X_src,
+            y_source_train=y_src,
+            source_sample_weights=w_src,
+            X_target_adapt_raw=X_adapt,
+            y_target_adapt=y_adapt,
+        )
+        self.assertFalse(math.isnan(res_st.metrics["macro_f1"]))
+
+    def test_30_tabnet_scratch_da_dg_baseline_leak_free_and_batch_trim(self) -> None:
+        """
+        Test 30:
+        Verify `train_eval_tabnet_scratch_da_dg_baseline` in DG (`Source-Only` with
+        `source_val` early stopping) and DA (`Target-Only 20%` and `Source + Target 20%`
+        without target test consultation), including `N % batch_size == 1` protection.
+        """
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            train_eval_tabnet_scratch_da_dg_baseline,
+        )
+
+        rng = np.random.default_rng(123)
+        # 65 samples with batch_size=64 triggers N % bs == 1 remainder trimming
+        X_src = rng.normal(0.0, 1.0, size=(65, 16)).astype(np.float32)
+        y_src = ["Normal"] * 22 + ["Inner"] * 22 + ["Outer"] * 21
+        w_src = np.ones(65, dtype=np.float64)
+        X_val = rng.normal(0.0, 1.0, size=(18, 16)).astype(np.float32)
+        y_val = ["Normal"] * 6 + ["Inner"] * 6 + ["Outer"] * 6
+        X_adapt = rng.normal(0.1, 1.0, size=(24, 16)).astype(np.float32)
+        y_adapt = ["Normal"] * 8 + ["Inner"] * 8 + ["Outer"] * 8
+        X_test = rng.normal(0.0, 1.0, size=(30, 16)).astype(np.float32)
+        y_test = ["Normal"] * 10 + ["Inner"] * 10 + ["Outer"] * 10
+
+        hp = {"n_d": 8, "n_a": 8, "n_steps": 3, "head_max_epochs": 2, "head_patience": 2, "batch_size": 64}
+        res_dg = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DG",
+            variant="Source-Only",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_source_train_raw=X_src,
+            y_source_train=y_src,
+            source_sample_weights=w_src,
+            X_source_val_raw=X_val,
+            y_source_val=y_val,
+            tabnet_params=hp,
+        )
+        self.assertEqual(res_dg.model_name, "TabNetScratch")
+        self.assertFalse(res_dg.hyperparameters["from_unsupervised"])
+        self.assertFalse(math.isnan(res_dg.metrics["macro_f1"]))
+
+        res_to = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DA",
+            variant="Target-Only 20%",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_target_adapt_raw=X_adapt,
+            y_target_adapt=y_adapt,
+            tabnet_params=hp,
+            fixed_epochs=2,
+        )
+        self.assertEqual(res_to.hyperparameters["patience"], 0)
+        self.assertFalse(math.isnan(res_to.metrics["macro_f1"]))
+
+        res_st = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DA",
+            variant="Source + Target 20%",
+            X_test_raw=X_test,
+            y_test=y_test,
+            seed=42,
+            X_source_train_raw=X_src,
+            y_source_train=y_src,
+            source_sample_weights=w_src,
+            X_target_adapt_raw=X_adapt,
+            y_target_adapt=y_adapt,
+            tabnet_params=hp,
+            fixed_epochs=2,
+        )
+        self.assertFalse(math.isnan(res_st.metrics["macro_f1"]))
+
+    def test_31_backfill_script_idempotency_and_preservation(self) -> None:
+        """
+        Test 31:
+        Verify `scripts.backfill_da_dg_tl_baselines.run_backfill` on a temporary run_dir:
+          - `--dry-run` detects missing baselines without modifying files.
+          - Real backfill creates a backup of `matrix_summary.*`, adds `LightGBM_TL_LOCO`
+            without overwriting existing `RandomForest_TL_LOCO` / `TabNet_TL_FineTuning`,
+            and updates `matrix_summary.csv`.
+          - Second invocation skips 100% of jobs (`jobs_to_backfill == 0`).
+        """
+        import tempfile
+        from unittest.mock import patch
+
+        from scripts.backfill_da_dg_tl_baselines import run_backfill
+        from src.vibnet.evaluation.da_dg_tl_runner import (
+            MatrixExecutionContext,
+            NativeTLRecord,
+            atomic_write_json,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp_str:
+            run_dir = Path(tmp_str)
+            job_dir = run_dir / "jobs" / "TL__S5_All6__CWRU_12k__seed42"
+            job_dir.mkdir(parents=True, exist_ok=True)
+
+            sentinel_orig = {
+                "status": "COMPLETED",
+                "protocol": "TL",
+                "source_config": "S5_All6",
+                "target": "CWRU_12k",
+                "seed": 42,
+                "models_macro_f1": {
+                    "RandomForest_TL_LOCO": 0.9123,
+                    "TabNet_TL_FineTuning": 0.8765,
+                },
+            }
+            metrics_orig = {
+                "status": "COMPLETED",
+                "protocol": "TL",
+                "source_config": "S5_All6",
+                "target": "CWRU_12k",
+                "loco_grouping_mode": "native_condition",
+                "seed": 42,
+                "n_loco_folds_executed": 2,
+                "models": {
+                    "RandomForest_TL_LOCO": {"summary": {"macro_f1_mean": 0.9123}},
+                    "TabNet_TL_FineTuning": {"summary": {"macro_f1_mean": 0.8765}},
+                },
+            }
+            atomic_write_json(job_dir / "COMPLETED.json", sentinel_orig)
+            atomic_write_json(job_dir / "metrics.json", metrics_orig)
+            atomic_write_json(run_dir / "matrix_summary.json", {"rows": []})
+            (run_dir / "matrix_summary.csv").write_text("job_id\n", encoding="utf-8")
+
+            dry_rep = run_backfill(run_dir=run_dir, config={}, dry_run=True)
+            self.assertEqual(dry_rep["jobs_to_backfill"], 1)
+            self.assertEqual(dry_rep["existing_models_retrained"], 0)
+            self.assertEqual(
+                dry_rep["plan"][0]["missing_models_to_add"], ["LightGBM_TL_LOCO"]
+            )
+
+            # Synthetic 2-condition native TL records + cached fold features (fast, no signalai needed)
+            recs = []
+            for c_idx, cond in enumerate(("Load_0HP", "Load_1HP")):
+                for cls_idx, cls in enumerate(("Class_0", "Class_1", "Class_2")):
+                    for k in range(6):
+                        idx = c_idx * 18 + cls_idx * 6 + k
+                        recs.append(
+                            NativeTLRecord(
+                                sample_id=f"CWRU_12k/{cond}/{cls}/s{idx:05d}_w00.npy",
+                                dataset="CWRU_12k",
+                                condition=cond,
+                                raw_class=cls,
+                                recording_prefix=f"s{idx:05d}",
+                                recording_key=f"CWRU_12k::{cond}::{cls}::s{idx:05d}",
+                                window_index=0,
+                            )
+                        )
+            rng = np.random.default_rng(7)
+            fake_feats = {
+                "X_train_raw": rng.normal(0.0, 1.0, size=(18, 16)).astype(np.float32),
+                "X_test_raw": rng.normal(0.0, 1.0, size=(18, 16)).astype(np.float32),
+                "rms_ref": 0.1,
+                "rms_mode": "target_loco_train_conditions_normal",
+            }
+            with (
+                patch.object(
+                    MatrixExecutionContext,
+                    "get_native_tl_dataset",
+                    return_value=(recs, [np.zeros(100)] * len(recs)),
+                ),
+                patch.object(
+                    MatrixExecutionContext,
+                    "get_or_extract_tl_fold_features",
+                    return_value=fake_feats,
+                ),
+            ):
+                rep = run_backfill(run_dir=run_dir, config={}, dry_run=False)
+
+            self.assertEqual(rep["jobs_updated"], 1)
+            self.assertTrue(Path(rep["backup_dir"]).is_dir())
+            self.assertTrue((Path(rep["backup_dir"]) / "matrix_summary.json").is_file())
+
+            updated_metrics = json.loads((job_dir / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                updated_metrics["models"]["RandomForest_TL_LOCO"]["summary"]["macro_f1_mean"],
+                0.9123,
+            )
+            self.assertEqual(
+                updated_metrics["models"]["TabNet_TL_FineTuning"]["summary"]["macro_f1_mean"],
+                0.8765,
+            )
+            self.assertIn("LightGBM_TL_LOCO", updated_metrics["models"])
+
+            # Second run must skip 100%
+            rep_second = run_backfill(run_dir=run_dir, config={}, dry_run=True)
+            self.assertEqual(rep_second["jobs_to_backfill"], 0)
+            self.assertEqual(rep_second["jobs_already_complete_skipped"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

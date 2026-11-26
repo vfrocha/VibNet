@@ -57,6 +57,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     assert_zero_recording_overlap,
     build_recording_key,
     compute_hierarchical_source_balance,
+    compute_safe_lgbm_min_child_samples,
     create_da_recording_split,
     create_loco_da_fold_splits,
     create_pu_dg_healthy_calibration_split,
@@ -74,6 +75,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     prepare_self_supervised_pretraining_inputs,
     select_feature_subset_for_ablation,
     train_eval_classical_da_dg_baseline,
+    train_eval_tabnet_scratch_da_dg_baseline,
     train_variable_class_head_with_frozen_tabnet_encoder,
 )
 from src.vibnet.evaluation.metrics import compute_fold_metrics
@@ -195,6 +197,8 @@ def load_native_tl_dataset_records(
 
 def _is_normal_raw_class(dataset_name: str, raw_class: str) -> bool:
     if dataset_name == "IMS" and raw_class == "Class_6":
+        return True
+    if dataset_name == "UOC" and raw_class == "Class_35":
         return True
     norm_candidates = {
         "Class_Normal",
@@ -927,13 +931,17 @@ def execute_dg_job(
         }
     }
 
-    # Classical baselines (RF and SVM Source-Only)
+    # Classical baselines (RF, SVM, and LightGBM Source-Only) + TabNet Scratch (Source-Only)
     if include_classical:
         sup_tr_idxs = list(bundle["src_partitions"]["source_train"])
+        sup_val_idxs = list(bundle["src_partitions"]["source_val"])
         X_src_tr_raw = bundle["X_source_selected"][sup_tr_idxs]
         y_src_tr = bundle["y_sup_train"]
         w_src_tr = bundle["bal_res"].sample_weights
-        for clf_name in ("RandomForest", "SVM"):
+        X_src_val_raw = bundle["X_source_selected"][sup_val_idxs]
+        y_src_val = bundle["y_sup_val"]
+
+        for clf_name in ("RandomForest", "SVM", "LightGBM"):
             res = train_eval_classical_da_dg_baseline(
                 protocol="DG",
                 variant="Source-Only",
@@ -959,6 +967,34 @@ def execute_dg_job(
                 "head_classes": list(res.head_class_names),
                 "hyperparameters": res.hyperparameters,
             }
+
+        res_tn_sc = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DG",
+            variant="Source-Only",
+            X_test_raw=X_tgt_selected,
+            y_test=y_tgt_true,
+            seed=int(seed),
+            X_source_train_raw=X_src_tr_raw,
+            y_source_train=y_src_tr,
+            source_sample_weights=w_src_tr,
+            X_source_val_raw=X_src_val_raw,
+            y_source_val=y_src_val,
+            tabnet_params=ctx.hp,
+        )
+        tn_sc_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
+            condition_groups=eval_cond_groups,
+            y_true=y_tgt_true,
+            y_pred=res_tn_sc.y_pred_canonical_ids,
+            head_class_names=res_tn_sc.head_class_names,
+            y_proba=res_tn_sc.y_proba_head,
+        )
+        models_results["TabNet_DG_Scratch_SourceOnly"] = {
+            "metrics": res_tn_sc.metrics,
+            "loco_grouping_mode": dg_loco_grouping,
+            "loco_fold_breakdown": tn_sc_loco_breakdown,
+            "head_classes": list(res_tn_sc.head_class_names),
+            "hyperparameters": res_tn_sc.hyperparameters,
+        }
 
     # Save checkpoints & manifests
     ckpt_dir = job_dir / "checkpoints"
@@ -1167,6 +1203,10 @@ def _execute_loco_da_job(
         per_model_folds["RandomForest_DA_SourcePlusTarget20"] = []
         per_model_folds["SVM_DA_TargetOnly20"] = []
         per_model_folds["SVM_DA_SourcePlusTarget20"] = []
+        per_model_folds["LightGBM_DA_TargetOnly20"] = []
+        per_model_folds["LightGBM_DA_SourcePlusTarget20"] = []
+        per_model_folds["TabNet_DA_TargetOnly20_Scratch"] = []
+        per_model_folds["TabNet_DA_SourcePlusTarget20_Scratch"] = []
 
     fold_manifests: List[Dict[str, Any]] = []
     ckpt_dir = job_dir / "checkpoints"
@@ -1299,7 +1339,7 @@ def _execute_loco_da_job(
         )
 
         if include_classical:
-            for clf_name in ("RandomForest", "SVM"):
+            for clf_name in ("RandomForest", "SVM", "LightGBM"):
                 res_to = train_eval_classical_da_dg_baseline(
                     protocol="DA",
                     variant="Target-Only 20%",
@@ -1332,6 +1372,41 @@ def _execute_loco_da_job(
                 m_st["fold_index"] = fold.fold_index
                 m_st["test_condition"] = fold.test_condition
                 per_model_folds[f"{clf_name}_DA_SourcePlusTarget20"].append(m_st)
+
+            res_tn_to = train_eval_tabnet_scratch_da_dg_baseline(
+                protocol="DA",
+                variant="Target-Only 20%",
+                X_test_raw=X_test_raw,
+                y_test=y_test,
+                seed=int(seed),
+                X_target_adapt_raw=X_adapt_raw,
+                y_target_adapt=y_adapt,
+                tabnet_params=ctx.hp,
+                fixed_epochs=da_fixed_epochs,
+            )
+            m_tn_to = dict(res_tn_to.metrics)
+            m_tn_to["fold_index"] = fold.fold_index
+            m_tn_to["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_DA_TargetOnly20_Scratch"].append(m_tn_to)
+
+            res_tn_st = train_eval_tabnet_scratch_da_dg_baseline(
+                protocol="DA",
+                variant="Source + Target 20%",
+                X_test_raw=X_test_raw,
+                y_test=y_test,
+                seed=int(seed),
+                X_source_train_raw=X_src_tr_raw,
+                y_source_train=y_src_tr,
+                source_sample_weights=w_src_tr,
+                X_target_adapt_raw=X_adapt_raw,
+                y_target_adapt=y_adapt,
+                tabnet_params=ctx.hp,
+                fixed_epochs=da_fixed_epochs,
+            )
+            m_tn_st = dict(res_tn_st.metrics)
+            m_tn_st["fold_index"] = fold.fold_index
+            m_tn_st["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_DA_SourcePlusTarget20_Scratch"].append(m_tn_st)
 
         fold_manifests.append(
             {
@@ -1577,7 +1652,7 @@ def execute_da_job(
         X_src_tr_raw = bundle["X_source_141"][sup_tr_idxs]
         y_src_tr = bundle["y_sup_train"]
         w_src_tr = bundle["bal_res"].sample_weights
-        for clf_name in ("RandomForest", "SVM"):
+        for clf_name in ("RandomForest", "SVM", "LightGBM"):
             res_to = train_eval_classical_da_dg_baseline(
                 protocol="DA",
                 variant="Target-Only 20%",
@@ -1612,6 +1687,43 @@ def execute_da_job(
                 "hyperparameters": res_st.hyperparameters,
                 "joint_learning_note": res_st.joint_learning_note,
             }
+
+        res_tn_to = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DA",
+            variant="Target-Only 20%",
+            X_test_raw=X_test_raw,
+            y_test=y_test,
+            seed=int(seed),
+            X_target_adapt_raw=X_adapt_raw,
+            y_target_adapt=y_adapt,
+            tabnet_params=ctx.hp,
+            fixed_epochs=da_fixed_epochs,
+        )
+        models_results["TabNet_DA_TargetOnly20_Scratch"] = {
+            "metrics": res_tn_to.metrics,
+            "head_classes": list(res_tn_to.head_class_names),
+            "hyperparameters": res_tn_to.hyperparameters,
+        }
+        res_tn_st = train_eval_tabnet_scratch_da_dg_baseline(
+            protocol="DA",
+            variant="Source + Target 20%",
+            X_test_raw=X_test_raw,
+            y_test=y_test,
+            seed=int(seed),
+            X_source_train_raw=X_src_tr_raw,
+            y_source_train=y_src_tr,
+            source_sample_weights=w_src_tr,
+            X_target_adapt_raw=X_adapt_raw,
+            y_target_adapt=y_adapt,
+            tabnet_params=ctx.hp,
+            fixed_epochs=da_fixed_epochs,
+        )
+        models_results["TabNet_DA_SourcePlusTarget20_Scratch"] = {
+            "metrics": res_tn_st.metrics,
+            "head_classes": list(res_tn_st.head_class_names),
+            "hyperparameters": res_tn_st.hyperparameters,
+            "joint_learning_note": res_tn_st.joint_learning_note,
+        }
 
     # Save checkpoints & manifests
     ckpt_dir = job_dir / "checkpoints"
@@ -1904,6 +2016,7 @@ def execute_tl_job(
     if include_classical:
         per_model_folds["RandomForest_TL_LOCO"] = []
         per_model_folds["SVM_TL_LOCO"] = []
+        per_model_folds["LightGBM_TL_LOCO"] = []
 
     fold_audit_rows: List[Dict[str, Any]] = []
 
@@ -1999,6 +2112,42 @@ def execute_tl_job(
                     "recall_macro": svm_fm.recall_macro,
                     "roc_auc_ovr": svm_fm.roc_auc_ovr,
                     "roc_auc_valid": svm_fm.roc_auc_valid,
+                }
+            )
+
+            from lightgbm import LGBMClassifier
+
+            lgbm = LGBMClassifier(
+                n_estimators=300,
+                learning_rate=0.05,
+                num_leaves=31,
+                min_child_samples=compute_safe_lgbm_min_child_samples(
+                    len(X_tr_scaled), len(expected_ids)
+                ),
+                subsample=0.8,
+                colsample_bytree=0.8,
+                class_weight="balanced",
+                random_state=int(seed),
+                n_jobs=-1,
+                verbosity=-1,
+                force_col_wise=True,
+            )
+            lgbm.fit(X_tr_scaled, y_tr)
+            lgbm_preds = lgbm.predict(X_te_scaled)
+            lgbm_probs = lgbm.predict_proba(X_te_scaled)
+            lgbm_fm = compute_fold_metrics(
+                y_te.tolist(), lgbm_preds.tolist(), lgbm_probs.tolist(), expected_ids
+            )
+            per_model_folds["LightGBM_TL_LOCO"].append(
+                {
+                    "test_condition": fold.test_condition,
+                    "accuracy": lgbm_fm.accuracy,
+                    "macro_f1": lgbm_fm.macro_f1,
+                    "weighted_f1": lgbm_fm.weighted_f1,
+                    "precision_macro": lgbm_fm.precision_macro,
+                    "recall_macro": lgbm_fm.recall_macro,
+                    "roc_auc_ovr": lgbm_fm.roc_auc_ovr,
+                    "roc_auc_valid": lgbm_fm.roc_auc_valid,
                 }
             )
 
