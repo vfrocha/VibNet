@@ -4382,11 +4382,11 @@ def train_eval_tabnet_scratch_da_dg_baseline(
     hp = dict(tabnet_params or {})
     bs = min(int(hp.get("batch_size", 64)), max(2, len(X_tr_scaled)))
     if len(X_tr_scaled) > bs and (len(X_tr_scaled) % bs == 1):
-        idxs_all = list(range(len(X_tr_scaled)))
-        kept_idxs, _, _ = trim_single_remainder_sample(
-            idxs_all, y_tr_local.tolist(), batch_size=bs, seed=int(seed)
+        idxs_rows = [[float(i)] for i in range(len(X_tr_scaled))]
+        kept_rows, _, _ = trim_single_remainder_sample(
+            idxs_rows, y_tr_local.tolist(), batch_size=bs, seed=int(seed)
         )
-        keep_arr = np.asarray(kept_idxs, dtype=np.int64)
+        keep_arr = np.asarray([int(r[0]) for r in kept_rows], dtype=np.int64)
         X_fit = X_tr_scaled[keep_arr]
         y_fit = y_tr_local[keep_arr]
         w_fit = w_tr[keep_arr] if w_tr is not None else None
