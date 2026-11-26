@@ -1,0 +1,234 @@
+[
+  {
+    "fold_index": 0,
+    "test_condition": "C1_1500rpm_0.7Nm_1000N",
+    "train_conditions": [
+      "C2_900rpm_0.7Nm_1000N",
+      "C3_1500rpm_0.1Nm_1000N",
+      "C4_1500rpm_0.7Nm_400N"
+    ],
+    "split_signature": "0c82f746590ac1c5",
+    "n_adapt_recordings": 243,
+    "n_discarded_train_recordings": 971,
+    "n_test_recordings": 409,
+    "n_adapt_windows": 977,
+    "n_test_windows": 1629,
+    "recording_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 139,
+        "adapt": 28,
+        "discarded_train": 111,
+        "test": 49
+      },
+      "Normal": {
+        "k_minus_1_pool": 360,
+        "adapt": 72,
+        "discarded_train": 288,
+        "test": 120
+      },
+      "Outer": {
+        "k_minus_1_pool": 715,
+        "adapt": 143,
+        "discarded_train": 572,
+        "test": 240
+      }
+    },
+    "window_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 552,
+        "adapt": 112,
+        "discarded_train": 440,
+        "test": 195
+      },
+      "Normal": {
+        "k_minus_1_pool": 1438,
+        "adapt": 288,
+        "discarded_train": 1150,
+        "test": 480
+      },
+      "Outer": {
+        "k_minus_1_pool": 2857,
+        "adapt": 577,
+        "discarded_train": 2280,
+        "test": 954
+      }
+    },
+    "rms_ref": 0.274995593105046,
+    "rms_calibration_mode": "internal_adaptation_normal",
+    "rms_reference_domain": "PU"
+  },
+  {
+    "fold_index": 1,
+    "test_condition": "C2_900rpm_0.7Nm_1000N",
+    "train_conditions": [
+      "C1_1500rpm_0.7Nm_1000N",
+      "C3_1500rpm_0.1Nm_1000N",
+      "C4_1500rpm_0.7Nm_400N"
+    ],
+    "split_signature": "e972ba14ddfa1b3c",
+    "n_adapt_recordings": 244,
+    "n_discarded_train_recordings": 975,
+    "n_test_recordings": 404,
+    "n_adapt_windows": 980,
+    "n_test_windows": 1612,
+    "recording_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 143,
+        "adapt": 29,
+        "discarded_train": 114,
+        "test": 45
+      },
+      "Normal": {
+        "k_minus_1_pool": 360,
+        "adapt": 72,
+        "discarded_train": 288,
+        "test": 120
+      },
+      "Outer": {
+        "k_minus_1_pool": 716,
+        "adapt": 143,
+        "discarded_train": 573,
+        "test": 239
+      }
+    },
+    "window_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 569,
+        "adapt": 115,
+        "discarded_train": 454,
+        "test": 178
+      },
+      "Normal": {
+        "k_minus_1_pool": 1439,
+        "adapt": 288,
+        "discarded_train": 1151,
+        "test": 479
+      },
+      "Outer": {
+        "k_minus_1_pool": 2856,
+        "adapt": 577,
+        "discarded_train": 2279,
+        "test": 955
+      }
+    },
+    "rms_ref": 0.2942664811950698,
+    "rms_calibration_mode": "internal_adaptation_normal",
+    "rms_reference_domain": "PU"
+  },
+  {
+    "fold_index": 2,
+    "test_condition": "C3_1500rpm_0.1Nm_1000N",
+    "train_conditions": [
+      "C1_1500rpm_0.7Nm_1000N",
+      "C2_900rpm_0.7Nm_1000N",
+      "C4_1500rpm_0.7Nm_400N"
+    ],
+    "split_signature": "e223cb93f05fa190",
+    "n_adapt_recordings": 243,
+    "n_discarded_train_recordings": 973,
+    "n_test_recordings": 407,
+    "n_adapt_windows": 970,
+    "n_test_windows": 1621,
+    "recording_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 140,
+        "adapt": 28,
+        "discarded_train": 112,
+        "test": 48
+      },
+      "Normal": {
+        "k_minus_1_pool": 360,
+        "adapt": 72,
+        "discarded_train": 288,
+        "test": 120
+      },
+      "Outer": {
+        "k_minus_1_pool": 716,
+        "adapt": 143,
+        "discarded_train": 573,
+        "test": 239
+      }
+    },
+    "window_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 556,
+        "adapt": 111,
+        "discarded_train": 445,
+        "test": 191
+      },
+      "Normal": {
+        "k_minus_1_pool": 1438,
+        "adapt": 288,
+        "discarded_train": 1150,
+        "test": 480
+      },
+      "Outer": {
+        "k_minus_1_pool": 2861,
+        "adapt": 571,
+        "discarded_train": 2290,
+        "test": 950
+      }
+    },
+    "rms_ref": 0.2897253103159094,
+    "rms_calibration_mode": "internal_adaptation_normal",
+    "rms_reference_domain": "PU"
+  },
+  {
+    "fold_index": 3,
+    "test_condition": "C4_1500rpm_0.7Nm_400N",
+    "train_conditions": [
+      "C1_1500rpm_0.7Nm_1000N",
+      "C2_900rpm_0.7Nm_1000N",
+      "C3_1500rpm_0.1Nm_1000N"
+    ],
+    "split_signature": "90dddf7b4dd4ba03",
+    "n_adapt_recordings": 244,
+    "n_discarded_train_recordings": 976,
+    "n_test_recordings": 403,
+    "n_adapt_windows": 971,
+    "n_test_windows": 1614,
+    "recording_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 142,
+        "adapt": 28,
+        "discarded_train": 114,
+        "test": 46
+      },
+      "Normal": {
+        "k_minus_1_pool": 360,
+        "adapt": 72,
+        "discarded_train": 288,
+        "test": 120
+      },
+      "Outer": {
+        "k_minus_1_pool": 718,
+        "adapt": 144,
+        "discarded_train": 574,
+        "test": 237
+      }
+    },
+    "window_counts_by_class": {
+      "Inner & Outer": {
+        "k_minus_1_pool": 564,
+        "adapt": 112,
+        "discarded_train": 452,
+        "test": 183
+      },
+      "Normal": {
+        "k_minus_1_pool": 1439,
+        "adapt": 288,
+        "discarded_train": 1151,
+        "test": 479
+      },
+      "Outer": {
+        "k_minus_1_pool": 2859,
+        "adapt": 571,
+        "discarded_train": 2288,
+        "test": 952
+      }
+    },
+    "rms_ref": 0.2702230807232142,
+    "rms_calibration_mode": "internal_adaptation_normal",
+    "rms_reference_domain": "PU"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DG",
+  "feature_mode": "full_141",
+  "feature_dimension": 141,
+  "source_config": "S5_All6",
+  "target": "PU",
+  "seed": 2026,
+  "elapsed_seconds": 397.32,
+  "tabnet_macro_f1": 0.17362926754794958,
+  "tabnet_loco_macro_f1_mean": 0.162860446716152,
+  "models_macro_f1": {
+    "TabNet_DG": 0.17362926754794958,
+    "RandomForest_DG_SourceOnly": 0.21724737271204209,
+    "SVM_DG_SourceOnly": 0.13204863500802935
+  },
+  "models_loco_macro_f1_mean": {
+    "TabNet_DG": 0.162860446716152,
+    "RandomForest_DG_SourceOnly": 0.2128952336316431,
+    "SVM_DG_SourceOnly": 0.12896718593719048
+  },
+  "timestamp_utc": "2026-11-24T21:39:56.738783+00:00"
+}

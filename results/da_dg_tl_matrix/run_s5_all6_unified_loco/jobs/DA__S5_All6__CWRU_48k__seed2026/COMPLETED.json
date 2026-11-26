@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DA",
+  "da_split_mode": "loco_20pct",
+  "loco_grouping_mode": "by_severity",
+  "n_loco_folds_executed": 3,
+  "source_config": "S5_All6",
+  "target": "CWRU_48k",
+  "seed": 2026,
+  "elapsed_seconds": 49.771,
+  "tabnet_macro_f1": 0.2713745287375841,
+  "models_macro_f1": {
+    "TabNet_DA_ExpandedHead": 0.2713745287375841,
+    "RandomForest_DA_TargetOnly20": 0.18560375031791532,
+    "RandomForest_DA_SourcePlusTarget20": 0.18970868753690018,
+    "SVM_DA_TargetOnly20": 0.11045584273518594,
+    "SVM_DA_SourcePlusTarget20": 0.21426739376473805
+  },
+  "timestamp_utc": "2026-11-24T21:47:42.613370+00:00"
+}
