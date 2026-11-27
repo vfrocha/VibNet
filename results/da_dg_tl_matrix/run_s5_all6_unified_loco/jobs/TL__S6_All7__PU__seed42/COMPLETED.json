@@ -1,0 +1,19 @@
+{
+  "status": "COMPLETED",
+  "protocol": "TL",
+  "source_config": "S6_All7",
+  "target": "PU",
+  "loco_grouping_mode": "native_condition",
+  "seed": 42,
+  "n_loco_folds_executed": 4,
+  "elapsed_seconds": 2399.499,
+  "models_macro_f1": {
+    "TabNet_TL_Scratch": 0.8218671402766932,
+    "TabNet_TL_FineTuning": 0.7865545924371458,
+    "TabNet_TL_LinearProbing": 0.667329958056229,
+    "RandomForest_TL_LOCO": 0.8596910253958854,
+    "SVM_TL_LOCO": 0.8178909813761748,
+    "LightGBM_TL_LOCO": 0.8383235422354426
+  },
+  "timestamp_utc": "2026-11-27T01:45:56.058467+00:00"
+}

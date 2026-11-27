@@ -1,0 +1,24 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DA",
+  "da_split_mode": "loco_20pct",
+  "loco_grouping_mode": "native_condition",
+  "n_loco_folds_executed": 4,
+  "source_config": "S6_All7",
+  "target": "PU",
+  "seed": 42,
+  "elapsed_seconds": 1030.441,
+  "tabnet_macro_f1": 0.6547892808100338,
+  "models_macro_f1": {
+    "TabNet_DA_ExpandedHead": 0.6547892808100338,
+    "RandomForest_DA_TargetOnly20": 0.8290615020729618,
+    "RandomForest_DA_SourcePlusTarget20": 0.7785593987206845,
+    "SVM_DA_TargetOnly20": 0.8100783517203678,
+    "SVM_DA_SourcePlusTarget20": 0.7610325894838161,
+    "LightGBM_DA_TargetOnly20": 0.8731595140753423,
+    "LightGBM_DA_SourcePlusTarget20": 0.7792667146820971,
+    "TabNet_DA_TargetOnly20_Scratch": 0.7632106559272962,
+    "TabNet_DA_SourcePlusTarget20_Scratch": 0.7254905390437576
+  },
+  "timestamp_utc": "2026-11-26T23:43:46.850357+00:00"
+}

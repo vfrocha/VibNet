@@ -14,7 +14,11 @@
     "RandomForest_DA_TargetOnly20": 0.8238789039492243,
     "RandomForest_DA_SourcePlusTarget20": 0.7809310057707066,
     "SVM_DA_TargetOnly20": 0.8131233436472802,
-    "SVM_DA_SourcePlusTarget20": 0.7636870294223533
+    "SVM_DA_SourcePlusTarget20": 0.7636870294223533,
+    "LightGBM_DA_TargetOnly20": 0.8205550198069624,
+    "LightGBM_DA_SourcePlusTarget20": 0.8083146582932664,
+    "TabNet_DA_TargetOnly20_Scratch": 0.7933911859400792,
+    "TabNet_DA_SourcePlusTarget20_Scratch": 0.6906046464356629
   },
   "timestamp_utc": "2026-11-24T22:10:35.435309+00:00"
 }

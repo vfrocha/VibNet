@@ -12,12 +12,16 @@
   "models_macro_f1": {
     "TabNet_DG": 0.10987762339485893,
     "RandomForest_DG_SourceOnly": 0.07582687385964268,
-    "SVM_DG_SourceOnly": 0.1354042380993651
+    "SVM_DG_SourceOnly": 0.1354042380993651,
+    "LightGBM_DG_SourceOnly": 0.0518326545723806,
+    "TabNet_DG_Scratch_SourceOnly": 0.09777111885774317
   },
   "models_loco_macro_f1_mean": {
     "TabNet_DG": 0.10872355311901455,
     "RandomForest_DG_SourceOnly": 0.07525992436549926,
-    "SVM_DG_SourceOnly": 0.1336190718140859
+    "SVM_DG_SourceOnly": 0.1336190718140859,
+    "LightGBM_DG_SourceOnly": 0.051291575647242266,
+    "TabNet_DG_Scratch_SourceOnly": 0.09663082628582778
   },
   "timestamp_utc": "2026-11-24T21:10:07.005330+00:00"
 }

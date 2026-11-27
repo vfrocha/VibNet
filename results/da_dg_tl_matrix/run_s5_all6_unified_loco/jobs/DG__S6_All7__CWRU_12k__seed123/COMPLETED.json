@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DG",
+  "feature_mode": "full_141",
+  "feature_dimension": 141,
+  "source_config": "S6_All7",
+  "target": "CWRU_12k",
+  "seed": 123,
+  "elapsed_seconds": 102.178,
+  "tabnet_macro_f1": 0.21745969076995586,
+  "tabnet_loco_macro_f1_mean": 0.21448518538963968,
+  "models_macro_f1": {
+    "TabNet_DG": 0.21745969076995586,
+    "RandomForest_DG_SourceOnly": 0.07382830719304856,
+    "SVM_DG_SourceOnly": 0.13640108870069448,
+    "LightGBM_DG_SourceOnly": 0.05695799364022583,
+    "TabNet_DG_Scratch_SourceOnly": 0.2310950441560938
+  },
+  "models_loco_macro_f1_mean": {
+    "TabNet_DG": 0.21448518538963968,
+    "RandomForest_DG_SourceOnly": 0.07307802457177878,
+    "SVM_DG_SourceOnly": 0.13510263813465562,
+    "LightGBM_DG_SourceOnly": 0.0562562690515486,
+    "TabNet_DG_Scratch_SourceOnly": 0.22266496838613012
+  },
+  "timestamp_utc": "2026-11-27T00:18:10.100654+00:00"
+}

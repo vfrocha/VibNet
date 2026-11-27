@@ -1,2 +1,3010 @@
 [   INFO   ] MusicExtractorSVM: no classifier models were configured by default
 [1/33] [BACKFILL] DA__S5_All6__CWRU_12k__seed123 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[2/33] [BACKFILL] DA__S5_All6__CWRU_12k__seed2026 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[3/33] [BACKFILL] DA__S5_All6__CWRU_12k__seed42 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[4/33] [BACKFILL] DA__S5_All6__CWRU_48k__seed123 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 74 amostras...
+         [Debug] Shape VibNet: (74, 16)
+         [Debug] Shape SignAI: (74, 125)
+      -> [Fusion] Shape final combinado: (74, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 82 amostras...
+         [Debug] Shape VibNet: (82, 16)
+         [Debug] Shape SignAI: (82, 125)
+      -> [Fusion] Shape final combinado: (82, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 62 amostras...
+         [Debug] Shape VibNet: (62, 16)
+         [Debug] Shape SignAI: (62, 125)
+      -> [Fusion] Shape final combinado: (62, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[5/33] [BACKFILL] DA__S5_All6__CWRU_48k__seed2026 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 72 amostras...
+         [Debug] Shape VibNet: (72, 16)
+         [Debug] Shape SignAI: (72, 125)
+      -> [Fusion] Shape final combinado: (72, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 85 amostras...
+         [Debug] Shape VibNet: (85, 16)
+         [Debug] Shape SignAI: (85, 125)
+      -> [Fusion] Shape final combinado: (85, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 85 amostras...
+         [Debug] Shape VibNet: (85, 16)
+         [Debug] Shape SignAI: (85, 125)
+      -> [Fusion] Shape final combinado: (85, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[6/33] [BACKFILL] DA__S5_All6__CWRU_48k__seed42 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 72 amostras...
+         [Debug] Shape VibNet: (72, 16)
+         [Debug] Shape SignAI: (72, 125)
+      -> [Fusion] Shape final combinado: (72, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 64 amostras...
+         [Debug] Shape VibNet: (64, 16)
+         [Debug] Shape SignAI: (64, 125)
+      -> [Fusion] Shape final combinado: (64, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 70 amostras...
+         [Debug] Shape VibNet: (70, 16)
+         [Debug] Shape SignAI: (70, 125)
+      -> [Fusion] Shape final combinado: (70, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[7/33] [BACKFILL] DA__S5_All6__PU__seed123 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[8/33] [BACKFILL] DA__S5_All6__PU__seed2026 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 974 amostras...
+         [Debug] Shape VibNet: (974, 16)
+         [Debug] Shape SignAI: (974, 125)
+      -> [Fusion] Shape final combinado: (974, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 964 amostras...
+         [Debug] Shape VibNet: (964, 16)
+         [Debug] Shape SignAI: (964, 125)
+      -> [Fusion] Shape final combinado: (964, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[9/33] [BACKFILL] DA__S5_All6__PU__seed42 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
+      -> [Fusion] Iniciando extração DUPLA para 977 amostras...
+         [Debug] Shape VibNet: (977, 16)
+         [Debug] Shape SignAI: (977, 125)
+      -> [Fusion] Shape final combinado: (977, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 980 amostras...
+         [Debug] Shape VibNet: (980, 16)
+         [Debug] Shape SignAI: (980, 125)
+      -> [Fusion] Shape final combinado: (980, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 970 amostras...
+         [Debug] Shape VibNet: (970, 16)
+         [Debug] Shape SignAI: (970, 125)
+      -> [Fusion] Shape final combinado: (970, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[10/33] [BACKFILL] DG__S5_All6__CWRU_12k__seed123 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[11/33] [BACKFILL] DG__S5_All6__CWRU_12k__seed2026 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[12/33] [BACKFILL] DG__S5_All6__CWRU_12k__seed42 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[13/33] [BACKFILL] DG__S5_All6__CWRU_48k__seed123 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[14/33] [BACKFILL] DG__S5_All6__CWRU_48k__seed2026 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[15/33] [BACKFILL] DG__S5_All6__CWRU_48k__seed42 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[16/33] [BACKFILL] DG__S5_All6__PU__seed123 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[17/33] [BACKFILL] DG__S5_All6__PU__seed2026 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[18/33] [BACKFILL] DG__S5_All6__PU__seed42 -> adding ['LightGBM_DG_SourceOnly', 'TabNet_DG_Scratch_SourceOnly']
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[19/33] [BACKFILL] TL__S5_All6__CWRU_12k__seed123 -> adding ['LightGBM_TL_LOCO']
+      -> [Fusion] Iniciando extração DUPLA para 1920 amostras...
+         [Debug] Shape VibNet: (1920, 16)
+         [Debug] Shape SignAI: (1920, 125)
+      -> [Fusion] Shape final combinado: (1920, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+[20/33] [BACKFILL] TL__S5_All6__CWRU_12k__seed2026 -> adding ['LightGBM_TL_LOCO']
+[21/33] [BACKFILL] TL__S5_All6__CWRU_12k__seed42 -> adding ['LightGBM_TL_LOCO']
+[22/33] [BACKFILL] TL__S5_All6__CWRU_48k__seed123 -> adding ['LightGBM_TL_LOCO']
+      -> [Fusion] Iniciando extração DUPLA para 392 amostras...
+         [Debug] Shape VibNet: (392, 16)
+         [Debug] Shape SignAI: (392, 125)
+      -> [Fusion] Shape final combinado: (392, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+      -> [Fusion] Iniciando extração DUPLA para 408 amostras...
+         [Debug] Shape VibNet: (408, 16)
+         [Debug] Shape SignAI: (408, 125)
+      -> [Fusion] Shape final combinado: (408, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+      -> [Fusion] Iniciando extração DUPLA para 404 amostras...
+         [Debug] Shape VibNet: (404, 16)
+         [Debug] Shape SignAI: (404, 125)
+      -> [Fusion] Shape final combinado: (404, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+[23/33] [BACKFILL] TL__S5_All6__CWRU_48k__seed2026 -> adding ['LightGBM_TL_LOCO']
+[24/33] [BACKFILL] TL__S5_All6__CWRU_48k__seed42 -> adding ['LightGBM_TL_LOCO']
+[25/33] [BACKFILL] TL__S5_All6__HUST_Gearbox__seed123 -> adding ['LightGBM_TL_LOCO']
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+[26/33] [BACKFILL] TL__S5_All6__HUST_Gearbox__seed2026 -> adding ['LightGBM_TL_LOCO']
+[27/33] [BACKFILL] TL__S5_All6__HUST_Gearbox__seed42 -> adding ['LightGBM_TL_LOCO']
+[28/33] [BACKFILL] TL__S5_All6__PU__seed123 -> adding ['LightGBM_TL_LOCO']
+      -> [Fusion] Iniciando extração DUPLA para 4847 amostras...
+         [Debug] Shape VibNet: (4847, 16)
+         [Debug] Shape SignAI: (4847, 125)
+      -> [Fusion] Shape final combinado: (4847, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4864 amostras...
+         [Debug] Shape VibNet: (4864, 16)
+         [Debug] Shape SignAI: (4864, 125)
+      -> [Fusion] Shape final combinado: (4864, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4855 amostras...
+         [Debug] Shape VibNet: (4855, 16)
+         [Debug] Shape SignAI: (4855, 125)
+      -> [Fusion] Shape final combinado: (4855, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4862 amostras...
+         [Debug] Shape VibNet: (4862, 16)
+         [Debug] Shape SignAI: (4862, 125)
+      -> [Fusion] Shape final combinado: (4862, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+[29/33] [BACKFILL] TL__S5_All6__PU__seed2026 -> adding ['LightGBM_TL_LOCO']
+[30/33] [BACKFILL] TL__S5_All6__PU__seed42 -> adding ['LightGBM_TL_LOCO']
+[31/33] [BACKFILL] TL__S5_All6__UOEMD__seed123 -> adding ['LightGBM_TL_LOCO']
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+[32/33] [BACKFILL] TL__S5_All6__UOEMD__seed2026 -> adding ['LightGBM_TL_LOCO']
+[33/33] [BACKFILL] TL__S5_All6__UOEMD__seed42 -> adding ['LightGBM_TL_LOCO']
+{
+  "run_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco",
+  "dry_run": false,
+  "jobs_to_backfill": 33,
+  "jobs_already_complete_skipped": 0,
+  "jobs_blocked_skipped": 0,
+  "existing_models_retrained": 0,
+  "backup_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/backups/pre_backfill_20261126_193244",
+  "plan": [
+    {
+      "job_id": "DA__S5_All6__CWRU_12k__seed123",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__CWRU_12k__seed2026",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__CWRU_12k__seed42",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__CWRU_48k__seed123",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__CWRU_48k__seed2026",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__CWRU_48k__seed42",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__PU__seed123",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__PU__seed2026",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DA__S5_All6__PU__seed42",
+      "protocol": "DA",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DA_SourcePlusTarget20",
+        "RandomForest_DA_TargetOnly20",
+        "SVM_DA_SourcePlusTarget20",
+        "SVM_DA_TargetOnly20",
+        "TabNet_DA_ExpandedHead"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DA_TargetOnly20",
+        "LightGBM_DA_SourcePlusTarget20",
+        "TabNet_DA_TargetOnly20_Scratch",
+        "TabNet_DA_SourcePlusTarget20_Scratch"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_12k__seed123",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_12k__seed2026",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_12k__seed42",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_48k__seed123",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_48k__seed2026",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__CWRU_48k__seed42",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__PU__seed123",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__PU__seed2026",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "DG__S5_All6__PU__seed42",
+      "protocol": "DG",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_DG_SourceOnly",
+        "SVM_DG_SourceOnly",
+        "TabNet_DG"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_DG_SourceOnly",
+        "TabNet_DG_Scratch_SourceOnly"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_12k__seed123",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_12k__seed2026",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_12k__seed42",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_12k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_48k__seed123",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_48k__seed2026",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__CWRU_48k__seed42",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "CWRU_48k",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__HUST_Gearbox__seed123",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "HUST_Gearbox",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__HUST_Gearbox__seed2026",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "HUST_Gearbox",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__HUST_Gearbox__seed42",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "HUST_Gearbox",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__PU__seed123",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__PU__seed2026",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__PU__seed42",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "PU",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__UOEMD__seed123",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "UOEMD",
+      "seed": 123,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__UOEMD__seed2026",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "UOEMD",
+      "seed": 2026,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    },
+    {
+      "job_id": "TL__S5_All6__UOEMD__seed42",
+      "protocol": "TL",
+      "source_config": "S5_All6",
+      "target": "UOEMD",
+      "seed": 42,
+      "existing_models_preserved": [
+        "RandomForest_TL_LOCO",
+        "SVM_TL_LOCO",
+        "TabNet_TL_FineTuning",
+        "TabNet_TL_LinearProbing",
+        "TabNet_TL_Scratch"
+      ],
+      "missing_models_to_add": [
+        "LightGBM_TL_LOCO"
+      ]
+    }
+  ],
+  "jobs_updated": 33
+}
+[   INFO   ] MusicExtractorSVM: no classifier models were configured by default
+[RESUME] Retomando execução segura em: /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco
+==============================================================================
+[1/33] [RUN] DA__S6_All7__CWRU_12k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 936 amostras...
+         [Debug] Shape VibNet: (936, 16)
+         [Debug] Shape SignAI: (936, 125)
+      -> [Fusion] Shape final combinado: (936, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed42/tabnet_pretrainer_S6_All7_seed42.zip
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[1/33] [DONE] DA__S6_All7__CWRU_12k__seed42 (322.996s)
+==============================================================================
+[2/33] [RUN] DA__S6_All7__CWRU_12k__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 936 amostras...
+         [Debug] Shape VibNet: (936, 16)
+         [Debug] Shape SignAI: (936, 125)
+      -> [Fusion] Shape final combinado: (936, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed123/tabnet_pretrainer_S6_All7_seed123.zip
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[2/33] [DONE] DA__S6_All7__CWRU_12k__seed123 (263.231s)
+==============================================================================
+[3/33] [RUN] DA__S6_All7__CWRU_12k__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 873 amostras...
+         [Debug] Shape VibNet: (873, 16)
+         [Debug] Shape SignAI: (873, 125)
+      -> [Fusion] Shape final combinado: (873, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+      -> [Fusion] Iniciando extração DUPLA para 936 amostras...
+         [Debug] Shape VibNet: (936, 16)
+         [Debug] Shape SignAI: (936, 125)
+      -> [Fusion] Shape final combinado: (936, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed2026/tabnet_pretrainer_S6_All7_seed2026.zip
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 410 amostras...
+         [Debug] Shape VibNet: (410, 16)
+         [Debug] Shape SignAI: (410, 125)
+      -> [Fusion] Shape final combinado: (410, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 390 amostras...
+         [Debug] Shape VibNet: (390, 16)
+         [Debug] Shape SignAI: (390, 125)
+      -> [Fusion] Shape final combinado: (390, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[3/33] [DONE] DA__S6_All7__CWRU_12k__seed2026 (282.072s)
+==============================================================================
+[4/33] [RUN] DA__S6_All7__CWRU_48k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 72 amostras...
+         [Debug] Shape VibNet: (72, 16)
+         [Debug] Shape SignAI: (72, 125)
+      -> [Fusion] Shape final combinado: (72, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 64 amostras...
+         [Debug] Shape VibNet: (64, 16)
+         [Debug] Shape SignAI: (64, 125)
+      -> [Fusion] Shape final combinado: (64, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 70 amostras...
+         [Debug] Shape VibNet: (70, 16)
+         [Debug] Shape SignAI: (70, 125)
+      -> [Fusion] Shape final combinado: (70, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[4/33] [DONE] DA__S6_All7__CWRU_48k__seed42 (130.552s)
+==============================================================================
+[5/33] [RUN] DA__S6_All7__CWRU_48k__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 74 amostras...
+         [Debug] Shape VibNet: (74, 16)
+         [Debug] Shape SignAI: (74, 125)
+      -> [Fusion] Shape final combinado: (74, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 82 amostras...
+         [Debug] Shape VibNet: (82, 16)
+         [Debug] Shape SignAI: (82, 125)
+      -> [Fusion] Shape final combinado: (82, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 62 amostras...
+         [Debug] Shape VibNet: (62, 16)
+         [Debug] Shape SignAI: (62, 125)
+      -> [Fusion] Shape final combinado: (62, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[5/33] [DONE] DA__S6_All7__CWRU_48k__seed123 (132.804s)
+==============================================================================
+[6/33] [RUN] DA__S6_All7__CWRU_48k__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 72 amostras...
+         [Debug] Shape VibNet: (72, 16)
+         [Debug] Shape SignAI: (72, 125)
+      -> [Fusion] Shape final combinado: (72, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 85 amostras...
+         [Debug] Shape VibNet: (85, 16)
+         [Debug] Shape SignAI: (85, 125)
+      -> [Fusion] Shape final combinado: (85, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 85 amostras...
+         [Debug] Shape VibNet: (85, 16)
+         [Debug] Shape SignAI: (85, 125)
+      -> [Fusion] Shape final combinado: (85, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[6/33] [DONE] DA__S6_All7__CWRU_48k__seed2026 (135.437s)
+==============================================================================
+[7/33] [RUN] DA__S6_All7__PU__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 977 amostras...
+         [Debug] Shape VibNet: (977, 16)
+         [Debug] Shape SignAI: (977, 125)
+      -> [Fusion] Shape final combinado: (977, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 980 amostras...
+         [Debug] Shape VibNet: (980, 16)
+         [Debug] Shape SignAI: (980, 125)
+      -> [Fusion] Shape final combinado: (980, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 970 amostras...
+         [Debug] Shape VibNet: (970, 16)
+         [Debug] Shape SignAI: (970, 125)
+      -> [Fusion] Shape final combinado: (970, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[7/33] [DONE] DA__S6_All7__PU__seed42 (1030.441s)
+==============================================================================
+[8/33] [RUN] DA__S6_All7__PU__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 972 amostras...
+         [Debug] Shape VibNet: (972, 16)
+         [Debug] Shape SignAI: (972, 125)
+      -> [Fusion] Shape final combinado: (972, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[8/33] [DONE] DA__S6_All7__PU__seed123 (936.206s)
+==============================================================================
+[9/33] [RUN] DA__S6_All7__PU__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 974 amostras...
+         [Debug] Shape VibNet: (974, 16)
+         [Debug] Shape SignAI: (974, 125)
+      -> [Fusion] Shape final combinado: (974, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 964 amostras...
+         [Debug] Shape VibNet: (964, 16)
+         [Debug] Shape SignAI: (964, 125)
+      -> [Fusion] Shape final combinado: (964, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 971 amostras...
+         [Debug] Shape VibNet: (971, 16)
+         [Debug] Shape SignAI: (971, 125)
+      -> [Fusion] Shape final combinado: (971, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+[9/33] [DONE] DA__S6_All7__PU__seed2026 (929.498s)
+==============================================================================
+[10/33] [RUN] DG__S6_All7__CWRU_12k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[10/33] [DONE] DG__S6_All7__CWRU_12k__seed42 (95.259s)
+==============================================================================
+[11/33] [RUN] DG__S6_All7__CWRU_12k__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[11/33] [DONE] DG__S6_All7__CWRU_12k__seed123 (102.178s)
+==============================================================================
+[12/33] [RUN] DG__S6_All7__CWRU_12k__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[12/33] [DONE] DG__S6_All7__CWRU_12k__seed2026 (90.237s)
+==============================================================================
+[13/33] [RUN] DG__S6_All7__CWRU_48k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[13/33] [DONE] DG__S6_All7__CWRU_48k__seed42 (51.235s)
+==============================================================================
+[14/33] [RUN] DG__S6_All7__CWRU_48k__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[14/33] [DONE] DG__S6_All7__CWRU_48k__seed123 (55.217s)
+==============================================================================
+[15/33] [RUN] DG__S6_All7__CWRU_48k__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[15/33] [DONE] DG__S6_All7__CWRU_48k__seed2026 (58.041s)
+==============================================================================
+[16/33] [RUN] DG__S6_All7__PU__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+
+Early stopping occurred at epoch 24 with best_epoch = 14 and best_val_0_accuracy = 0.80861
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[16/33] [DONE] DG__S6_All7__PU__seed42 (444.842s)
+==============================================================================
+[17/33] [RUN] DG__S6_All7__PU__seed123 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+
+Early stopping occurred at epoch 31 with best_epoch = 21 and best_val_0_accuracy = 0.95074
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[17/33] [DONE] DG__S6_All7__PU__seed123 (443.122s)
+==============================================================================
+[18/33] [RUN] DG__S6_All7__PU__seed2026 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 6444 amostras...
+         [Debug] Shape VibNet: (6444, 16)
+         [Debug] Shape SignAI: (6444, 125)
+      -> [Fusion] Shape final combinado: (6444, 141)
+Stop training because you reached max_epochs = 40 with best_epoch = 33 and best_val_0_accuracy = 0.96117
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+[18/33] [DONE] DG__S6_All7__PU__seed2026 (436.102s)
+==============================================================================
+[19/33] [RUN] TL__S6_All7__CWRU_12k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 1920 amostras...
+         [Debug] Shape VibNet: (1920, 16)
+         [Debug] Shape SignAI: (1920, 125)
+      -> [Fusion] Shape final combinado: (1920, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[19/33] [DONE] TL__S6_All7__CWRU_12k__seed42 (527.712s)
+==============================================================================
+[20/33] [RUN] TL__S6_All7__CWRU_12k__seed123 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[20/33] [DONE] TL__S6_All7__CWRU_12k__seed123 (277.356s)
+==============================================================================
+[21/33] [RUN] TL__S6_All7__CWRU_12k__seed2026 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[21/33] [DONE] TL__S6_All7__CWRU_12k__seed2026 (244.72s)
+==============================================================================
+[22/33] [RUN] TL__S6_All7__CWRU_48k__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 392 amostras...
+         [Debug] Shape VibNet: (392, 16)
+         [Debug] Shape SignAI: (392, 125)
+      -> [Fusion] Shape final combinado: (392, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 408 amostras...
+         [Debug] Shape VibNet: (408, 16)
+         [Debug] Shape SignAI: (408, 125)
+      -> [Fusion] Shape final combinado: (408, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 404 amostras...
+         [Debug] Shape VibNet: (404, 16)
+         [Debug] Shape SignAI: (404, 125)
+      -> [Fusion] Shape final combinado: (404, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[22/33] [DONE] TL__S6_All7__CWRU_48k__seed42 (139.461s)
+==============================================================================
+[23/33] [RUN] TL__S6_All7__CWRU_48k__seed123 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[23/33] [DONE] TL__S6_All7__CWRU_48k__seed123 (43.853s)
+==============================================================================
+[24/33] [RUN] TL__S6_All7__CWRU_48k__seed2026 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[24/33] [DONE] TL__S6_All7__CWRU_48k__seed2026 (54.258s)
+==============================================================================
+[25/33] [RUN] TL__S6_All7__PU__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 4847 amostras...
+         [Debug] Shape VibNet: (4847, 16)
+         [Debug] Shape SignAI: (4847, 125)
+      -> [Fusion] Shape final combinado: (4847, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 4864 amostras...
+         [Debug] Shape VibNet: (4864, 16)
+         [Debug] Shape SignAI: (4864, 125)
+      -> [Fusion] Shape final combinado: (4864, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 4855 amostras...
+         [Debug] Shape VibNet: (4855, 16)
+         [Debug] Shape SignAI: (4855, 125)
+      -> [Fusion] Shape final combinado: (4855, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 4862 amostras...
+         [Debug] Shape VibNet: (4862, 16)
+         [Debug] Shape SignAI: (4862, 125)
+      -> [Fusion] Shape final combinado: (4862, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[25/33] [DONE] TL__S6_All7__PU__seed42 (2399.499s)
+==============================================================================
+[26/33] [RUN] TL__S6_All7__PU__seed123 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[26/33] [DONE] TL__S6_All7__PU__seed123 (539.471s)
+==============================================================================
+[27/33] [RUN] TL__S6_All7__PU__seed2026 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[27/33] [DONE] TL__S6_All7__PU__seed2026 (522.593s)
+==============================================================================
+[28/33] [RUN] TL__S6_All7__HUST_Gearbox__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[28/33] [DONE] TL__S6_All7__HUST_Gearbox__seed42 (379.445s)
+==============================================================================
+[29/33] [RUN] TL__S6_All7__HUST_Gearbox__seed123 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[29/33] [DONE] TL__S6_All7__HUST_Gearbox__seed123 (186.614s)
+==============================================================================
+[30/33] [RUN] TL__S6_All7__HUST_Gearbox__seed2026 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[30/33] [DONE] TL__S6_All7__HUST_Gearbox__seed2026 (185.306s)
+==============================================================================
+[31/33] [RUN] TL__S6_All7__UOEMD__seed42 (feature_mode=full_141)
+==============================================================================
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[31/33] [DONE] TL__S6_All7__UOEMD__seed42 (2012.425s)
+==============================================================================
+[32/33] [RUN] TL__S6_All7__UOEMD__seed123 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[32/33] [DONE] TL__S6_All7__UOEMD__seed123 (963.097s)
+==============================================================================
+[33/33] [RUN] TL__S6_All7__UOEMD__seed2026 (feature_mode=full_141)
+==============================================================================
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+[33/33] [DONE] TL__S6_All7__UOEMD__seed2026 (1036.588s)
+==============================================================================
+[MATRIX SUMMARY] run_dir=/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco | executed_now=33 | skipped_resume=0 | blocked_now=0
+==============================================================================
+{
+  "run_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco",
+  "total_expected_jobs": 66,
+  "total_observed_unique_jobs": 66,
+  "completed_jobs": 66,
+  "blocked_jobs": 0,
+  "missing_jobs": [],
+  "extra_jobs": [],
+  "status_mismatches": [],
+  "missing_metrics_files": [],
+  "unexpected_csv_nans": 0,
+  "unexpected_metric_nans": [],
+  "csv_json_row_parity": true,
+  "csv_rows": 432,
+  "json_rows": 432,
+  "stray_empty_job_dirs": [],
+  "active_source_configs": [
+    "S5_All6",
+    "S6_All7"
+  ],
+  "observed_blocks": [
+    "TL_LOCO",
+    "DA_20_80",
+    "DG_full_141"
+  ],
+  "pu_dg141_unblocked": true,
+  "all_168_jobs_intact": true
+}
+
+[OK] Planilha Excel gerada em: /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/relatorio_reuniao_da_dg_tl.xlsx
+[OK] Resumo Markdown gerado em: /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/resumo_reuniao.md

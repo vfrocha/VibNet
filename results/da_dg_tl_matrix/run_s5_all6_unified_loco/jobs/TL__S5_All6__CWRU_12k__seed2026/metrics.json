@@ -325,6 +325,66 @@
           "roc_auc_valid": true
         }
       ]
+    },
+    "LightGBM_TL_LOCO": {
+      "summary": {
+        "n_folds": 4,
+        "accuracy_mean": 0.9060677083333333,
+        "accuracy_std": 0.06270099516691799,
+        "macro_f1_mean": 0.9214781559077008,
+        "macro_f1_std": 0.04988434653082426,
+        "weighted_f1_mean": 0.9059975753984743,
+        "weighted_f1_std": 0.06242334944724308,
+        "precision_macro_mean": 0.9274477815138764,
+        "precision_macro_std": 0.04395626388025072,
+        "recall_macro_mean": 0.92156432748538,
+        "recall_macro_std": 0.04975238243525285,
+        "roc_auc_ovr_mean": 0.981802467591596,
+        "roc_auc_ovr_std": 0.015922447948122212,
+        "roc_auc_valid_folds": 4
+      },
+      "per_fold": [
+        {
+          "test_condition": "Load_0HP",
+          "accuracy": 0.8133333333333334,
+          "macro_f1": 0.8500587853517877,
+          "weighted_f1": 0.8139661704134489,
+          "precision_macro": 0.8667721610858791,
+          "recall_macro": 0.8505116959064327,
+          "roc_auc_ovr": 0.9597422248032004,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "Load_1HP",
+          "accuracy": 0.934375,
+          "macro_f1": 0.9421866721118488,
+          "weighted_f1": 0.9338593064218736,
+          "precision_macro": 0.9426022983029594,
+          "recall_macro": 0.9430555555555555,
+          "roc_auc_ovr": 0.9953989003305366,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "Load_2HP",
+          "accuracy": 0.984375,
+          "macro_f1": 0.9864468864468865,
+          "weighted_f1": 0.9843521062271062,
+          "precision_macro": 0.9875,
+          "recall_macro": 0.9861111111111112,
+          "roc_auc_ovr": 0.9984190821256038,
+          "roc_auc_valid": true
+        },
+        {
+          "test_condition": "Load_3HP",
+          "accuracy": 0.8921875,
+          "macro_f1": 0.9072202797202799,
+          "weighted_f1": 0.8918127185314685,
+          "precision_macro": 0.9129166666666666,
+          "recall_macro": 0.9065789473684209,
+          "roc_auc_ovr": 0.9736496631070429,
+          "roc_auc_valid": true
+        }
+      ]
     }
   },
   "timestamp_utc": "2026-11-24T22:34:53.869928+00:00"

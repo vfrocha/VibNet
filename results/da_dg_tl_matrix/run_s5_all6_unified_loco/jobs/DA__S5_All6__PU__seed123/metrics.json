@@ -2948,6 +2948,2102 @@
           "test_condition": "C4_1500rpm_0.7Nm_400N"
         }
       ]
+    },
+    "LightGBM_DA_TargetOnly20": {
+      "metrics": {
+        "n_folds": 4,
+        "macro_f1": 0.8205550198069624,
+        "macro_f1_mean": 0.8205550198069624,
+        "macro_f1_std": 0.2592702757751265,
+        "macro_f1_including_phantom_classes": 0.8205550198069624,
+        "accuracy": 0.865566669493198,
+        "accuracy_mean": 0.865566669493198,
+        "accuracy_std": 0.1953780294993489,
+        "balanced_accuracy": 0.8513207706907162,
+        "balanced_accuracy_mean": 0.8513207706907162,
+        "balanced_accuracy_std": 0.22441479239511972,
+        "roc_auc_ovr": 0.9740943761304491,
+        "roc_auc_ovr_mean": 0.9740943761304491,
+        "roc_auc_ovr_std": 0.041405306020684894,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "loco_summary": {
+        "n_folds": 4,
+        "macro_f1": 0.8205550198069624,
+        "macro_f1_mean": 0.8205550198069624,
+        "macro_f1_std": 0.2592702757751265,
+        "macro_f1_including_phantom_classes": 0.8205550198069624,
+        "accuracy": 0.865566669493198,
+        "accuracy_mean": 0.865566669493198,
+        "accuracy_std": 0.1953780294993489,
+        "balanced_accuracy": 0.8513207706907162,
+        "balanced_accuracy_mean": 0.8513207706907162,
+        "balanced_accuracy_std": 0.22441479239511972,
+        "roc_auc_ovr": 0.9740943761304491,
+        "roc_auc_ovr_mean": 0.9740943761304491,
+        "roc_auc_ovr_std": 0.041405306020684894,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "per_fold": [
+        {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_including_phantom_classes": 1.0,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 1.0,
+            "Inner & Outer": 1.0
+          },
+          "per_class_f1_all_5": {
+            "Normal": 1.0,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 1.0,
+            "Inner & Outer": 1.0
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              480,
+              0,
+              0
+            ],
+            [
+              0,
+              954,
+              0
+            ],
+            [
+              0,
+              0,
+              195
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              480,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              954,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              195
+            ]
+          ],
+          "n_test_samples": 1629,
+          "fold_index": 0,
+          "test_condition": "C1_1500rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.5297766749379652,
+          "balanced_accuracy": 0.4642233856893543,
+          "macro_f1": 0.37535128530476053,
+          "macro_f1_including_phantom_classes": 0.37535128530476053,
+          "roc_auc_ovr": 0.9025069795515398,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 0.39267015706806285,
+            "Inner & Outer": 0.0
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.5841463414634146,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.541907514450867,
+            "Inner & Outer": 0.0
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              479,
+              0,
+              0
+            ],
+            [
+              558,
+              375,
+              22
+            ],
+            [
+              124,
+              54,
+              0
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              479,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              558,
+              0,
+              0,
+              375,
+              22
+            ],
+            [
+              124,
+              0,
+              0,
+              54,
+              0
+            ]
+          ],
+          "n_test_samples": 1612,
+          "fold_index": 1,
+          "test_condition": "C2_900rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.9944478716841456,
+          "balanced_accuracy": 0.9937299455007501,
+          "macro_f1": 0.9932061188558405,
+          "macro_f1_including_phantom_classes": 0.9932061188558405,
+          "roc_auc_ovr": 0.9999625212050619,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.9895833333333334,
+            "Outer": 0.9968421052631579,
+            "Inner & Outer": 0.9947643979057592
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.9947643979057592,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9952706253284288,
+            "Inner & Outer": 0.9895833333333334
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              475,
+              5,
+              0
+            ],
+            [
+              0,
+              947,
+              3
+            ],
+            [
+              0,
+              1,
+              190
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              475,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              947,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              190
+            ]
+          ],
+          "n_test_samples": 1621,
+          "fold_index": 2,
+          "test_condition": "C3_1500rpm_0.1Nm_1000N"
+        },
+        {
+          "accuracy": 0.9380421313506815,
+          "balanced_accuracy": 0.9473297515727602,
+          "macro_f1": 0.9136626750672489,
+          "macro_f1_including_phantom_classes": 0.9136626750672489,
+          "roc_auc_ovr": 0.993908003765195,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 0.907563025210084,
+            "Inner & Outer": 0.9344262295081968
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.9735772357723578,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9452954048140044,
+            "Inner & Outer": 0.8221153846153846
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              479,
+              0,
+              0
+            ],
+            [
+              26,
+              864,
+              62
+            ],
+            [
+              0,
+              12,
+              171
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              479,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              864,
+              62
+            ],
+            [
+              0,
+              0,
+              0,
+              12,
+              171
+            ]
+          ],
+          "n_test_samples": 1614,
+          "fold_index": 3,
+          "test_condition": "C4_1500rpm_0.7Nm_400N"
+        }
+      ]
+    },
+    "LightGBM_DA_SourcePlusTarget20": {
+      "metrics": {
+        "n_folds": 4,
+        "macro_f1": 0.8083146582932664,
+        "macro_f1_mean": 0.8083146582932664,
+        "macro_f1_std": 0.2943024671249291,
+        "macro_f1_including_phantom_classes": 0.8083146582932664,
+        "accuracy": 0.8461832743702488,
+        "accuracy_mean": 0.8461832743702488,
+        "accuracy_std": 0.23582844165545178,
+        "balanced_accuracy": 0.8387732423727716,
+        "balanced_accuracy_mean": 0.8387732423727716,
+        "balanced_accuracy_std": 0.24652426739799418,
+        "roc_auc_ovr": 0.9557732038362883,
+        "roc_auc_ovr_mean": 0.9557732038362883,
+        "roc_auc_ovr_std": 0.07451431812846843,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "loco_summary": {
+        "n_folds": 4,
+        "macro_f1": 0.8083146582932664,
+        "macro_f1_mean": 0.8083146582932664,
+        "macro_f1_std": 0.2943024671249291,
+        "macro_f1_including_phantom_classes": 0.8083146582932664,
+        "accuracy": 0.8461832743702488,
+        "accuracy_mean": 0.8461832743702488,
+        "accuracy_std": 0.23582844165545178,
+        "balanced_accuracy": 0.8387732423727716,
+        "balanced_accuracy_mean": 0.8387732423727716,
+        "balanced_accuracy_std": 0.24652426739799418,
+        "roc_auc_ovr": 0.9557732038362883,
+        "roc_auc_ovr_mean": 0.9557732038362883,
+        "roc_auc_ovr_std": 0.07451431812846843,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "per_fold": [
+        {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "macro_f1_including_phantom_classes": 1.0,
+          "roc_auc_ovr": 1.0,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 1.0,
+            "Inner & Outer": 1.0
+          },
+          "per_class_f1_all_5": {
+            "Normal": 1.0,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 1.0,
+            "Inner & Outer": 1.0
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              480,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              954,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              195
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              480,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              954,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              195
+            ]
+          ],
+          "n_test_samples": 1629,
+          "fold_index": 0,
+          "test_condition": "C1_1500rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.43858560794044665,
+          "balanced_accuracy": 0.41291448516579404,
+          "macro_f1": 0.2994917844957807,
+          "macro_f1_including_phantom_classes": 0.2994917844957807,
+          "roc_auc_ovr": 0.8267328307324888,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 0.2387434554973822,
+            "Inner & Outer": 0.0
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.5237834882449426,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.37469186524239934,
+            "Inner & Outer": 0.0
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              479,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              727,
+              0,
+              0,
+              228,
+              0
+            ],
+            [
+              144,
+              0,
+              0,
+              34,
+              0
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              479,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              727,
+              0,
+              0,
+              228,
+              0
+            ],
+            [
+              144,
+              0,
+              0,
+              34,
+              0
+            ]
+          ],
+          "n_test_samples": 1612,
+          "fold_index": 1,
+          "test_condition": "C2_900rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.9882788402220851,
+          "balanced_accuracy": 0.9902211735709257,
+          "macro_f1": 0.9830648082135479,
+          "macro_f1_including_phantom_classes": 0.9830648082135479,
+          "roc_auc_ovr": 0.9998285702150191,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.9895833333333334,
+            "Outer": 0.9863157894736843,
+            "Inner & Outer": 0.9947643979057592
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.9947643979057592,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9899630216587427,
+            "Inner & Outer": 0.9644670050761421
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              475,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              937,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              190
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              475,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              937,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              190
+            ]
+          ],
+          "n_test_samples": 1621,
+          "fold_index": 2,
+          "test_condition": "C3_1500rpm_0.1Nm_1000N"
+        },
+        {
+          "accuracy": 0.9578686493184635,
+          "balanced_accuracy": 0.9519573107543667,
+          "macro_f1": 0.950702040463737,
+          "macro_f1_including_phantom_classes": 0.950702040463737,
+          "roc_auc_ovr": 0.9965314143976453,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.9958246346555324,
+            "Outer": 0.9474789915966386,
+            "Inner & Outer": 0.912568306010929
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.954954954954955,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9641902725815072,
+            "Inner & Outer": 0.9329608938547486
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              477,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              42,
+              0,
+              0,
+              902,
+              8
+            ],
+            [
+              1,
+              0,
+              0,
+              15,
+              167
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              477,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              42,
+              0,
+              0,
+              902,
+              8
+            ],
+            [
+              1,
+              0,
+              0,
+              15,
+              167
+            ]
+          ],
+          "n_test_samples": 1614,
+          "fold_index": 3,
+          "test_condition": "C4_1500rpm_0.7Nm_400N"
+        }
+      ]
+    },
+    "TabNet_DA_TargetOnly20_Scratch": {
+      "metrics": {
+        "n_folds": 4,
+        "macro_f1": 0.7933911859400792,
+        "macro_f1_mean": 0.7933911859400792,
+        "macro_f1_std": 0.24760444748927068,
+        "macro_f1_including_phantom_classes": 0.7933911859400792,
+        "accuracy": 0.8249683794193423,
+        "accuracy_mean": 0.8249683794193423,
+        "accuracy_std": 0.23255327847892593,
+        "balanced_accuracy": 0.794480337919065,
+        "balanced_accuracy_mean": 0.794480337919065,
+        "balanced_accuracy_std": 0.2447097908920266,
+        "roc_auc_ovr": 0.8728802934500334,
+        "roc_auc_ovr_mean": 0.8728802934500334,
+        "roc_auc_ovr_std": 0.17706788750910996,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "loco_summary": {
+        "n_folds": 4,
+        "macro_f1": 0.7933911859400792,
+        "macro_f1_mean": 0.7933911859400792,
+        "macro_f1_std": 0.24760444748927068,
+        "macro_f1_including_phantom_classes": 0.7933911859400792,
+        "accuracy": 0.8249683794193423,
+        "accuracy_mean": 0.8249683794193423,
+        "accuracy_std": 0.23255327847892593,
+        "balanced_accuracy": 0.794480337919065,
+        "balanced_accuracy_mean": 0.794480337919065,
+        "balanced_accuracy_std": 0.2447097908920266,
+        "roc_auc_ovr": 0.8728802934500334,
+        "roc_auc_ovr_mean": 0.8728802934500334,
+        "roc_auc_ovr_std": 0.17706788750910996,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 6476
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.996316758747698,
+          "balanced_accuracy": 0.9965435682416816,
+          "macro_f1": 0.9953536134757304,
+          "macro_f1_including_phantom_classes": 0.9953536134757304,
+          "roc_auc_ovr": 0.9996706768148095,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 0.9947589098532494,
+            "Inner & Outer": 0.9948717948717949
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.9968847352024922,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9968487394957983,
+            "Inner & Outer": 0.9923273657289002
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              480,
+              0,
+              0
+            ],
+            [
+              3,
+              949,
+              2
+            ],
+            [
+              0,
+              1,
+              194
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              480,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              949,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              194
+            ]
+          ],
+          "n_test_samples": 1629,
+          "fold_index": 0,
+          "test_condition": "C1_1500rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.4292803970223325,
+          "balanced_accuracy": 0.39553727074616485,
+          "macro_f1": 0.38356833629029463,
+          "macro_f1_including_phantom_classes": 0.38356833629029463,
+          "roc_auc_ovr": 0.5711569103368269,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.6701461377870563,
+            "Outer": 0.35916230366492147,
+            "Inner & Outer": 0.15730337078651685
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.43673469387755104,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.4434389140271493,
+            "Inner & Outer": 0.27053140096618356
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              321,
+              158,
+              0
+            ],
+            [
+              611,
+              343,
+              1
+            ],
+            [
+              59,
+              91,
+              28
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              321,
+              0,
+              0,
+              158,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              611,
+              0,
+              0,
+              343,
+              1
+            ],
+            [
+              59,
+              0,
+              0,
+              91,
+              28
+            ]
+          ],
+          "n_test_samples": 1612,
+          "fold_index": 1,
+          "test_condition": "C2_900rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.9882788402220851,
+          "balanced_accuracy": 0.9933333333333333,
+          "macro_f1": 0.9835921391232344,
+          "macro_f1_including_phantom_classes": 0.9835921391232344,
+          "roc_auc_ovr": 0.9990673867868849,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 1.0,
+            "Outer": 0.98,
+            "Inner & Outer": 1.0
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.9937888198757764,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.98989898989899,
+            "Inner & Outer": 0.9670886075949368
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              480,
+              0,
+              0
+            ],
+            [
+              6,
+              931,
+              13
+            ],
+            [
+              0,
+              0,
+              191
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              480,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              931,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              191
+            ]
+          ],
+          "n_test_samples": 1621,
+          "fold_index": 2,
+          "test_condition": "C3_1500rpm_0.1Nm_1000N"
+        },
+        {
+          "accuracy": 0.885997521685254,
+          "balanced_accuracy": 0.7925071793550805,
+          "macro_f1": 0.8110506548710571,
+          "macro_f1_including_phantom_classes": 0.8110506548710571,
+          "roc_auc_ovr": 0.9216261998616119,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.9979123173277662,
+            "Outer": 0.9096638655462185,
+            "Inner & Outer": 0.46994535519125685
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.8597122302158273,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9387533875338754,
+            "Inner & Outer": 0.6346863468634686
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              478,
+              1,
+              0
+            ],
+            [
+              84,
+              866,
+              2
+            ],
+            [
+              71,
+              26,
+              86
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              478,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              84,
+              0,
+              0,
+              866,
+              2
+            ],
+            [
+              71,
+              0,
+              0,
+              26,
+              86
+            ]
+          ],
+          "n_test_samples": 1614,
+          "fold_index": 3,
+          "test_condition": "C4_1500rpm_0.7Nm_400N"
+        }
+      ]
+    },
+    "TabNet_DA_SourcePlusTarget20_Scratch": {
+      "metrics": {
+        "n_folds": 4,
+        "macro_f1": 0.6906046464356629,
+        "macro_f1_mean": 0.6906046464356629,
+        "macro_f1_std": 0.26513248619653046,
+        "macro_f1_including_phantom_classes": 0.6423340793112231,
+        "accuracy": 0.6999631392977985,
+        "accuracy_mean": 0.6999631392977985,
+        "accuracy_std": 0.23812334396197474,
+        "balanced_accuracy": 0.7043486036234177,
+        "balanced_accuracy_mean": 0.7043486036234177,
+        "balanced_accuracy_std": 0.2149652952337048,
+        "roc_auc_ovr": 0.8867412323400928,
+        "roc_auc_ovr_mean": 0.8867412323400928,
+        "roc_auc_ovr_std": 0.11289207134663216,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 25,
+        "n_test_samples": 6476
+      },
+      "loco_summary": {
+        "n_folds": 4,
+        "macro_f1": 0.6906046464356629,
+        "macro_f1_mean": 0.6906046464356629,
+        "macro_f1_std": 0.26513248619653046,
+        "macro_f1_including_phantom_classes": 0.6423340793112231,
+        "accuracy": 0.6999631392977985,
+        "accuracy_mean": 0.6999631392977985,
+        "accuracy_std": 0.23812334396197474,
+        "balanced_accuracy": 0.7043486036234177,
+        "balanced_accuracy_mean": 0.7043486036234177,
+        "balanced_accuracy_std": 0.2149652952337048,
+        "roc_auc_ovr": 0.8867412323400928,
+        "roc_auc_ovr_mean": 0.8867412323400928,
+        "roc_auc_ovr_std": 0.11289207134663216,
+        "roc_auc_valid": true,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 25,
+        "n_test_samples": 6476
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.8993247391037447,
+          "balanced_accuracy": 0.8468929742514648,
+          "macro_f1": 0.8844639024970125,
+          "macro_f1_including_phantom_classes": 0.8844639024970125,
+          "roc_auc_ovr": 0.9766470056871036,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.75,
+            "Outer": 0.9958071278825996,
+            "Inner & Outer": 0.7948717948717948
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.8571428571428571,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9205426356589147,
+            "Inner & Outer": 0.8757062146892656
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              360,
+              0,
+              0,
+              120,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              950,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              40,
+              155
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              360,
+              0,
+              0,
+              120,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              950,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              40,
+              155
+            ]
+          ],
+          "n_test_samples": 1629,
+          "fold_index": 0,
+          "test_condition": "C1_1500rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.30707196029776673,
+          "balanced_accuracy": 0.33319402348895794,
+          "macro_f1": 0.23741823873465687,
+          "macro_f1_including_phantom_classes": 0.23741823873465687,
+          "roc_auc_ovr": 0.6995824631787128,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.837160751565762,
+            "Outer": 0.08376963350785341,
+            "Inner & Outer": 0.07865168539325842
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.4382513661202186,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.13400335008375208,
+            "Inner & Outer": 0.14
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              401,
+              0,
+              0,
+              78,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              867,
+              0,
+              0,
+              80,
+              8
+            ],
+            [
+              83,
+              0,
+              0,
+              81,
+              14
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              401,
+              0,
+              0,
+              78,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              867,
+              0,
+              0,
+              80,
+              8
+            ],
+            [
+              83,
+              0,
+              0,
+              81,
+              14
+            ]
+          ],
+          "n_test_samples": 1612,
+          "fold_index": 1,
+          "test_condition": "C2_900rpm_0.7Nm_1000N"
+        },
+        {
+          "accuracy": 0.8803207896360271,
+          "balanced_accuracy": 0.8364635191818989,
+          "macro_f1": 0.8682073705199452,
+          "macro_f1_including_phantom_classes": 0.8682073705199452,
+          "roc_auc_ovr": 0.9749780416520787,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "per_target_class_recall": {
+            "Normal": 0.6916666666666667,
+            "Outer": 0.9852631578947368,
+            "Inner & Outer": 0.8324607329842932
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.8127294981640147,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.9060987415295256,
+            "Inner & Outer": 0.8857938718662952
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              332,
+              0,
+              0,
+              148,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              936,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              32,
+              159
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              332,
+              0,
+              0,
+              148,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              0,
+              936,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              32,
+              159
+            ]
+          ],
+          "n_test_samples": 1621,
+          "fold_index": 2,
+          "test_condition": "C3_1500rpm_0.1Nm_1000N"
+        },
+        {
+          "accuracy": 0.7131350681536555,
+          "balanced_accuracy": 0.8008438975713492,
+          "macro_f1": 0.7723290739910368,
+          "macro_f1_including_phantom_classes": 0.5792468054932776,
+          "roc_auc_ovr": 0.8957574188424765,
+          "roc_auc_valid": true,
+          "head_classes": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "target_present_classes": [
+            "Normal",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "unknown_target_classes": [],
+          "unknown_target_sample_count": 0,
+          "predicted_classes": [
+            "Normal",
+            "Ball",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "out_of_target_prediction_count": 25,
+          "out_of_target_prediction_rate": 0.015489467162329617,
+          "per_target_class_recall": {
+            "Normal": 0.9895615866388309,
+            "Outer": 0.5441176470588235,
+            "Inner & Outer": 0.8688524590163934
+          },
+          "per_class_f1_all_5": {
+            "Normal": 0.6960352422907489,
+            "Ball": 0.0,
+            "Inner": 0.0,
+            "Outer": 0.6911274182788526,
+            "Inner & Outer": 0.9298245614035088
+          },
+          "confusion_matrix_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix": [
+            [
+              474,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              409,
+              25,
+              0,
+              518,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              24,
+              159
+            ]
+          ],
+          "confusion_matrix_5class_labels": [
+            "Normal",
+            "Ball",
+            "Inner",
+            "Outer",
+            "Inner & Outer"
+          ],
+          "confusion_matrix_5class": [
+            [
+              474,
+              0,
+              0,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              409,
+              25,
+              0,
+              518,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              24,
+              159
+            ]
+          ],
+          "n_test_samples": 1614,
+          "fold_index": 3,
+          "test_condition": "C4_1500rpm_0.7Nm_400N"
+        }
+      ]
     }
   },
   "timestamp_utc": "2026-11-24T22:10:35.435309+00:00"
