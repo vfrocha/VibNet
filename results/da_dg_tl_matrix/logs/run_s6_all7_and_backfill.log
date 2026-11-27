@@ -1,0 +1,2 @@
+[   INFO   ] MusicExtractorSVM: no classifier models were configured by default
+[1/33] [BACKFILL] DA__S5_All6__CWRU_12k__seed123 -> adding ['LightGBM_DA_TargetOnly20', 'LightGBM_DA_SourcePlusTarget20', 'TabNet_DA_TargetOnly20_Scratch', 'TabNet_DA_SourcePlusTarget20_Scratch']
