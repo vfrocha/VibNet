@@ -80,6 +80,12 @@ targets:
     - "PU"
     - "HUST_Gearbox"
     - "UOEMD"
+  SSDA:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+    - "HUST_Gearbox"
+    - "UOEMD"
 
 # 3. Harmonized bearing vocabulary & variable head output rules (Section 3)
 harmonized_vocabulary:
@@ -202,6 +208,28 @@ protocols:
       - "by_speed"
       - "by_load"
 
+  SSDA:
+    da_mode: "ssda_prototype_10pct"
+    split_unit: "operating_condition_loco_with_10pct_labeled_90pct_unlabeled"
+    labeled_fraction_per_class: 0.10
+    unlabeled_fraction_per_class: 0.90
+    min_recordings_per_class: 1
+    rounding_policy: "python_round_half_to_even"
+    deduplicate_identical_recordings_by_sha256: true
+    rms_reference_scope: "fold_labeled_10pct_normal_only"
+    cwru_48k_rms_reference_mode: "external_cwru12k_normal_reference"
+    standard_scaler_scope: "fold_train_100pct_labeled_plus_unlabeled"
+    embedding_distance_metric: "l2_normalized_euclidean_cosine"
+    normalize_prototypes_l2: true
+    target_head_vocabulary: "native_target_classes"
+    pretrainer_cache_dir: "results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers"
+    target_loco_grouping:
+      CWRU_12k: "native_condition"
+      CWRU_48k: "by_severity"
+      PU: "native_condition"
+      HUST_Gearbox: "by_speed"
+      UOEMD: "native_condition"
+
 # 5. Hierarchical source balancing
 source_balancing:
   default_mode: "hierarchical_class_equalized"
@@ -233,6 +261,15 @@ models:
       - "RandomForest (Target LOCO Train)"
       - "SVM (Target LOCO Train)"
       - "LightGBM (Target LOCO Train)"
+    SSDA:
+      - "RF_SSDA_10pctOnly"
+      - "SVM_SSDA_10pctOnly"
+      - "LightGBM_SSDA_10pctOnly"
+      - "TabNet_SSDA_10pctOnly_Scratch"
+      - "RF_SSDA_Centroid100"
+      - "SVM_SSDA_Centroid100"
+      - "LightGBM_SSDA_Centroid100"
+      - "TabNet_SSDA_Centroid100_Scratch"
   tabnet_hyperparameters:
     n_d: 16
     n_a: 16

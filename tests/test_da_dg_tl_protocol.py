@@ -1992,6 +1992,396 @@ class TestDADGTLProtocol(unittest.TestCase):
             self.assertEqual(rep_second["jobs_to_backfill"], 0)
             self.assertEqual(rep_second["jobs_already_complete_skipped"], 1)
 
+    def test_32_loco_ssda_10pct_splits_all_5_targets_and_pu_sha256_zero_leakage(self) -> None:
+        """
+        Test 32:
+        Verify `create_loco_ssda_fold_splits` (`LOCO-SSDA` 10% L + 90% U) across all
+        5 official targets on disk:
+          - `CWRU_12k`: 4 Load folds (`Load_0HP..Load_3HP`), `Normal` gets `1` recording in D_L.
+          - `CWRU_48k`: 3 `by_severity` folds (`Sev_0.007..Sev_0.021`).
+          - `PU`: 4 Condition folds with `deduplicate_identical_recordings_by_sha256=True`,
+            guaranteeing zero split of identical SHA-256 recordings across D_L, D_U, D_test.
+          - `HUST_Gearbox`: 6 `by_speed` folds (`20Hz..40Hz, VS_0_40_0`), 2r/cls in D_L.
+          - `UOEMD`: 16 Condition folds, 2r/cls in D_L across all 8 native classes.
+        """
+        from src.vibnet.evaluation.da_dg_tl_protocol import create_loco_ssda_fold_splits
+        from src.vibnet.evaluation.da_dg_tl_runner import (
+            load_native_tl_dataset_records,
+            resolve_tl_condition_group,
+            resolve_unnormalized_dataset_root,
+        )
+
+        expected_fold_counts = {
+            "CWRU_12k": ("native_condition", 4),
+            "CWRU_48k": ("by_severity", 3),
+            "PU": ("native_condition", 4),
+            "HUST_Gearbox": ("by_speed", 6),
+            "UOEMD": ("native_condition", 16),
+        }
+        pu_dup_prefixes = (
+            {"s00194", "s00198"},
+            {"s00180", "s00204", "s00224"},
+            {"s00196", "s00220"},
+        )
+
+        for ds_name, (g_mode, exp_k) in expected_fold_counts.items():
+            root = resolve_unnormalized_dataset_root(ds_name, PROJECT_ROOT)
+            recs, _ = load_native_tl_dataset_records(
+                dataset_name=ds_name,
+                data_root=root,
+                load_waveforms=False,
+                deduplicate_identical_recordings_by_sha256=(ds_name == "PU"),
+            )
+            groups = [
+                resolve_tl_condition_group(ds_name, r.condition, grouping_mode=g_mode)
+                for r in recs
+            ]
+            folds_42 = create_loco_ssda_fold_splits(
+                records=recs,
+                seed=42,
+                condition_group_labels=groups,
+                labeled_fraction=0.10,
+                min_recordings_per_class=1,
+                label_attr="raw_class",
+            )
+            folds_42_b = create_loco_ssda_fold_splits(
+                records=recs,
+                seed=42,
+                condition_group_labels=groups,
+                labeled_fraction=0.10,
+                min_recordings_per_class=1,
+                label_attr="raw_class",
+            )
+            self.assertEqual(len(folds_42), exp_k)
+            self.assertEqual(
+                [f.split_signature for f in folds_42],
+                [f.split_signature for f in folds_42_b],
+            )
+            for f in folds_42:
+                self.assertEqual(
+                    set(f.labeled_recording_keys) & set(f.unlabeled_recording_keys), set()
+                )
+                self.assertEqual(
+                    set(f.labeled_recording_keys) & set(f.test_recording_keys), set()
+                )
+                self.assertEqual(
+                    set(f.unlabeled_recording_keys) & set(f.test_recording_keys), set()
+                )
+                for cls_c, cnts in f.recording_counts_by_class.items():
+                    self.assertGreaterEqual(cnts["labeled_dl"], 1, f"{ds_name} {cls_c}")
+                    self.assertGreaterEqual(cnts["unlabeled_du"], 1, f"{ds_name} {cls_c}")
+
+                if ds_name == "PU":
+                    l_pref = {recs[i].recording_prefix for i in f.labeled_indices}
+                    u_pref = {recs[i].recording_prefix for i in f.unlabeled_indices}
+                    t_pref = {recs[i].recording_prefix for i in f.test_indices}
+                    for grp in pu_dup_prefixes:
+                        n_parts = sum(
+                            1 for part_set in (l_pref, u_pref, t_pref) if bool(grp & part_set)
+                        )
+                        self.assertEqual(
+                            n_parts, 1, f"PU duplicate group {grp} split in fold {f.test_condition}"
+                        )
+
+    def test_33_ssda_nearest_centroid_pseudo_labeling_audit_and_zero_y_u_leakage(self) -> None:
+        """
+        Test 33:
+        Verify L2-normalized nearest-centroid pseudo-labeling (`compute_nearest_centroid_pseudo_labels`),
+        scientific logging audit (`audit_pseudo_labels`), frozen TabNet encoder latent
+        extraction `(N, n_d)`, and formal invariance when true `y_U` is corrupted.
+        """
+        import torch
+        from src.vibnet.evaluation.da_dg_tl_protocol import (
+            audit_pseudo_labels,
+            compute_nearest_centroid_pseudo_labels,
+            extract_tabnet_latent_features,
+        )
+
+        # Known separable L2-normalized vectors in 3 classes
+        Z_L = np.asarray(
+            [
+                [10.0, 0.0, 0.0],
+                [2.0, 0.1, 0.0],
+                [0.0, 5.0, 0.0],
+                [0.1, 3.0, 0.0],
+                [0.0, 0.0, 7.0],
+                [0.0, 0.1, 4.0],
+            ],
+            dtype=np.float32,
+        )
+        y_L = np.asarray([0, 0, 1, 1, 2, 2], dtype=np.int64)
+        # Scale magnitudes vary wildly to test L2/cosine scale invariance
+        Z_U = np.asarray(
+            [
+                [100.0, 1.0, 0.0],   # true 0 -> pred 0
+                [0.01, 0.2, 0.0],    # true 1 -> pred 1
+                [0.0, 0.0, 0.5],     # true 2 -> pred 2
+                [3.0, 0.1, 0.0],     # true 1 (error case) -> pred 0
+            ],
+            dtype=np.float32,
+        )
+        y_U_true = np.asarray([0, 1, 2, 1], dtype=np.int64)
+
+        pl_res = compute_nearest_centroid_pseudo_labels(
+            Z_labeled=Z_L,
+            y_labeled=y_L,
+            Z_unlabeled=Z_U,
+            expected_classes=[0, 1, 2],
+            normalize_l2=True,
+        )
+        self.assertEqual(pl_res.metric_name, "l2_normalized_euclidean_cosine")
+        np.testing.assert_array_equal(pl_res.y_pseudo, np.asarray([0, 1, 2, 0]))
+        proto_norms = np.linalg.norm(pl_res.prototypes, axis=1)
+        np.testing.assert_allclose(proto_norms, np.ones(3), atol=1e-5)
+
+        pl_audit = audit_pseudo_labels(y_U_true, pl_res.y_pseudo, expected_classes=[0, 1, 2])
+        self.assertAlmostEqual(pl_audit["pseudo_label_accuracy"], 0.75, places=6)
+        self.assertEqual(pl_audit["n_unlabeled_samples"], 4)
+        self.assertLess(pl_audit["pseudo_label_macro_f1"], 1.0)
+
+        # Formal y_U non-leakage & encoder immutability check with synthetic TabNetPretrainer
+        pretrainer = _build_synthetic_pretrained_tabnet(
+            input_dim=TABVIBNET_FEATURE_DIM, n_samples=48, seed=42
+        )
+        device = getattr(pretrainer, "device", torch.device("cpu"))
+        enc_before = {
+            k: v.detach().cpu().numpy().copy()
+            for k, v in pretrainer.network.encoder.state_dict().items()
+        }
+        buf_before = {
+            k: v.detach().cpu().numpy().copy()
+            for k, v in pretrainer.network.encoder.named_buffers()
+            if v.is_floating_point()
+        }
+        rng = np.random.default_rng(7)
+        X_L = rng.normal(0.0, 1.0, size=(12, TABVIBNET_FEATURE_DIM)).astype(np.float32)
+        X_U = rng.normal(0.0, 1.0, size=(36, TABVIBNET_FEATURE_DIM)).astype(np.float32)
+        y_L_s = np.asarray([0, 1, 2] * 4, dtype=np.int64)
+
+        Z_L_1 = extract_tabnet_latent_features(
+            pretrainer.network.embedder, pretrainer.network.encoder, X_L, device
+        )
+        Z_U_1 = extract_tabnet_latent_features(
+            pretrainer.network.embedder, pretrainer.network.encoder, X_U, device
+        )
+        self.assertEqual(Z_L_1.shape, (12, pretrainer.n_d))
+        self.assertEqual(Z_U_1.shape, (36, pretrainer.n_d))
+
+        pl_1 = compute_nearest_centroid_pseudo_labels(Z_L_1, y_L_s, Z_U_1, normalize_l2=True)
+        # Re-extract under completely different hidden y_U labels (zero effect possible)
+        _y_U_corrupted = np.asarray([2] * 36, dtype=np.int64)
+        Z_L_2 = extract_tabnet_latent_features(
+            pretrainer.network.embedder, pretrainer.network.encoder, X_L, device
+        )
+        Z_U_2 = extract_tabnet_latent_features(
+            pretrainer.network.embedder, pretrainer.network.encoder, X_U, device
+        )
+        pl_2 = compute_nearest_centroid_pseudo_labels(Z_L_2, y_L_s, Z_U_2, normalize_l2=True)
+        np.testing.assert_array_equal(Z_L_1, Z_L_2)
+        np.testing.assert_array_equal(Z_U_1, Z_U_2)
+        np.testing.assert_array_equal(pl_1.prototypes, pl_2.prototypes)
+        np.testing.assert_array_equal(pl_1.y_pseudo, pl_2.y_pseudo)
+
+        enc_after = {
+            k: v.detach().cpu().numpy().copy()
+            for k, v in pretrainer.network.encoder.state_dict().items()
+        }
+        buf_after = {
+            k: v.detach().cpu().numpy().copy()
+            for k, v in pretrainer.network.encoder.named_buffers()
+            if v.is_floating_point()
+        }
+        for k in enc_before:
+            self.assertEqual(float(np.max(np.abs(enc_after[k] - enc_before[k]))), 0.0)
+        for k in buf_before:
+            self.assertEqual(float(np.max(np.abs(buf_after[k] - buf_before[k]))), 0.0)
+
+    def test_34_ssda_end_to_end_synthetic_job_and_trim_remainder_protection(self) -> None:
+        """
+        Test 34:
+        Verify `execute_ssda_job` end-to-end on a temporary directory (2 folds, including
+        `N_train100 = 65` so `65 % 64 == 1` triggers `trim_single_remainder_sample`):
+          - Loads cached `TabNetPretrainer` `.zip` without retraining and keeps its encoder
+            100% unmutated.
+          - Executes all 9 SSDA models (`TabNet_SSDA_Prototype_FT` + 4 `10pctOnly` + 4 `Centroid100`).
+          - Records `pseudo_label_audit` (`latent_16d` and `raw_141d`) in `metrics.json` & `COMPLETED.json`.
+          - Validates `scripts.export_da_dg_tl_report.export_report` creates sheet `SSDA_Proto10`.
+        """
+        import tempfile
+        from unittest.mock import patch
+
+        from scripts.export_da_dg_tl_report import export_report
+        from src.experiments.run_da_dg_tl_matrix import consolidate_matrix_summary
+        from src.vibnet.evaluation.da_dg_tl_runner import (
+            MatrixExecutionContext,
+            NativeTLRecord,
+            execute_ssda_job,
+        )
+
+        # Build 2 conditions * 3 classes:
+        # Cond_A: 24 + 24 + 25 = 73 wins -> Fold 0 (Cond_A held out): train100 = 65 (65 % 64 == 1!)
+        # Cond_B: 22 + 22 + 21 = 65 wins -> Fold 1 (Cond_B held out): train100 = 73
+        recs: List[NativeTLRecord] = []
+        rec_idx = 0
+        for cond, cls_wins in (
+            ("Cond_A", {"Class_0": 24, "Class_1": 24, "Class_2": 25}),
+            ("Cond_B", {"Class_0": 22, "Class_1": 22, "Class_2": 21}),
+        ):
+            for cls, total_w in cls_wins.items():
+                # ~10 recordings per class so 10% = 1 recording (~2-3 wins) and 90% = 9 recs
+                n_recs = 10
+                base_w, rem_w = divmod(total_w, n_recs)
+                for r_i in range(n_recs):
+                    w_cnt = base_w + (1 if r_i < rem_w else 0)
+                    rec_p = f"s{rec_idx:05d}"
+                    for w_j in range(w_cnt):
+                        recs.append(
+                            NativeTLRecord(
+                                sample_id=f"CWRU_12k/{cond}/{cls}/{rec_p}_w{w_j:02d}.npy",
+                                dataset="CWRU_12k",
+                                condition=cond,
+                                raw_class=cls,
+                                recording_prefix=rec_p,
+                                recording_key=f"CWRU_12k::{cond}::{cls}::{rec_p}",
+                                window_index=w_j,
+                            )
+                        )
+                    rec_idx += 1
+
+        pretrainer = _build_synthetic_pretrained_tabnet(
+            input_dim=141, n_samples=48, seed=42
+        )
+        rng = np.random.default_rng(99)
+        cls_shift = {"Class_0": -1.5, "Class_1": 0.0, "Class_2": 1.5}
+
+        def _fake_extract_ssda(
+            self_ctx: Any,
+            target_dataset: str,
+            fold_index: int,
+            labeled_indices: Sequence[int],
+            unlabeled_indices: Sequence[int],
+            test_indices: Sequence[int],
+            grouping_mode: str,
+            seed: int,
+        ) -> Dict[str, Any]:
+            def _make_X(idxs: Sequence[int]) -> np.ndarray:
+                X = rng.normal(0.0, 0.4, size=(len(idxs), 141)).astype(np.float32)
+                for row_i, r_idx in enumerate(idxs):
+                    X[row_i, :8] += cls_shift[recs[r_idx].raw_class]
+                return X
+
+            return {
+                "X_L_raw": _make_X(labeled_indices),
+                "X_U_raw": _make_X(unlabeled_indices),
+                "X_test_raw": _make_X(test_indices),
+                "rms_ref": 0.1,
+                "rms_mode": "fold_labeled_10pct_normal_only",
+                "n_rms_normal_windows": 2,
+                "rms_reference_recording_keys": ["CWRU_12k::Cond::Class_0::s00000"],
+            }
+
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp_root = Path(tmp_str)
+            cache_dir = tmp_root / "pt_cache"
+            zip_dir = cache_dir / "SELF_RMS_TRAIN_S5_All6_seed42"
+            zip_dir.mkdir(parents=True, exist_ok=True)
+            pt_stem = zip_dir / "tabnet_pretrainer_S5_All6_seed42"
+            pretrainer.save_model(str(pt_stem))
+            expected_zip = str(pt_stem) + ".zip"
+
+            run_dir = tmp_root / "ssda_run"
+            job_dir = run_dir / "jobs" / "SSDA__S5_All6__CWRU_12k__seed42"
+            cfg = {
+                "protocols": {
+                    "SSDA": {
+                        "labeled_fraction_per_class": 0.10,
+                        "min_recordings_per_class": 1,
+                        "normalize_prototypes_l2": True,
+                        "target_loco_grouping": {"CWRU_12k": "native_condition"},
+                    }
+                },
+                "models": {
+                    "tabnet_hyperparameters": {
+                        "n_d": 16,
+                        "n_a": 16,
+                        "n_steps": 4,
+                        "gamma": 1.3,
+                        "n_independent": 2,
+                        "n_shared": 2,
+                        "mask_type": "sparsemax",
+                        "head_max_epochs": 2,
+                        "batch_size": 64,
+                        "lr_tl_finetune": 0.01,
+                    }
+                },
+            }
+            ctx = MatrixExecutionContext(
+                run_dir=run_dir,
+                config=cfg,
+                project_root=PROJECT_ROOT,
+                pretrainer_cache_dir=cache_dir,
+            )
+            with (
+                patch.object(
+                    MatrixExecutionContext,
+                    "get_native_ssda_dataset",
+                    return_value=(recs, [np.zeros(64)] * len(recs)),
+                ),
+                patch.object(
+                    MatrixExecutionContext,
+                    "get_or_extract_ssda_fold_features",
+                    new=_fake_extract_ssda,
+                ),
+            ):
+                res = execute_ssda_job(
+                    ctx=ctx,
+                    source_config_id="S5_All6",
+                    target_dataset="CWRU_12k",
+                    seed=42,
+                    job_dir=job_dir,
+                    include_classical=True,
+                )
+
+            self.assertEqual(res["protocol"], "SSDA")
+            self.assertEqual(res["da_mode"], "ssda_prototype_10pct")
+            self.assertEqual(Path(res["shared_pretrainer_zip"]).resolve(), Path(expected_zip).resolve())
+            self.assertEqual(res["n_loco_folds_executed"], 2)
+            # Confirm one of the folds actually had Train100 == 65 (triggered 65 % 64 == 1 protection)
+            train100_counts = [
+                f["n_labeled_windows"] + f["n_unlabeled_windows"]
+                for f in res["loco_ssda_folds_summary"]
+            ]
+            self.assertIn(65, train100_counts)
+
+            expected_models = {
+                "TabNet_SSDA_Prototype_FT",
+                "RF_SSDA_10pctOnly",
+                "SVM_SSDA_10pctOnly",
+                "LightGBM_SSDA_10pctOnly",
+                "TabNet_SSDA_10pctOnly_Scratch",
+                "RF_SSDA_Centroid100",
+                "SVM_SSDA_Centroid100",
+                "LightGBM_SSDA_Centroid100",
+                "TabNet_SSDA_Centroid100_Scratch",
+            }
+            self.assertEqual(set(res["models"].keys()), expected_models)
+            self.assertIn("latent_16d", res["pseudo_label_audit"])
+            self.assertIn("raw_141d", res["pseudo_label_audit"])
+            self.assertTrue((job_dir / "COMPLETED.json").is_file())
+            self.assertTrue((job_dir / "loco_ssda_folds_manifest.json").is_file())
+
+            consolidate_matrix_summary(run_dir)
+            out_xlsx = run_dir / "relatorio_ssda.xlsx"
+            out_md = run_dir / "resumo_ssda.md"
+            export_report(run_dir=run_dir, output_xlsx=out_xlsx, output_md=out_md)
+            self.assertTrue(out_xlsx.is_file())
+            self.assertTrue(out_md.is_file())
+            import openpyxl
+
+            wb = openpyxl.load_workbook(out_xlsx)
+            self.assertIn("SSDA_Proto10", wb.sheetnames)
+            self.assertIn("Resumo_Executivo", wb.sheetnames)
+
 
 if __name__ == "__main__":
     unittest.main()

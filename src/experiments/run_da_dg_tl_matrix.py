@@ -63,6 +63,7 @@ from src.vibnet.evaluation.da_dg_tl_runner import (
     build_tl_loco_folds,
     execute_da_job,
     execute_dg_job,
+    execute_ssda_job,
     execute_tl_job,
     is_job_completed,
     load_native_tl_dataset_records,
@@ -219,6 +220,7 @@ def build_execution_plan(
     dg_cfg = config.get("protocols", {}).get("DG", {})
     da_cfg = config.get("protocols", {}).get("DA", {})
     tl_cfg = config.get("protocols", {}).get("TL", {})
+    ssda_cfg = config.get("protocols", {}).get("SSDA", {})
     bal_cfg = config.get("source_balancing", {})
     resolved_dg_modes = list(
         dg_feature_modes
@@ -234,6 +236,9 @@ def build_execution_plan(
     da_split_mode = str(da_cfg.get("da_split_mode", "global_20_80"))
     da_grouping_map: Dict[str, str] = dict(
         da_cfg.get("target_loco_grouping", tl_grouping_map)
+    )
+    ssda_grouping_map: Dict[str, str] = dict(
+        ssda_cfg.get("target_loco_grouping", tl_grouping_map)
     )
     source_balancing_mode = str(bal_cfg.get("default_mode", "hierarchical_class_equalized"))
     # Audit both the pre-decimation MFPT reference reported in Section 5 (0.874 g)
@@ -383,6 +388,16 @@ def build_execution_plan(
                                 "DA uses target's own adaptation Normal RMS_ref (or CWRU_12k adaptation "
                                 "Normal for CWRU_48k); self-consistent within target domain."
                             )
+                    elif proto == "SSDA":
+                        head_classes = "native_target_vocabulary"
+                        head_dim = "native_target_num_classes"
+                        g_mode = str(ssda_grouping_map.get(tgt, "native_condition"))
+                        exec_status = f"READY_SSDA_PROTOTYPE_10PCT ({g_mode})"
+                        unit_note = (
+                            f"LOCO-SSDA ({g_mode}, da_mode='ssda_prototype_10pct'): 10% labeled D_L "
+                            f"(min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U "
+                            f"L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%."
+                        )
                     else:
                         head_classes = "native_target_vocabulary"
                         head_dim = "native_target_num_classes"
@@ -391,31 +406,37 @@ def build_execution_plan(
                         unit_note = f"TL uses target LOCO ({g_mode}) training conditions Normal RMS_ref."
 
                     for seed in seeds:
-                        jobs.append(
-                            {
-                                "protocol": proto,
-                                "feature_mode": f_mode,
-                                "feature_dimension": f_dim,
-                                "source_config": sc,
-                                "sources": list(SOURCE_CONFIGS[sc]),
-                                "supervised_sources": list(SOURCE_CONFIGS[sc]),
-                                "pretrain_sources": list(
-                                    PRETRAIN_SOURCE_CONFIGS.get(sc, SOURCE_CONFIGS[sc])
-                                ),
-                                "pretrain_only_sources": list(
-                                    PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(sc, ())
-                                ),
-                                "target": tgt,
-                                "target_physical_unit": DATASET_PHYSICAL_UNITS.get(tgt, "unknown"),
-                                "seed": int(seed),
-                                "initial_source_head_classes": list(src_classes),
-                                "initial_source_head_dim": len(src_classes),
-                                "evaluation_head_classes": head_classes,
-                                "evaluation_head_dim": head_dim,
-                                "execution_status": exec_status,
-                                "physical_unit_note": unit_note,
-                            }
-                        )
+                        job_entry: Dict[str, Any] = {
+                            "protocol": proto,
+                            "feature_mode": f_mode,
+                            "feature_dimension": f_dim,
+                            "source_config": sc,
+                            "sources": list(SOURCE_CONFIGS[sc]),
+                            "supervised_sources": list(SOURCE_CONFIGS[sc]),
+                            "pretrain_sources": list(
+                                PRETRAIN_SOURCE_CONFIGS.get(sc, SOURCE_CONFIGS[sc])
+                            ),
+                            "pretrain_only_sources": list(
+                                PRETRAIN_ONLY_SOURCES_BY_CONFIG.get(sc, ())
+                            ),
+                            "target": tgt,
+                            "target_physical_unit": DATASET_PHYSICAL_UNITS.get(tgt, "unknown"),
+                            "seed": int(seed),
+                            "initial_source_head_classes": list(src_classes),
+                            "initial_source_head_dim": len(src_classes),
+                            "evaluation_head_classes": head_classes,
+                            "evaluation_head_dim": head_dim,
+                            "execution_status": exec_status,
+                            "physical_unit_note": unit_note,
+                        }
+                        if proto == "SSDA":
+                            job_entry["da_mode"] = str(
+                                ssda_cfg.get("da_mode", "ssda_prototype_10pct")
+                            )
+                            job_entry["loco_grouping_mode"] = str(
+                                ssda_grouping_map.get(tgt, "native_condition")
+                            )
+                        jobs.append(job_entry)
 
     plan_short_window_exceptions: Dict[str, Any] = {}
     if "S6_All7" in source_configs:
@@ -557,6 +578,7 @@ def execute_matrix_plan(
     run_dir: Path,
     include_classical: bool = True,
     max_loco_folds: Optional[int] = None,
+    pretrainer_cache_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Execute all jobs in `plan["jobs"]` with safe atomic resume:
@@ -564,7 +586,12 @@ def execute_matrix_plan(
       - DG jobs targeting `PU` (Volts) under 141 features are recorded as `BLOCKED_INCOMPATIBLE_UNIT`.
       - After every job, consolidates `matrix_summary.csv` and `matrix_summary.json`.
     """
-    ctx = MatrixExecutionContext(run_dir=run_dir, config=config, project_root=PROJECT_ROOT)
+    ctx = MatrixExecutionContext(
+        run_dir=run_dir,
+        config=config,
+        project_root=PROJECT_ROOT,
+        pretrainer_cache_dir=pretrainer_cache_dir,
+    )
     jobs_root = run_dir / "jobs"
     jobs_root.mkdir(parents=True, exist_ok=True)
 
@@ -620,6 +647,16 @@ def execute_matrix_plan(
                 include_classical=include_classical,
                 max_loco_folds=max_loco_folds,
             )
+        elif proto == "SSDA":
+            res = execute_ssda_job(
+                ctx=ctx,
+                source_config_id=sc,
+                target_dataset=tgt,
+                seed=seed,
+                job_dir=job_dir,
+                include_classical=include_classical,
+                max_loco_folds=max_loco_folds,
+            )
         else:
             raise ValueError(f"Unsupported protocol '{proto}'.")
 
@@ -657,8 +694,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--protocols",
         nargs="+",
         default=["DA", "DG", "TL"],
-        choices=["DA", "DG", "TL"],
-        help="Protocolos experimentais a planejar/executar.",
+        choices=["DA", "DG", "TL", "SSDA"],
+        help="Protocolos experimentais a planejar/executar (use SSDA para ssda_prototype_10pct).",
     )
     parser.add_argument(
         "--dg-feature-modes",
@@ -717,6 +754,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="Diretório de uma execução anterior para retomada segura (pula jobs com COMPLETED.json sem sobrescrever).",
     )
     parser.add_argument(
+        "--pretrainer-cache-dir",
+        type=Path,
+        default=None,
+        help="Diretório opcional com TabNetPretrainers em cache (ex.: results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers) para reuso sem retreinamento.",
+    )
+    parser.add_argument(
         "--max-loco-folds",
         type=int,
         default=None,
@@ -743,6 +786,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         seeds=args.seeds,
         dg_feature_modes=args.dg_feature_modes,
     )
+    resolved_pt_cache = (
+        str(args.pretrainer_cache_dir.expanduser().resolve())
+        if args.pretrainer_cache_dir is not None
+        else str(
+            cfg.get("protocols", {}).get("SSDA", {}).get("pretrainer_cache_dir", "")
+        )
+    )
+    if resolved_pt_cache:
+        plan["pretrainer_cache_dir"] = resolved_pt_cache
 
     if args.export_partition_manifests is not None:
         manifest_info = export_all_partition_manifests(
@@ -846,6 +898,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         run_dir=run_dir,
         include_classical=not bool(args.skip_classical_baselines),
         max_loco_folds=args.max_loco_folds,
+        pretrainer_cache_dir=args.pretrainer_cache_dir,
     )
     print("=" * 78)
     print(

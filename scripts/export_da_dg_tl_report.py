@@ -48,11 +48,12 @@ EXPECTED_SOURCES = EXTENDED_EXPECTED_SOURCES
 EXPECTED_SEEDS = (42, 123, 2026)
 EXPECTED_TARGETS_BY_BLOCK = {
     "TL_LOCO": ("CWRU_12k", "CWRU_48k", "PU", "HUST_Gearbox", "UOEMD"),
+    "SSDA_Proto10": ("CWRU_12k", "CWRU_48k", "PU", "HUST_Gearbox", "UOEMD"),
     "DA_20_80": ("CWRU_12k", "CWRU_48k", "PU"),
     "DG_full_141": ("CWRU_12k", "CWRU_48k", "PU"),
     "DG_invariant_126": ("CWRU_12k", "CWRU_48k", "PU"),
 }
-BLOCK_ORDER = ("TL_LOCO", "DA_20_80", "DG_full_141", "DG_invariant_126")
+BLOCK_ORDER = ("TL_LOCO", "SSDA_Proto10", "DA_20_80", "DG_full_141", "DG_invariant_126")
 TARGET_ORDER = ("CWRU_12k", "CWRU_48k", "PU", "HUST_Gearbox", "UOEMD")
 
 # Visual styles (clean executive palette)
@@ -84,6 +85,8 @@ def _protocol_block_name(protocol: str, feature_mode: str) -> str:
     fm = str(feature_mode)
     if p == "TL":
         return "TL_LOCO"
+    if p == "SSDA":
+        return "SSDA_Proto10"
     if p == "DA":
         return "DA_20_80"
     if p == "DG" and fm == "invariant_126":
@@ -240,13 +243,18 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
         mdata = json.loads(metrics_path.read_text(encoding="utf-8"))
         models_dict = mdata.get("models", {})
         da_mode = str(mdata.get("da_split_mode", "global_20_80")) if protocol == "DA" else ""
+        pl_audit = mdata.get("pseudo_label_audit", {}) if protocol == "SSDA" else {}
+        pl_lat_f1 = _safe_float(pl_audit.get("latent_16d", {}).get("macro_f1_mean"))
+        pl_raw_f1 = _safe_float(pl_audit.get("raw_141d", {}).get("macro_f1_mean"))
         for model_name, model_payload in sorted(models_dict.items()):
             loco_f1_mean: Optional[float] = None
-            if protocol == "TL":
+            if protocol in ("TL", "SSDA"):
                 summ = model_payload.get("summary", {})
                 macro_f1 = _safe_float(summ.get("macro_f1_mean"))
                 acc = _safe_float(summ.get("accuracy_mean"))
-                bal_acc = _safe_float(summ.get("recall_macro_mean"))
+                bal_acc = _safe_float(
+                    summ.get("balanced_accuracy_mean", summ.get("recall_macro_mean"))
+                )
                 valid_folds = int(summ.get("roc_auc_valid_folds", 0) or 0)
                 roc_valid = valid_folds > 0 and _safe_float(summ.get("roc_auc_ovr_mean")) is not None
                 roc_auc = _safe_float(summ.get("roc_auc_ovr_mean")) if roc_valid else None
@@ -290,6 +298,8 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
                     "model": model_name,
                     "macro_f1": macro_f1,
                     "loco_fold_macro_f1": loco_f1_mean if loco_f1_mean is not None else np.nan,
+                    "pseudo_label_latent16_f1": pl_lat_f1 if pl_lat_f1 is not None else np.nan,
+                    "pseudo_label_raw141_f1": pl_raw_f1 if pl_raw_f1 is not None else np.nan,
                     "accuracy": acc,
                     "balanced_accuracy": bal_acc,
                     "roc_auc_ovr": roc_auc if roc_valid else np.nan,
@@ -388,6 +398,23 @@ def build_all_metrics_table(df_full: pd.DataFrame) -> pd.DataFrame:
             row_dict["Macro_F1_LOCO_Folds"] = _fmt_mean_std(loco_f1_m, loco_f1_s)
             row_dict["Macro_F1_LOCO_Mean"] = loco_f1_m
             row_dict["Macro_F1_LOCO_Std"] = loco_f1_s
+        if block == "SSDA_Proto10":
+            pl_lat_m, pl_lat_s, n_plat = (
+                _agg_mean_std(grp["pseudo_label_latent16_f1"])
+                if "pseudo_label_latent16_f1" in grp.columns
+                else (None, None, 0)
+            )
+            pl_raw_m, pl_raw_s, n_praw = (
+                _agg_mean_std(grp["pseudo_label_raw141_f1"])
+                if "pseudo_label_raw141_f1" in grp.columns
+                else (None, None, 0)
+            )
+            if n_plat > 0:
+                row_dict["PseudoLabel_Latent16_F1"] = _fmt_mean_std(pl_lat_m, pl_lat_s)
+                row_dict["PseudoLabel_Latent16_Mean"] = pl_lat_m
+            if n_praw > 0:
+                row_dict["PseudoLabel_Raw141_F1"] = _fmt_mean_std(pl_raw_m, pl_raw_s)
+                row_dict["PseudoLabel_Raw141_Mean"] = pl_raw_m
         row_dict.update(
             {
                 "Accuracy": _fmt_mean_std(acc_m, acc_s),
@@ -488,6 +515,23 @@ def build_protocol_sheet_df(
                     if (lp_m is not None and sc_m is not None)
                     else np.nan
                 )
+            elif block_name == "SSDA_Proto10":
+                pft_m = model_means.get("TabNet_ProtoFT")
+                sc10_m = model_means.get("TabNet_10pctScratch")
+                c100_m = model_means.get("TabNet_Centroid100")
+                row["Gain_ProtoFT_vs_10pctScratch_pp"] = (
+                    round((pft_m - sc10_m) * 100.0, 2)
+                    if (pft_m is not None and sc10_m is not None)
+                    else np.nan
+                )
+                row["Gain_Latent16_vs_Raw141_TabNet_pp"] = (
+                    round((pft_m - c100_m) * 100.0, 2)
+                    if (pft_m is not None and c100_m is not None)
+                    else np.nan
+                )
+                ref_row = cell_sub.iloc[0]
+                row["PseudoLabel_Latent16_F1"] = ref_row.get("PseudoLabel_Latent16_F1", "N/A")
+                row["PseudoLabel_Raw141_F1"] = ref_row.get("PseudoLabel_Raw141_F1", "N/A")
 
             rows.append(row)
 
@@ -503,6 +547,14 @@ SOURCE_INDEPENDENT_MODELS = {
     "SVM_DA_TargetOnly20",
     "LightGBM_DA_TargetOnly20",
     "TabNet_DA_TargetOnly20_Scratch",
+    "RF_SSDA_10pctOnly",
+    "SVM_SSDA_10pctOnly",
+    "LightGBM_SSDA_10pctOnly",
+    "TabNet_SSDA_10pctOnly_Scratch",
+    "RF_SSDA_Centroid100",
+    "SVM_SSDA_Centroid100",
+    "LightGBM_SSDA_Centroid100",
+    "TabNet_SSDA_Centroid100_Scratch",
 }
 
 
@@ -518,8 +570,23 @@ def _format_baseline_config_label(model_name: str, source_config: str) -> str:
         "TabNet_DA_TargetOnly20_Scratch",
     ):
         return "Independente de Fonte (Target-Only 20%)"
+    if m in (
+        "RF_SSDA_10pctOnly",
+        "SVM_SSDA_10pctOnly",
+        "LightGBM_SSDA_10pctOnly",
+        "TabNet_SSDA_10pctOnly_Scratch",
+    ):
+        return "Independente de Fonte (SSDA 10%-Only)"
+    if m in (
+        "RF_SSDA_Centroid100",
+        "SVM_SSDA_Centroid100",
+        "LightGBM_SSDA_Centroid100",
+        "TabNet_SSDA_Centroid100_Scratch",
+    ):
+        return "Independente de Fonte (SSDA Centroid-141 100%)"
     variant = (
         m.replace("RandomForest_", "")
+        .replace("RF_", "")
         .replace("SVM_", "")
         .replace("LightGBM_", "")
     )
@@ -611,6 +678,13 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                             ["TabNet_DA_TargetOnly20_Scratch", "TabNet_DA_SourcePlusTarget20_Scratch"]
                         )
                     ]
+                elif block == "SSDA_Proto10":
+                    tn_pre = sub_t[sub_t["Modelo"] == "TabNet_SSDA_Prototype_FT"]
+                    tn_sc = sub_t[
+                        sub_t["Modelo"].isin(
+                            ["TabNet_SSDA_10pctOnly_Scratch", "TabNet_SSDA_Centroid100_Scratch"]
+                        )
+                    ]
                 else:
                     tn_pre = sub_t[sub_t["Modelo"] == "TabNet_DG"]
                     tn_sc = sub_t[sub_t["Modelo"] == "TabNet_DG_Scratch_SourceOnly"]
@@ -618,22 +692,54 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                     tn_pre = sub_t[sub_t["Modelo"].str.startswith("TabNet_")]
                 best_tn = tn_pre.loc[tn_pre["Macro_F1_Mean"].idxmax()]
                 tn_tag = f"{best_tn['Origem']}"
-                if len(tn_sc) > 0:
+                if block == "SSDA_Proto10":
+                    sc10_rows = sub_t[sub_t["Modelo"] == "TabNet_SSDA_10pctOnly_Scratch"]
+                    if len(sc10_rows) > 0:
+                        sc_row = sc10_rows.iloc[0]
+                        scratch_str = f"{sc_row['Macro_F1']} (10%-Only)"
+                        transfer_gap_ft_pp = round(
+                            (float(best_tn["Macro_F1_Mean"]) - float(sc_row["Macro_F1_Mean"])) * 100.0,
+                            2,
+                        )
+                        transfer_gap_best_tn_pp = transfer_gap_ft_pp
+                    else:
+                        scratch_str = "—"
+                        transfer_gap_ft_pp = np.nan
+                        transfer_gap_best_tn_pp = np.nan
+                elif len(tn_sc) > 0:
                     best_sc = tn_sc.loc[tn_sc["Macro_F1_Mean"].idxmax()]
                     sc_lbl = _format_baseline_config_label(
                         str(best_sc["Modelo"]), str(best_sc["Origem"])
                     )
                     scratch_str = f"{best_sc['Macro_F1']} ({sc_lbl})"
+                    transfer_gap_ft_pp = np.nan
+                    transfer_gap_best_tn_pp = np.nan
                 else:
                     scratch_str = "—"
-                transfer_gap_ft_pp = np.nan
-                transfer_gap_best_tn_pp = np.nan
+                    transfer_gap_ft_pp = np.nan
+                    transfer_gap_best_tn_pp = np.nan
 
-            rf_sub = sub_t[sub_t["Modelo"].str.startswith("RandomForest_")]
-            best_rf = rf_sub.loc[rf_sub["Macro_F1_Mean"].idxmax()]
+            rf_sub = sub_t[sub_t["Modelo"].str.startswith(("RandomForest_", "RF_"))]
+            if len(rf_sub) > 0:
+                best_rf = rf_sub.loc[rf_sub["Macro_F1_Mean"].idxmax()]
+                rf_cfg = _format_baseline_config_label(
+                    str(best_rf["Modelo"]), str(best_rf["Origem"])
+                )
+                rf_f1 = best_rf["Macro_F1"]
+                rf_mean = float(best_rf["Macro_F1_Mean"])
+            else:
+                rf_cfg, rf_f1, rf_mean = "—", "—", np.nan
 
             svm_sub = sub_t[sub_t["Modelo"].str.startswith("SVM_")]
-            best_svm = svm_sub.loc[svm_sub["Macro_F1_Mean"].idxmax()]
+            if len(svm_sub) > 0:
+                best_svm = svm_sub.loc[svm_sub["Macro_F1_Mean"].idxmax()]
+                svm_cfg = _format_baseline_config_label(
+                    str(best_svm["Modelo"]), str(best_svm["Origem"])
+                )
+                svm_f1 = best_svm["Macro_F1"]
+                svm_mean = float(best_svm["Macro_F1_Mean"])
+            else:
+                svm_cfg, svm_f1, svm_mean = "—", "—", np.nan
 
             lgbm_sub = sub_t[sub_t["Modelo"].str.startswith("LightGBM_")]
             if len(lgbm_sub) > 0:
@@ -660,16 +766,12 @@ def build_executive_summary_df(df_all_metrics: pd.DataFrame) -> pd.DataFrame:
                     "TabNet_Scratch_F1": scratch_str,
                     "Transfer_Gap_FT_minus_Scratch_pp": transfer_gap_ft_pp,
                     "Transfer_Gap_Melhor_TabNet_pp": transfer_gap_best_tn_pp,
-                    "Melhor_RF_Config": _format_baseline_config_label(
-                        str(best_rf["Modelo"]), str(best_rf["Origem"])
-                    ),
-                    "Melhor_RF_F1": best_rf["Macro_F1"],
-                    "Melhor_RF_Mean": float(best_rf["Macro_F1_Mean"]),
-                    "Melhor_SVM_Config": _format_baseline_config_label(
-                        str(best_svm["Modelo"]), str(best_svm["Origem"])
-                    ),
-                    "Melhor_SVM_F1": best_svm["Macro_F1"],
-                    "Melhor_SVM_Mean": float(best_svm["Macro_F1_Mean"]),
+                    "Melhor_RF_Config": rf_cfg,
+                    "Melhor_RF_F1": rf_f1,
+                    "Melhor_RF_Mean": rf_mean,
+                    "Melhor_SVM_Config": svm_cfg,
+                    "Melhor_SVM_F1": svm_f1,
+                    "Melhor_SVM_Mean": svm_mean,
                     "Melhor_LGBM_Config": lgbm_cfg,
                     "Melhor_LGBM_F1": lgbm_f1,
                     "Melhor_LGBM_Mean": lgbm_mean,
@@ -836,6 +938,11 @@ def build_legend_and_audit_df(audit: Dict[str, Any]) -> pd.DataFrame:
             "Secao": "3. Auditoria de Integridade e Aderência ao Plano",
             "Item": "Agrupamentos LOCO Oficiais (TL)",
             "Descricao": "CWRU_12k: 4 folds nativos (0–3 HP); CWRU_48k: by_severity (3 folds: Sev_0.007, Sev_0.014, Sev_0.021; RMS externo CWRU_12k Normal); PU: 4 folds nativos (com proteção trim_single_remainder_sample); HUST_Gearbox: by_speed (6 folds: 20Hz–40Hz, VS_0_40_0 — divisão mais difícil); UOEMD: 16 folds nativos. Zero sobreposição de condições e gravações verificado.",
+        },
+        {
+            "Secao": "4. Protocolo Aditivo SSDA_Proto10 (ssda_prototype_10pct)",
+            "Item": "LOCO-SSDA (10% L + 90% U)",
+            "Descricao": "Folds LOCO idênticos ao TL_LOCO. Em cada fold, K-1 condições dividem-se por recording_key em D_L (10% rotulados, min=1 rec/cls) e D_U (90% unlabeled, rótulos mascarados). RMS_ref calculado exclusivamente em D_L Normal (CWRU_48k via CWRU_12k externo); StandardScaler em X_L ∪ X_U; protótipos L2-normalizados (Cosseno) no encoder TabNet congelado (16-d) vs 141-d; Fine-Tuning completo em 100% (D_L + pseudo-D_U).",
         },
     ]
     return pd.DataFrame(rows)
@@ -1047,6 +1154,7 @@ def write_markdown_summary(
     df_da: pd.DataFrame,
     df_dg141: pd.DataFrame,
     df_dg126: pd.DataFrame,
+    df_ssda: Optional[pd.DataFrame] = None,
 ) -> None:
     """Write a compact meeting-ready Markdown summary."""
     lines: List[str] = []
@@ -1114,21 +1222,32 @@ def write_markdown_summary(
     lines.append("")
     # TL transfer gap highlights
     tl_exec = df_exec[df_exec["Protocolo"] == "TL_LOCO"]
-    pos_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] > 0]
-    neg_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] < 0]
-    pos_best_gaps = tl_exec[tl_exec["Transfer_Gap_Melhor_TabNet_pp"] > 0]
-    lines.append(
-        f"- **TL (LOCO):** Transfer Gap (`Fine-Tuning − Scratch`) positivo em **{len(pos_gaps)}/{len(tl_exec)}** alvos "
-        f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_FT_minus_Scratch_pp:+.2f} p.p.' for _, r in pos_gaps.iterrows())})"
-        + (
-            f"; negativo em **{len(neg_gaps)}/{len(tl_exec)}** "
-            f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_FT_minus_Scratch_pp:+.2f} p.p.' for _, r in neg_gaps.iterrows())})."
-            if len(neg_gaps) > 0
-            else "."
+    if len(tl_exec) > 0:
+        pos_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] > 0]
+        neg_gaps = tl_exec[tl_exec["Transfer_Gap_FT_minus_Scratch_pp"] < 0]
+        pos_best_gaps = tl_exec[tl_exec["Transfer_Gap_Melhor_TabNet_pp"] > 0]
+        lines.append(
+            f"- **TL (LOCO):** Transfer Gap (`Fine-Tuning − Scratch`) positivo em **{len(pos_gaps)}/{len(tl_exec)}** alvos "
+            f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_FT_minus_Scratch_pp:+.2f} p.p.' for _, r in pos_gaps.iterrows())})"
+            + (
+                f"; negativo em **{len(neg_gaps)}/{len(tl_exec)}** "
+                f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_FT_minus_Scratch_pp:+.2f} p.p.' for _, r in neg_gaps.iterrows())})."
+                if len(neg_gaps) > 0
+                else "."
+            )
+            + f" Considerando o melhor TabNet (`max(FT, LP) − Scratch`), o Transfer Gap é positivo em **{len(pos_best_gaps)}/{len(tl_exec)}** alvos "
+            f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_Melhor_TabNet_pp:+.2f} p.p. [{r.Melhor_TabNet_Config}]' for _, r in pos_best_gaps.iterrows())})."
         )
-        + f" Considerando o melhor TabNet (`max(FT, LP) − Scratch`), o Transfer Gap é positivo em **{len(pos_best_gaps)}/{len(tl_exec)}** alvos "
-        f"({', '.join(f'`{r.Alvo}`: {r.Transfer_Gap_Melhor_TabNet_pp:+.2f} p.p. [{r.Melhor_TabNet_Config}]' for _, r in pos_best_gaps.iterrows())})."
-    )
+
+    ssda_exec = df_exec[df_exec["Protocolo"] == "SSDA_Proto10"]
+    if len(ssda_exec) > 0:
+        ssda_notes = [
+            f"`{r['Alvo']}`: `TabNet_SSDA_Prototype_FT`={r['Melhor_TabNet_F1']} ({r['Melhor_TabNet_Config']}) vs `Scratch 10%`={r['TabNet_Scratch_F1']}"
+            for _, r in ssda_exec.iterrows()
+        ]
+        lines.append(
+            f"- **SSDA (`ssda_prototype_10pct` — 10% rotulados + 90% pseudo-rotulados sob LOCO):** {'; '.join(ssda_notes)}."
+        )
 
     # DG 141 vs 126 comparison on CWRU_12k and CWRU_48k (when DG_invariant_126 is present)
     dg141_exec = df_exec[df_exec["Protocolo"] == "DG_full_141"]
@@ -1150,9 +1269,10 @@ def write_markdown_summary(
             for _, r in dg141_exec.iterrows()
         ]
         lines.append(f"- **DG (`full_141` com calibração saudável no `PU` e quebra por fold LOCO):** {'; '.join(dg_notes)}.")
-    lines.append(
-        "- **DA (20% adaptação / 80% teste):** Resultados completos por fonte (`S1–S4`) e comparação TabNet (cabeça expandida) vs. RF/SVM (`Target-Only 20%` e `Source+Target 20%`) disponíveis na aba `DA_20_80` da planilha."
-    )
+    if len(df_da) > 0:
+        lines.append(
+            "- **DA (20% adaptação / 80% teste):** Resultados completos por fonte e comparação TabNet (cabeça expandida) vs. baselines (`Target-Only 20%` e `Source+Target 20%`) disponíveis na aba `DA` da planilha."
+        )
     lines.append("")
     md_path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -1191,7 +1311,20 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
         ("LightGBM_DG_SourceOnly", "LGBM_DG"),
     ]
 
+    ssda_specs = [
+        ("TabNet_SSDA_Prototype_FT", "TabNet_ProtoFT"),
+        ("TabNet_SSDA_10pctOnly_Scratch", "TabNet_10pctScratch"),
+        ("TabNet_SSDA_Centroid100_Scratch", "TabNet_Centroid100"),
+        ("RF_SSDA_10pctOnly", "RF_10pct"),
+        ("RF_SSDA_Centroid100", "RF_Centroid100"),
+        ("SVM_SSDA_10pctOnly", "SVM_10pct"),
+        ("SVM_SSDA_Centroid100", "SVM_Centroid100"),
+        ("LightGBM_SSDA_10pctOnly", "LGBM_10pct"),
+        ("LightGBM_SSDA_Centroid100", "LGBM_Centroid100"),
+    ]
+
     df_tl = build_protocol_sheet_df(df_all_metrics, "TL_LOCO", tl_specs)
+    df_ssda = build_protocol_sheet_df(df_all_metrics, "SSDA_Proto10", ssda_specs)
     df_da = build_protocol_sheet_df(df_all_metrics, "DA_20_80", da_specs)
     df_dg141 = build_protocol_sheet_df(df_all_metrics, "DG_full_141", dg_specs)
     df_dg126 = build_protocol_sheet_df(df_all_metrics, "DG_invariant_126", dg_specs)
@@ -1212,6 +1345,8 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
             df_s5_vs_s6.to_excel(writer, sheet_name="Comparativo_S5_vs_S6", index=False)
         if len(df_tl) > 0:
             df_tl.to_excel(writer, sheet_name="TL_LOCO", index=False)
+        if len(df_ssda) > 0:
+            df_ssda.to_excel(writer, sheet_name="SSDA_Proto10", index=False)
         if len(df_da) > 0:
             df_da.to_excel(writer, sheet_name=da_sheet_name, index=False)
         if len(df_dg141) > 0:
@@ -1248,6 +1383,21 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
                 [
                     "Nota 1 (Baselines independentes de fonte): TabNet_Scratch, RF_LOCO, SVM_LOCO e LGBM_LOCO treinam exclusivamente nos folds LOCO do alvo (sem usar dados de origem). Seus valores repetem-se nas linhas de origem apenas para comparação pareada direta com Fine-Tuning (FT) e Linear Probing (LP).",
                     "Nota 2 (Protocolos LOCO e Transfer Gap): CWRU_48k utiliza agrupamento by_severity (3 folds, RMS externo CWRU_12k Normal) e HUST_Gearbox utiliza by_speed (6 folds, divisão mais difícil). Transfer_Gap_FT_pp = (FT − Scratch) × 100 e Transfer_Gap_LP_pp = (LP − Scratch) × 100.",
+                ],
+            )
+        if "SSDA_Proto10" in wb.sheetnames:
+            _style_worksheet(
+                wb["SSDA_Proto10"],
+                df_ssda,
+                highlight_best_target_col="Alvo",
+                highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in ssda_specs],
+                gap_cols=["Gain_ProtoFT_vs_10pctScratch_pp", "Gain_Latent16_vs_Raw141_TabNet_pp"],
+            )
+            _append_sheet_footnotes(
+                wb["SSDA_Proto10"],
+                [
+                    "Nota 1 (LOCO-SSDA Indutivo 10% L + 90% U): Folds LOCO idênticos ao TL_LOCO. Em cada fold, D_L (10% rotulado por gravação, min=1/classe) fornece RMS_ref (ou CWRU_12k Normal para CWRU_48k) e os centroides L2-normalizados (Cosseno); D_U (90%) tem rótulos verdadeiros ocultos em todo o treinamento.",
+                    "Nota 2 (Ablações pareadas): TabNet_ProtoFT usa centroides no espaço latente 16-d do encoder pré-treinado; baselines *_10pct usam apenas D_L; baselines *_Centroid100 usam os mesmos centroides L2 nas 141 features padronizadas.",
                 ],
             )
         if da_sheet_name in wb.sheetnames:
@@ -1289,6 +1439,7 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
         df_da=df_da,
         df_dg141=df_dg141,
         df_dg126=df_dg126,
+        df_ssda=df_ssda,
     )
     return audit
 

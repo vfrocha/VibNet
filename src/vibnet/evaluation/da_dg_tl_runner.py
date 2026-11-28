@@ -22,10 +22,12 @@ and `balancing` to execute:
 
 from __future__ import annotations
 
+from collections import defaultdict
 import copy
 import csv
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -36,6 +38,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import balanced_accuracy_score
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 import torch
@@ -55,15 +58,19 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     SOURCE_CONFIGS,
     WindowRecord,
     assert_zero_recording_overlap,
+    audit_pseudo_labels,
     build_recording_key,
     compute_hierarchical_source_balance,
+    compute_nearest_centroid_pseudo_labels,
     compute_safe_lgbm_min_child_samples,
     create_da_recording_split,
     create_loco_da_fold_splits,
+    create_loco_ssda_fold_splits,
     create_pu_dg_healthy_calibration_split,
     create_source_recording_split,
     evaluate_dg_predictions_by_loco_fold,
     evaluate_variable_space_predictions,
+    extract_tabnet_latent_features,
     fit_da_rms_normalizer,
     fit_dg_rms_normalizer,
     fit_self_supervised_tabnet_pretrainer,
@@ -140,7 +147,7 @@ def _extract_141_features_checked(
 
 @dataclass(frozen=True)
 class NativeTLRecord:
-    """Window record preserving the native class vocabulary for Transfer Learning (TL) + LOCO."""
+    """Window record preserving the native class vocabulary for TL and LOCO-SSDA."""
 
     sample_id: str
     dataset: str
@@ -149,22 +156,29 @@ class NativeTLRecord:
     recording_prefix: str
     recording_key: str
     window_index: int
+    recording_sha256: str = ""
 
 
 def load_native_tl_dataset_records(
     dataset_name: str,
     data_root: Path,
     load_waveforms: bool = True,
+    deduplicate_identical_recordings_by_sha256: bool = False,
 ) -> Tuple[List[NativeTLRecord], Optional[List[np.ndarray]]]:
     """
     Scan `<data_root>/<dataset_name>/<condition>/<raw_class>/sNNNNN_wNN.npy` preserving
     each dataset's native class vocabulary (`HUST_Gearbox`, `UOEMD`, `PU`, `CWRU_12k`, `CWRU_48k`).
+
+    When `deduplicate_identical_recordings_by_sha256=True`, assigns identical canonical
+    `recording_key` (`sha256grp_...`) to exact byte-duplicate recordings (e.g. `PU Class_27`)
+    so they are never split across `D_L`, `D_U`, and `D_test`.
     """
     ds_dir = Path(data_root) / dataset_name
     if not ds_dir.is_dir():
         raise FileNotFoundError(f"TL dataset directory not found: {ds_dir}")
 
-    records: List[NativeTLRecord] = []
+    raw_items: List[Tuple[str, str, str, int, str]] = []
+    files_by_recording: Dict[Tuple[str, str, str], List[Tuple[int, Path]]] = defaultdict(list)
     waveforms: Optional[List[np.ndarray]] = [] if load_waveforms else None
 
     for fpath in sorted(ds_dir.rglob("*.npy")):
@@ -173,8 +187,41 @@ def load_native_tl_dataset_records(
             raise ValueError(f"Invalid directory nesting depth ({len(rel_parts)} != 3) for '{fpath}'.")
         cond_name, raw_cls, fname = rel_parts
         rec_prefix, w_idx = parse_window_filename(fname)
-        rec_key = build_recording_key(dataset_name, cond_name, raw_cls, rec_prefix)
         sample_id = f"{dataset_name}/{cond_name}/{raw_cls}/{fname}"
+        raw_items.append((cond_name, raw_cls, rec_prefix, w_idx, sample_id))
+        files_by_recording[(cond_name, raw_cls, rec_prefix)].append((w_idx, fpath))
+        if waveforms is not None:
+            arr = np.load(fpath, allow_pickle=False)
+            waveforms.append(np.asarray(arr, dtype=np.float64).reshape(-1))
+
+    if not raw_items:
+        raise ValueError(f"No .npy files found under {ds_dir}")
+
+    recording_sha_map: Dict[Tuple[str, str, str], str] = {}
+    sha_to_prefixes: Dict[Tuple[str, str, str], List[str]] = defaultdict(list)
+    if deduplicate_identical_recordings_by_sha256:
+        for (cond_name, raw_cls, rec_prefix), w_files in sorted(files_by_recording.items()):
+            hasher = hashlib.sha256()
+            for w_idx_i, fp in sorted(w_files, key=lambda x: x[0]):
+                hasher.update(f"w{w_idx_i:04d}:".encode("utf-8"))
+                hasher.update(fp.read_bytes())
+            digest = hasher.hexdigest()
+            recording_sha_map[(cond_name, raw_cls, rec_prefix)] = digest
+            sha_to_prefixes[(cond_name, raw_cls, digest)].append(rec_prefix)
+
+    records: List[NativeTLRecord] = []
+    for cond_name, raw_cls, rec_prefix, w_idx, sample_id in raw_items:
+        rec_sha = recording_sha_map.get((cond_name, raw_cls, rec_prefix), "")
+        dup_prefixes = (
+            sorted(set(sha_to_prefixes.get((cond_name, raw_cls, rec_sha), [rec_prefix])))
+            if rec_sha
+            else [rec_prefix]
+        )
+        if len(dup_prefixes) > 1:
+            grp_suffix = "sha256grp_" + "_".join(dup_prefixes)
+            rec_key = build_recording_key(dataset_name, cond_name, raw_cls, grp_suffix)
+        else:
+            rec_key = build_recording_key(dataset_name, cond_name, raw_cls, rec_prefix)
         records.append(
             NativeTLRecord(
                 sample_id=sample_id,
@@ -184,14 +231,10 @@ def load_native_tl_dataset_records(
                 recording_prefix=rec_prefix,
                 recording_key=rec_key,
                 window_index=w_idx,
+                recording_sha256=rec_sha,
             )
         )
-        if waveforms is not None:
-            arr = np.load(fpath, allow_pickle=False)
-            waveforms.append(np.asarray(arr, dtype=np.float64).reshape(-1))
 
-    if not records:
-        raise ValueError(f"No .npy files found under {ds_dir}")
     return records, waveforms
 
 
@@ -364,18 +407,42 @@ class MatrixExecutionContext:
     never sharing statistics across domains or partitions.
     """
 
-    def __init__(self, run_dir: Path, config: Dict[str, Any], project_root: Path = PROJECT_ROOT):
+    def __init__(
+        self,
+        run_dir: Path,
+        config: Dict[str, Any],
+        project_root: Path = PROJECT_ROOT,
+        pretrainer_cache_dir: Optional[Path] = None,
+    ):
         self.run_dir = run_dir
         self.config = config
         self.project_root = project_root
+        if pretrainer_cache_dir is not None:
+            self.pretrainer_cache_dir: Optional[Path] = Path(pretrainer_cache_dir).expanduser().resolve()
+        else:
+            cfg_cache = (
+                config.get("protocols", {})
+                .get("SSDA", {})
+                .get("pretrainer_cache_dir")
+            )
+            if cfg_cache:
+                p_cfg = Path(str(cfg_cache)).expanduser()
+                self.pretrainer_cache_dir = (
+                    p_cfg.resolve() if p_cfg.is_absolute() else (project_root / p_cfg).resolve()
+                )
+            else:
+                self.pretrainer_cache_dir = None
         self.hp = dict(config.get("models", {}).get("tabnet_hyperparameters", {}))
         self._raw_harmonized_cache: Dict[str, Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._ims_capped_cache: Dict[Tuple[int, int], Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._raw_native_tl_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
+        self._raw_native_ssda_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
         self._tl_fold_feature_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
         self._loco_da_fold_feature_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
+        self._ssda_fold_feature_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
         self._source_bundle_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
         self._source_features_141_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
+        self._loaded_pretrainer_cache: Dict[Tuple[str, str, int], Tuple[Any, str]] = {}
 
     def get_harmonized_dataset(self, dataset_name: str) -> Tuple[List[WindowRecord], List[np.ndarray]]:
         if dataset_name not in self._raw_harmonized_cache:
@@ -422,6 +489,72 @@ class MatrixExecutionContext:
             assert waves is not None
             self._raw_native_tl_cache[dataset_name] = (recs, waves)
         return self._raw_native_tl_cache[dataset_name]
+
+    def get_native_ssda_dataset(self, dataset_name: str) -> Tuple[List[NativeTLRecord], List[np.ndarray]]:
+        """Load native-vocabulary dataset with mandatory SHA-256 duplicate grouping (e.g. PU)."""
+        if dataset_name not in self._raw_native_ssda_cache:
+            root = resolve_unnormalized_dataset_root(dataset_name, self.project_root)
+            recs, waves = load_native_tl_dataset_records(
+                dataset_name=dataset_name,
+                data_root=root,
+                load_waveforms=True,
+                deduplicate_identical_recordings_by_sha256=True,
+            )
+            assert waves is not None
+            self._raw_native_ssda_cache[dataset_name] = (recs, waves)
+        return self._raw_native_ssda_cache[dataset_name]
+
+    def get_or_load_pretrained_encoder(
+        self,
+        source_config_id: str,
+        seed: int,
+        feature_mode: str = "full_141",
+    ) -> Tuple[Any, str]:
+        """
+        Load a cached `TabNetPretrainer` `.zip` from `run_dir/shared_pretrainers/` or
+        `self.pretrainer_cache_dir` (e.g., `run_s5_all6_unified_loco/shared_pretrainers`)
+        when compatible (`input_dim == 141` for `full_141`), avoiding redundant pretraining.
+        Falls back to `get_or_build_source_bundle("TL", ...)` if no `.zip` exists.
+        """
+        cache_key = (feature_mode, source_config_id, int(seed))
+        if cache_key in self._loaded_pretrainer_cache:
+            return self._loaded_pretrainer_cache[cache_key]
+
+        expected_dim = 141 if feature_mode == "full_141" else 126
+        dir_tag = (
+            f"SELF_RMS_TRAIN_{source_config_id}_seed{int(seed)}"
+            if feature_mode == "full_141"
+            else f"SELF_RMS_TRAIN_{feature_mode}_{source_config_id}_seed{int(seed)}"
+        )
+        zip_name = f"tabnet_pretrainer_{source_config_id}_seed{int(seed)}.zip"
+
+        candidate_dirs: List[Path] = [self.run_dir / "shared_pretrainers"]
+        if self.pretrainer_cache_dir is not None:
+            candidate_dirs.append(self.pretrainer_cache_dir)
+            candidate_dirs.append(self.pretrainer_cache_dir / "shared_pretrainers")
+
+        for base_dir in candidate_dirs:
+            cand_zip = base_dir / dir_tag / zip_name
+            if cand_zip.is_file():
+                from pytorch_tabnet.pretraining import TabNetPretrainer
+
+                pt = TabNetPretrainer()
+                pt.load_model(str(cand_zip))
+                actual_dim = int(getattr(pt.network, "input_dim", expected_dim))
+                if actual_dim != expected_dim:
+                    raise ValueError(
+                        f"Cached pretrainer '{cand_zip}' has input_dim={actual_dim}, "
+                        f"expected {expected_dim}."
+                    )
+                self._loaded_pretrainer_cache[cache_key] = (pt, str(cand_zip))
+                return self._loaded_pretrainer_cache[cache_key]
+
+        bundle = self.get_or_build_source_bundle(
+            "TL", source_config_id, int(seed), feature_mode=feature_mode
+        )
+        res = (bundle["pretrainer"], str(bundle["shared_pretrainer_zip"]))
+        self._loaded_pretrainer_cache[cache_key] = res
+        return res
 
     def get_or_build_source_bundle(
         self,
@@ -756,6 +889,99 @@ class MatrixExecutionContext:
             "rms_mode": rms_mode,
         }
         self._tl_fold_feature_cache[key] = payload
+        return payload
+
+    def get_or_extract_ssda_fold_features(
+        self,
+        target_dataset: str,
+        fold_index: int,
+        labeled_indices: Sequence[int],
+        unlabeled_indices: Sequence[int],
+        test_indices: Sequence[int],
+        grouping_mode: str,
+        seed: int,
+    ) -> Dict[str, Any]:
+        """
+        Compute leak-free SSDA fold RMS normalization and extract 141 physical features:
+          - `RMS_ref` is estimated STRICTLY from Normal windows present in `labeled_indices`
+            ($D_L$, the 10% labeled subset) — never touching $D_U$ or $D_{test}$.
+          - Exception: `CWRU_48k` (has no Normal class) uses external `CWRU_12k` Normal
+            recordings (`external_cwru12k_normal_reference`) without touching `CWRU_48k` $D_U$/$D_{test}$.
+          - Applies `detrend_linear_window` + `/ max(rms_ref, EPSILON_RMS)` identically to
+            $D_L$, $D_U$, and $D_{test}$, caching by `(target_dataset, grouping_mode, seed, fold_index)`.
+        """
+        key = (target_dataset, str(grouping_mode), int(seed), int(fold_index))
+        if key in self._ssda_fold_feature_cache:
+            return self._ssda_fold_feature_cache[key]
+
+        recs, waves = self.get_native_ssda_dataset(target_dataset)
+
+        # Anti-leakage guard: RMS_ref normal candidates may ONLY come from labeled_indices
+        norm_dl_waves: List[np.ndarray] = []
+        norm_dl_rec_keys: List[str] = []
+        for idx in labeled_indices:
+            if _is_normal_raw_class(target_dataset, recs[idx].raw_class):
+                norm_dl_waves.append(
+                    np.asarray(detrend_linear_window(waves[idx]), dtype=np.float64)
+                )
+                norm_dl_rec_keys.append(recs[idx].recording_key)
+
+        if norm_dl_waves:
+            rms_ref = float(compute_reference_rms(norm_dl_waves))
+            rms_mode = "fold_labeled_10pct_normal_only"
+            n_rms_wins = len(norm_dl_waves)
+            rms_rec_keys = sorted(set(norm_dl_rec_keys))
+        elif target_dataset == "CWRU_48k":
+            ref_recs, ref_waves = self.get_native_tl_dataset("CWRU_12k")
+            ref_norm_waves: List[np.ndarray] = []
+            ref_rec_keys: List[str] = []
+            for i, r in enumerate(ref_recs):
+                if _is_normal_raw_class("CWRU_12k", r.raw_class):
+                    ref_norm_waves.append(
+                        np.asarray(detrend_linear_window(ref_waves[i]), dtype=np.float64)
+                    )
+                    ref_rec_keys.append(r.recording_key)
+            rms_ref = float(compute_reference_rms(ref_norm_waves))
+            rms_mode = "external_cwru12k_normal_reference"
+            n_rms_wins = len(ref_norm_waves)
+            rms_rec_keys = sorted(set(ref_rec_keys))
+        else:
+            raise ValueError(
+                f"SSDA target '{target_dataset}' fold {fold_index} has 0 Normal windows in D_L (10%)."
+            )
+
+        denom = max(rms_ref, EPSILON_RMS)
+        l_norm = [
+            (np.asarray(detrend_linear_window(waves[i]), dtype=np.float64) / denom).astype(np.float32)
+            for i in labeled_indices
+        ]
+        u_norm = [
+            (np.asarray(detrend_linear_window(waves[i]), dtype=np.float64) / denom).astype(np.float32)
+            for i in unlabeled_indices
+        ]
+        te_norm = [
+            (np.asarray(detrend_linear_window(waves[i]), dtype=np.float64) / denom).astype(np.float32)
+            for i in test_indices
+        ]
+
+        X_L_raw = _extract_141_features_checked(l_norm, target_dataset)
+        X_U_raw = (
+            _extract_141_features_checked(u_norm, target_dataset)
+            if u_norm
+            else np.empty((0, 141), dtype=np.float32)
+        )
+        X_te_raw = _extract_141_features_checked(te_norm, target_dataset)
+
+        payload = {
+            "X_L_raw": X_L_raw,
+            "X_U_raw": X_U_raw,
+            "X_test_raw": X_te_raw,
+            "rms_ref": rms_ref,
+            "rms_mode": rms_mode,
+            "n_rms_normal_windows": int(n_rms_wins),
+            "rms_reference_recording_keys": rms_rec_keys,
+        }
+        self._ssda_fold_feature_cache[key] = payload
         return payload
 
 
@@ -1837,7 +2063,7 @@ def _fit_eval_tabnet_tl_classifier(
         seed=int(seed),
         verbose=0,
     )
-    eff_vbs = min(bs, max(2, len(X_fit) // 2))
+    eff_vbs = bs
     fit_kwargs: Dict[str, Any] = {
         "X_train": X_fit,
         "y_train": y_fit,
@@ -1861,6 +2087,7 @@ def _fit_eval_tabnet_tl_classifier(
     )
     return {
         "accuracy": fm.accuracy,
+        "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), preds.tolist())),
         "macro_f1": fm.macro_f1,
         "weighted_f1": fm.weighted_f1,
         "precision_macro": fm.precision_macro,
@@ -1971,6 +2198,9 @@ def _aggregate_loco_fold_metrics(fold_results: List[Dict[str, Any]]) -> Dict[str
         vals = [float(f[k]) for f in fold_results]
         agg[f"{k}_mean"] = float(np.mean(vals))
         agg[f"{k}_std"] = float(np.std(vals, ddof=0))
+    bal_vals = [float(f.get("balanced_accuracy", f["recall_macro"])) for f in fold_results]
+    agg["balanced_accuracy_mean"] = float(np.mean(bal_vals))
+    agg["balanced_accuracy_std"] = float(np.std(bal_vals, ddof=0))
     auc_vals = [float(f["roc_auc_ovr"]) for f in fold_results if f.get("roc_auc_valid") and f.get("roc_auc_ovr") is not None]
     agg["roc_auc_ovr_mean"] = float(np.mean(auc_vals)) if auc_vals else None
     agg["roc_auc_ovr_std"] = float(np.std(auc_vals, ddof=0)) if auc_vals else None
@@ -2191,6 +2421,509 @@ def execute_tl_job(
             "seed": int(seed),
             "n_loco_folds_executed": len(selected_folds),
             "elapsed_seconds": elapsed,
+            "models_macro_f1": {
+                m_name: float(m_data["summary"]["macro_f1_mean"])
+                for m_name, m_data in models_summary.items()
+            },
+            "timestamp_utc": result_payload["timestamp_utc"],
+        },
+    )
+    return result_payload
+
+
+# =============================================================================
+# 4. SSDA JOB EXECUTOR (PROTOTYPE 10% LABELED + 90% UNLABELED UNDER LOCO)
+# =============================================================================
+
+
+def _fit_eval_classical_native(
+    model_name: str,
+    X_tr_scaled: np.ndarray,
+    y_tr: np.ndarray,
+    X_te_scaled: np.ndarray,
+    y_te: np.ndarray,
+    expected_classes: List[int],
+    seed: int,
+) -> Dict[str, Any]:
+    """
+    Train and evaluate a classical classifier (`RandomForest`, `SVM`, or `LightGBM`)
+    on scaled native-class training features `(X_tr_scaled, y_tr)` and evaluate on
+    `(X_te_scaled, y_te)` with zero test leakage.
+    """
+    m_norm = model_name.strip()
+    if m_norm == "RandomForest":
+        clf = RandomForestClassifier(
+            n_estimators=300,
+            class_weight="balanced",
+            random_state=int(seed),
+            n_jobs=-1,
+        )
+    elif m_norm == "SVM":
+        clf = SVC(
+            kernel="rbf",
+            C=10.0,
+            gamma="scale",
+            probability=True,
+            class_weight="balanced",
+            random_state=int(seed),
+        )
+    elif m_norm == "LightGBM":
+        from lightgbm import LGBMClassifier
+
+        clf = LGBMClassifier(
+            n_estimators=300,
+            learning_rate=0.05,
+            num_leaves=31,
+            min_child_samples=compute_safe_lgbm_min_child_samples(
+                len(X_tr_scaled), len(expected_classes)
+            ),
+            subsample=0.8,
+            colsample_bytree=0.8,
+            class_weight="balanced",
+            random_state=int(seed),
+            n_jobs=-1,
+            verbosity=-1,
+            force_col_wise=True,
+        )
+    else:
+        raise ValueError(
+            f"Unsupported classical model '{model_name}'. Expected 'RandomForest', 'SVM', or 'LightGBM'."
+        )
+
+    clf.fit(X_tr_scaled, y_tr)
+    preds = np.asarray(clf.predict(X_te_scaled), dtype=np.int64)
+    probs = np.asarray(clf.predict_proba(X_te_scaled), dtype=np.float64)
+    fm = compute_fold_metrics(
+        y_true=y_te.tolist(),
+        y_pred=preds.tolist(),
+        y_proba=probs.tolist(),
+        expected_classes=expected_classes,
+    )
+    return {
+        "accuracy": fm.accuracy,
+        "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), preds.tolist())),
+        "macro_f1": fm.macro_f1,
+        "weighted_f1": fm.weighted_f1,
+        "precision_macro": fm.precision_macro,
+        "recall_macro": fm.recall_macro,
+        "roc_auc_ovr": fm.roc_auc_ovr,
+        "roc_auc_valid": fm.roc_auc_valid,
+    }
+
+
+def _aggregate_pseudo_label_audits(
+    per_fold_audits: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    acc_vals = [
+        float(a["pseudo_label_accuracy"])
+        for a in per_fold_audits
+        if a.get("pseudo_label_accuracy") is not None
+    ]
+    f1_vals = [
+        float(a["pseudo_label_macro_f1"])
+        for a in per_fold_audits
+        if a.get("pseudo_label_macro_f1") is not None
+    ]
+    bal_vals = [
+        float(a["pseudo_label_balanced_accuracy"])
+        for a in per_fold_audits
+        if a.get("pseudo_label_balanced_accuracy") is not None
+    ]
+    return {
+        "n_folds": len(per_fold_audits),
+        "n_unlabeled_samples_total": sum(int(a.get("n_unlabeled_samples", 0)) for a in per_fold_audits),
+        "accuracy_mean": float(np.mean(acc_vals)) if acc_vals else None,
+        "accuracy_std": float(np.std(acc_vals, ddof=0)) if acc_vals else None,
+        "macro_f1_mean": float(np.mean(f1_vals)) if f1_vals else None,
+        "macro_f1_std": float(np.std(f1_vals, ddof=0)) if f1_vals else None,
+        "balanced_accuracy_mean": float(np.mean(bal_vals)) if bal_vals else None,
+        "balanced_accuracy_std": float(np.std(bal_vals, ddof=0)) if bal_vals else None,
+        "per_fold": per_fold_audits,
+    }
+
+
+def execute_ssda_job(
+    ctx: MatrixExecutionContext,
+    source_config_id: str,
+    target_dataset: str,
+    seed: int,
+    job_dir: Path,
+    include_classical: bool = True,
+    max_loco_folds: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    Execute Inductive LOCO Semi-Supervised Domain Adaptation (`SSDA`,
+    `da_mode="ssda_prototype_10pct"`):
+      - Uses official LOCO folds of `target_dataset` (native target classes + mandatory
+        SHA-256 duplicate grouping on `PU`).
+      - Splits each fold's K-1 training pool by `recording_key` into `D_L` (10%,
+        `min_recordings_per_class = 1`, true labels preserved) and `D_U` (90%, labels
+        strictly masked throughout normalization, prototypes, and training).
+      - `RMS_ref` computed strictly from `Normal` windows inside `D_L` (or external
+        `CWRU_12k` Normal reference for `CWRU_48k`).
+      - Fits `fold_scaler` on `X_L ∪ X_U` (100% unlabeled+labeled train of the fold,
+        no labels used, no `D_test` touched) for latent extraction & 100% training.
+        For `10pctOnly` supervised baselines, fits `scaler_10` strictly on `X_L` (zero
+        use of `D_U`).
+      - Step A/B/C: Extracts 16-d TabNet latent representations `Z_L`, `Z_U` from the
+        cached pretrained encoder in `.eval()`, computes L2-normalized class prototypes
+        from `Z_L`, and assigns cosine / L2-normalized Euclidean nearest-centroid
+        pseudo-labels `y_pseudo_U` on `Z_U` (recording `pseudo_label_accuracy` and
+        `pseudo_label_macro_f1` strictly as logging audit).
+      - Step D/E: Initializes `TabNetClassifier(from_unsupervised=pretrainer)` and
+        fine-tunes on `(X_L, y_L) ∪ (X_U, y_pseudo_U)` with `trim_single_remainder_sample`,
+        evaluating on held-out `D_test`.
+      - Runs the 8 paired baselines (`{RF,SVM,LightGBM,TabNetScratch}_SSDA_10pctOnly` and
+        `{RF,SVM,LightGBM,TabNetScratch}_SSDA_Centroid100`) on the exact same fold split.
+    """
+    t0 = time.time()
+    job_dir.mkdir(parents=True, exist_ok=True)
+
+    ssda_cfg = ctx.config.get("protocols", {}).get("SSDA", {})
+    labeled_fraction = float(ssda_cfg.get("labeled_fraction_per_class", 0.10))
+    min_rec_per_cls = int(ssda_cfg.get("min_recordings_per_class", 1))
+    normalize_l2 = bool(ssda_cfg.get("normalize_prototypes_l2", True))
+    grouping_mode = str(
+        ssda_cfg.get("target_loco_grouping", {}).get(
+            target_dataset,
+            ctx.config.get("protocols", {})
+            .get("TL", {})
+            .get("target_loco_grouping", {})
+            .get(
+                target_dataset,
+                "by_severity"
+                if target_dataset == "CWRU_48k"
+                else ("by_speed" if target_dataset == "HUST_Gearbox" else "native_condition"),
+            ),
+        )
+    )
+
+    pretrainer, pretrainer_zip = ctx.get_or_load_pretrained_encoder(
+        source_config_id=source_config_id,
+        seed=int(seed),
+        feature_mode="full_141",
+    )
+    pt_enc_before = {
+        k: v.detach().cpu().numpy().copy()
+        for k, v in pretrainer.network.encoder.state_dict().items()
+    }
+    pt_device = getattr(
+        pretrainer,
+        "device",
+        torch.device("cuda" if torch.cuda.is_available() else "cpu"),
+    )
+
+    tgt_recs, _ = ctx.get_native_ssda_dataset(target_dataset)
+    native_classes = sorted({r.raw_class for r in tgt_recs})
+    cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+    expected_ids = list(range(len(native_classes)))
+    y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+
+    cond_groups = [
+        resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=grouping_mode)
+        for r in tgt_recs
+    ]
+    all_folds = create_loco_ssda_fold_splits(
+        records=tgt_recs,
+        seed=int(seed),
+        condition_group_labels=cond_groups,
+        labeled_fraction=labeled_fraction,
+        min_recordings_per_class=min_rec_per_cls,
+        label_attr="raw_class",
+    )
+    selected_folds = (
+        all_folds[: int(max_loco_folds)] if max_loco_folds is not None else all_folds
+    )
+
+    per_model_folds: Dict[str, List[Dict[str, Any]]] = {
+        "TabNet_SSDA_Prototype_FT": [],
+    }
+    if include_classical:
+        per_model_folds["RF_SSDA_10pctOnly"] = []
+        per_model_folds["SVM_SSDA_10pctOnly"] = []
+        per_model_folds["LightGBM_SSDA_10pctOnly"] = []
+        per_model_folds["TabNet_SSDA_10pctOnly_Scratch"] = []
+        per_model_folds["RF_SSDA_Centroid100"] = []
+        per_model_folds["SVM_SSDA_Centroid100"] = []
+        per_model_folds["LightGBM_SSDA_Centroid100"] = []
+        per_model_folds["TabNet_SSDA_Centroid100_Scratch"] = []
+
+    fold_manifests: List[Dict[str, Any]] = []
+    latent16_pseudo_audits: List[Dict[str, Any]] = []
+    raw141_pseudo_audits: List[Dict[str, Any]] = []
+
+    for fold in selected_folds:
+        l_idxs = list(fold.labeled_indices)
+        u_idxs = list(fold.unlabeled_indices)
+        te_idxs = list(fold.test_indices)
+
+        # Anti-leakage verification across D_L, D_U, and D_test
+        assert set(fold.labeled_recording_keys).isdisjoint(set(fold.unlabeled_recording_keys))
+        assert set(fold.labeled_recording_keys).isdisjoint(set(fold.test_recording_keys))
+        assert set(fold.unlabeled_recording_keys).isdisjoint(set(fold.test_recording_keys))
+
+        y_L = y_all[l_idxs]
+        y_U_hidden = y_all[u_idxs]
+        y_te = y_all[te_idxs]
+
+        fold_feats = ctx.get_or_extract_ssda_fold_features(
+            target_dataset=target_dataset,
+            fold_index=fold.fold_index,
+            labeled_indices=l_idxs,
+            unlabeled_indices=u_idxs,
+            test_indices=te_idxs,
+            grouping_mode=grouping_mode,
+            seed=int(seed),
+        )
+        X_L_raw = fold_feats["X_L_raw"]
+        X_U_raw = fold_feats["X_U_raw"]
+        X_te_raw = fold_feats["X_test_raw"]
+
+        # StandardScaler fitted on X_L ∪ X_U (100% of fold train; zero labels, zero D_test)
+        X_train100_raw = np.vstack([X_L_raw, X_U_raw]) if len(X_U_raw) > 0 else X_L_raw
+        fold_scaler = StandardScaler()
+        fold_scaler.fit(X_train100_raw)
+        X_L_scaled = fold_scaler.transform(X_L_raw).astype(np.float32)
+        X_U_scaled = (
+            fold_scaler.transform(X_U_raw).astype(np.float32)
+            if len(X_U_raw) > 0
+            else np.empty((0, X_L_scaled.shape[1]), dtype=np.float32)
+        )
+        X_te_scaled = fold_scaler.transform(X_te_raw).astype(np.float32)
+        X_100_scaled = np.vstack([X_L_scaled, X_U_scaled]) if len(X_U_scaled) > 0 else X_L_scaled
+
+        # Step A: Extract latent representations Z_L, Z_U using frozen pretrained TabNet encoder in .eval()
+        Z_L = extract_tabnet_latent_features(
+            embedder=pretrainer.network.embedder,
+            encoder=pretrainer.network.encoder,
+            X_scaled=X_L_scaled,
+            device=pt_device,
+        )
+        Z_U = (
+            extract_tabnet_latent_features(
+                embedder=pretrainer.network.embedder,
+                encoder=pretrainer.network.encoder,
+                X_scaled=X_U_scaled,
+                device=pt_device,
+            )
+            if len(X_U_scaled) > 0
+            else np.empty((0, Z_L.shape[1]), dtype=np.float32)
+        )
+        assert Z_L.shape == (len(X_L_scaled), int(pretrainer.n_d))
+
+        # Step B & C: Class prototypes from Z_L and nearest-centroid pseudo-labels on Z_U
+        pl_latent = compute_nearest_centroid_pseudo_labels(
+            Z_labeled=Z_L,
+            y_labeled=y_L,
+            Z_unlabeled=Z_U,
+            expected_classes=expected_ids,
+            normalize_l2=normalize_l2,
+        )
+        audit_l = audit_pseudo_labels(
+            y_true_unlabeled=y_U_hidden,
+            y_pseudo_unlabeled=pl_latent.y_pseudo,
+            expected_classes=expected_ids,
+        )
+        audit_l["fold_index"] = fold.fold_index
+        audit_l["test_condition"] = fold.test_condition
+        audit_l["metric_name"] = pl_latent.metric_name
+        audit_l["latent_dim"] = int(Z_L.shape[1])
+        latent16_pseudo_audits.append(audit_l)
+
+        # Step D & E: Full Fine-Tuning of TabNetClassifier(from_unsupervised=pretrainer) on D_L ∪ (D_U, y_hat)
+        y_100_latent = (
+            np.concatenate([y_L, pl_latent.y_pseudo], axis=0)
+            if len(pl_latent.y_pseudo) > 0
+            else y_L
+        )
+        m_proto_ft = _fit_eval_tabnet_tl_classifier(
+            X_100_scaled,
+            y_100_latent,
+            X_te_scaled,
+            y_te,
+            expected_ids,
+            int(seed),
+            ctx.hp,
+            pretrainer=pretrainer,
+        )
+        m_proto_ft["fold_index"] = fold.fold_index
+        m_proto_ft["test_condition"] = fold.test_condition
+        m_proto_ft["pseudo_label_macro_f1"] = audit_l["pseudo_label_macro_f1"]
+        m_proto_ft["pseudo_label_accuracy"] = audit_l["pseudo_label_accuracy"]
+        per_model_folds["TabNet_SSDA_Prototype_FT"].append(m_proto_ft)
+
+        # Verify cached pretrainer encoder weights were NOT mutated by from_unsupervised
+        pt_enc_after = {
+            k: v.detach().cpu().numpy().copy()
+            for k, v in pretrainer.network.encoder.state_dict().items()
+        }
+        pt_enc_diff = max(
+            float(np.max(np.abs(pt_enc_after[k] - pt_enc_before[k])))
+            for k in pt_enc_before
+        )
+        assert pt_enc_diff == 0.0, f"Cached TabNetPretrainer encoder mutated: diff={pt_enc_diff}"
+
+        fold_audit_entry: Dict[str, Any] = {
+            "fold_index": fold.fold_index,
+            "loco_grouping_mode": grouping_mode,
+            "test_condition": fold.test_condition,
+            "train_conditions": list(fold.train_conditions),
+            "split_signature": fold.split_signature,
+            "n_labeled_recordings": len(fold.labeled_recording_keys),
+            "n_unlabeled_recordings": len(fold.unlabeled_recording_keys),
+            "n_test_recordings": len(fold.test_recording_keys),
+            "n_labeled_windows": len(l_idxs),
+            "n_unlabeled_windows": len(u_idxs),
+            "n_test_windows": len(te_idxs),
+            "recording_counts_by_class": fold.recording_counts_by_class,
+            "window_counts_by_class": fold.window_counts_by_class,
+            "rms_ref": float(fold_feats["rms_ref"]),
+            "rms_mode": fold_feats["rms_mode"],
+            "n_rms_normal_windows": int(fold_feats["n_rms_normal_windows"]),
+            "latent16_pseudo_label_accuracy": audit_l["pseudo_label_accuracy"],
+            "latent16_pseudo_label_macro_f1": audit_l["pseudo_label_macro_f1"],
+        }
+
+        if include_classical:
+            # 1. Pure 10%-Only supervised baselines (StandardScaler fitted strictly on X_L_raw; zero D_U usage)
+            scaler_10 = StandardScaler()
+            X_L_10scaled = scaler_10.fit_transform(X_L_raw).astype(np.float32)
+            X_te_10scaled = scaler_10.transform(X_te_raw).astype(np.float32)
+
+            for short_prefix, clf_name in (
+                ("RF", "RandomForest"),
+                ("SVM", "SVM"),
+                ("LightGBM", "LightGBM"),
+            ):
+                m_10 = _fit_eval_classical_native(
+                    clf_name, X_L_10scaled, y_L, X_te_10scaled, y_te, expected_ids, int(seed)
+                )
+                m_10["fold_index"] = fold.fold_index
+                m_10["test_condition"] = fold.test_condition
+                per_model_folds[f"{short_prefix}_SSDA_10pctOnly"].append(m_10)
+
+            m_tn10 = _fit_eval_tabnet_tl_classifier(
+                X_L_10scaled, y_L, X_te_10scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=None
+            )
+            m_tn10["fold_index"] = fold.fold_index
+            m_tn10["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_SSDA_10pctOnly_Scratch"].append(m_tn10)
+
+            # 2. Raw 141-d Centroid100 baselines (same L2-normalized nearest-centroid metric on X_L_scaled -> X_U_scaled)
+            pl_raw = compute_nearest_centroid_pseudo_labels(
+                Z_labeled=X_L_scaled,
+                y_labeled=y_L,
+                Z_unlabeled=X_U_scaled,
+                expected_classes=expected_ids,
+                normalize_l2=normalize_l2,
+            )
+            audit_r = audit_pseudo_labels(
+                y_true_unlabeled=y_U_hidden,
+                y_pseudo_unlabeled=pl_raw.y_pseudo,
+                expected_classes=expected_ids,
+            )
+            audit_r["fold_index"] = fold.fold_index
+            audit_r["test_condition"] = fold.test_condition
+            audit_r["metric_name"] = pl_raw.metric_name
+            audit_r["feature_dim"] = int(X_L_scaled.shape[1])
+            raw141_pseudo_audits.append(audit_r)
+            fold_audit_entry["raw141_pseudo_label_accuracy"] = audit_r["pseudo_label_accuracy"]
+            fold_audit_entry["raw141_pseudo_label_macro_f1"] = audit_r["pseudo_label_macro_f1"]
+
+            y_100_raw = (
+                np.concatenate([y_L, pl_raw.y_pseudo], axis=0)
+                if len(pl_raw.y_pseudo) > 0
+                else y_L
+            )
+            for short_prefix, clf_name in (
+                ("RF", "RandomForest"),
+                ("SVM", "SVM"),
+                ("LightGBM", "LightGBM"),
+            ):
+                m_c100 = _fit_eval_classical_native(
+                    clf_name, X_100_scaled, y_100_raw, X_te_scaled, y_te, expected_ids, int(seed)
+                )
+                m_c100["fold_index"] = fold.fold_index
+                m_c100["test_condition"] = fold.test_condition
+                per_model_folds[f"{short_prefix}_SSDA_Centroid100"].append(m_c100)
+
+            m_tnc100 = _fit_eval_tabnet_tl_classifier(
+                X_100_scaled, y_100_raw, X_te_scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=None
+            )
+            m_tnc100["fold_index"] = fold.fold_index
+            m_tnc100["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_SSDA_Centroid100_Scratch"].append(m_tnc100)
+
+        fold_manifests.append(fold_audit_entry)
+
+    models_summary = {
+        m_name: {
+            "summary": _aggregate_loco_fold_metrics(folds_list),
+            "per_fold": folds_list,
+        }
+        for m_name, folds_list in per_model_folds.items()
+    }
+    pseudo_audit_summary: Dict[str, Any] = {
+        "latent_16d": _aggregate_pseudo_label_audits(latent16_pseudo_audits),
+    }
+    if raw141_pseudo_audits:
+        pseudo_audit_summary["raw_141d"] = _aggregate_pseudo_label_audits(raw141_pseudo_audits)
+
+    atomic_write_json(job_dir / "loco_ssda_folds_manifest.json", fold_manifests)
+
+    elapsed = round(time.time() - t0, 3)
+    result_payload = {
+        "status": "COMPLETED",
+        "protocol": "SSDA",
+        "da_mode": "ssda_prototype_10pct",
+        "source_config": source_config_id,
+        "sources": list(SOURCE_CONFIGS[source_config_id]),
+        "pretrain_sources": list(
+            PRETRAIN_SOURCE_CONFIGS.get(source_config_id, SOURCE_CONFIGS[source_config_id])
+        ),
+        "target": target_dataset,
+        "target_native_classes": native_classes,
+        "loco_grouping_mode": grouping_mode,
+        "labeled_fraction_per_class": labeled_fraction,
+        "min_recordings_per_class": min_rec_per_cls,
+        "prototype_metric": (
+            "l2_normalized_euclidean_cosine" if normalize_l2 else "euclidean"
+        ),
+        "rms_reference_scope": "fold_labeled_10pct_normal_only",
+        "standard_scaler_scope": {
+            "prototype_ft_and_centroid100": "fold_train_100pct_labeled_plus_unlabeled",
+            "10pct_only_baselines": "fold_labeled_10pct_only",
+        },
+        "seed": int(seed),
+        "feature_dimension": 141,
+        "n_loco_folds_executed": len(selected_folds),
+        "n_loco_folds_total_available": len(all_folds),
+        "elapsed_seconds": elapsed,
+        "shared_pretrainer_zip": str(pretrainer_zip),
+        "pseudo_label_audit": pseudo_audit_summary,
+        "loco_ssda_folds_summary": fold_manifests,
+        "models": models_summary,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    atomic_write_json(job_dir / "metrics.json", result_payload)
+    atomic_write_json(
+        job_dir / "COMPLETED.json",
+        {
+            "status": "COMPLETED",
+            "protocol": "SSDA",
+            "da_mode": "ssda_prototype_10pct",
+            "source_config": source_config_id,
+            "target": target_dataset,
+            "loco_grouping_mode": grouping_mode,
+            "seed": int(seed),
+            "n_loco_folds_executed": len(selected_folds),
+            "elapsed_seconds": elapsed,
+            "pseudo_label_latent16_macro_f1_mean": pseudo_audit_summary["latent_16d"]["macro_f1_mean"],
+            "pseudo_label_raw141_macro_f1_mean": (
+                pseudo_audit_summary["raw_141d"]["macro_f1_mean"]
+                if "raw_141d" in pseudo_audit_summary
+                else None
+            ),
             "models_macro_f1": {
                 m_name: float(m_data["summary"]["macro_f1_mean"])
                 for m_name, m_data in models_summary.items()

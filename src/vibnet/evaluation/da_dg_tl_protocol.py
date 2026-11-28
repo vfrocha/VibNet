@@ -1421,6 +1421,401 @@ def create_loco_da_fold_splits(
     return folds
 
 
+@dataclass(frozen=True)
+class LOCOSSDAFoldSplit:
+    """
+    Represents one Leave-One-Condition-Out Semi-Supervised Domain Adaptation (`LOCO-SSDA`)
+    fold:
+      - `test_indices`: 100% of the held-out operating condition/severity `test_condition`.
+      - `labeled_indices` ($D_L$, 10%): stratified recording-level subset from `K - 1`
+        training conditions (`min_recordings_per_class = 1`), preserving true labels.
+      - `unlabeled_indices` ($D_U$, 90%): remaining recordings from `K - 1` training
+        conditions, with ground-truth labels masked throughout normalization, centroid
+        estimation, pseudo-labeling, and fine-tuning.
+    """
+
+    fold_index: int
+    test_condition: str
+    train_conditions: Tuple[str, ...]
+    labeled_indices: Tuple[int, ...]
+    unlabeled_indices: Tuple[int, ...]
+    test_indices: Tuple[int, ...]
+    labeled_recording_keys: Tuple[str, ...]
+    unlabeled_recording_keys: Tuple[str, ...]
+    test_recording_keys: Tuple[str, ...]
+    recording_counts_by_class: Dict[str, Dict[str, int]]
+    window_counts_by_class: Dict[str, Dict[str, int]]
+    split_signature: str
+
+
+def create_loco_ssda_fold_splits(
+    records: Sequence[Any],
+    seed: int,
+    condition_group_labels: Optional[Sequence[str]] = None,
+    labeled_fraction: float = 0.10,
+    min_recordings_per_class: int = 1,
+    label_attr: str = "raw_class",
+) -> List[LOCOSSDAFoldSplit]:
+    """
+    Create inductive Leave-One-Condition-Out Semi-Supervised Domain Adaptation
+    (`LOCO-SSDA`) folds:
+      1. Partition `records` across the $K$ operating-condition / severity groups
+         (`condition_group_labels` or `r.condition`).
+      2. In each fold $k$, hold out 100% of recordings in group $c_k$ as `test_indices` ($D_{test}$).
+      3. Within the remaining $K-1$ groups ($C \\setminus \\{c_k\\}$), group recordings by
+         `getattr(record, label_attr)` and `recording_key`, and sample `labeled_fraction`
+         (default 10%, `min_recordings_per_class=1`) as `labeled_indices` ($D_L$), placing
+         the remaining recordings in `unlabeled_indices` ($D_U$).
+      4. Enforce via assertions zero overlap of `recording_key`, `condition_group`, raw
+         `condition` (between train pool and test), and `recording_sha256` across
+         `D_L`, `D_U`, and `D_test`.
+    """
+    if not (0.0 < labeled_fraction < 1.0):
+        raise ValueError("labeled_fraction must be in (0, 1).")
+    if int(min_recordings_per_class) < 1:
+        raise ValueError("min_recordings_per_class must be >= 1.")
+
+    valid_indices = [
+        idx for idx, r in enumerate(records) if getattr(r, label_attr, None) is not None
+    ]
+    if not valid_indices:
+        raise ValueError(
+            f"No records with non-None attribute '{label_attr}' found for LOCO-SSDA split."
+        )
+
+    datasets_in_records = sorted({str(records[i].dataset) for i in valid_indices})
+    ds_label = "|".join(datasets_in_records)
+
+    if condition_group_labels is not None:
+        if len(condition_group_labels) != len(records):
+            raise ValueError("condition_group_labels length must match records.")
+        groups = [str(g) for g in condition_group_labels]
+    else:
+        groups = [str(r.condition) for r in records]
+
+    unique_groups = sorted({groups[i] for i in valid_indices})
+    if len(unique_groups) < 2:
+        raise ValueError(
+            f"LOCO-SSDA requires at least 2 distinct operating condition groups, got {unique_groups}."
+        )
+
+    folds: List[LOCOSSDAFoldSplit] = []
+    for fold_idx, held_out_group in enumerate(unique_groups):
+        train_pool_indices = [i for i in valid_indices if groups[i] != held_out_group]
+        test_indices = sorted(i for i in valid_indices if groups[i] == held_out_group)
+        train_conds = tuple(g for g in unique_groups if g != held_out_group)
+
+        cls_to_rec_wins: Dict[str, Dict[str, List[int]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for i in train_pool_indices:
+            cls_name = str(getattr(records[i], label_attr))
+            cls_to_rec_wins[cls_name][str(records[i].recording_key)].append(i)
+
+        te_cls_to_rec_wins: Dict[str, Dict[str, List[int]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for i in test_indices:
+            cls_name = str(getattr(records[i], label_attr))
+            te_cls_to_rec_wins[cls_name][str(records[i].recording_key)].append(i)
+
+        labeled_indices_list: List[int] = []
+        unlabeled_indices_list: List[int] = []
+        rec_counts_by_cls: Dict[str, Dict[str, int]] = {}
+        win_counts_by_cls: Dict[str, Dict[str, int]] = {}
+
+        for cls_name in sorted(cls_to_rec_wins.keys()):
+            rec_map = cls_to_rec_wins[cls_name]
+            unique_recs = sorted(rec_map.keys())
+            n_recs = len(unique_recs)
+            min_req = int(min_recordings_per_class)
+            if n_recs < min_req:
+                raise InsufficientRecordingsError(
+                    f"LOCO-SSDA dataset '{ds_label}' fold '{held_out_group}' class '{cls_name}' "
+                    f"has only {n_recs} recordings in K-1 pool (< {min_req} required)."
+                )
+            n_labeled = min(
+                n_recs, max(min_req, int(round(float(n_recs) * float(labeled_fraction))))
+            )
+
+            token = (
+                f"LOCO_SSDA::{ds_label}::fold{fold_idx}_{held_out_group}::"
+                f"{cls_name}::{int(seed)}"
+            )
+            cls_seed = int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16)
+            rng = random.Random(cls_seed)
+            shuffled = list(unique_recs)
+            rng.shuffle(shuffled)
+
+            labeled_recs = sorted(shuffled[:n_labeled])
+            unlabeled_recs = sorted(shuffled[n_labeled:])
+
+            cls_labeled_wins = [w for rk in labeled_recs for w in rec_map[rk]]
+            cls_unlabeled_wins = [w for rk in unlabeled_recs for w in rec_map[rk]]
+            labeled_indices_list.extend(cls_labeled_wins)
+            unlabeled_indices_list.extend(cls_unlabeled_wins)
+
+            te_rec_map = te_cls_to_rec_wins.get(cls_name, {})
+            te_win_count = sum(len(v) for v in te_rec_map.values())
+            rec_counts_by_cls[cls_name] = {
+                "k_minus_1_pool": n_recs,
+                "labeled_dl": len(labeled_recs),
+                "unlabeled_du": len(unlabeled_recs),
+                "test": len(te_rec_map),
+            }
+            win_counts_by_cls[cls_name] = {
+                "k_minus_1_pool": len(cls_labeled_wins) + len(cls_unlabeled_wins),
+                "labeled_dl": len(cls_labeled_wins),
+                "unlabeled_du": len(cls_unlabeled_wins),
+                "test": te_win_count,
+            }
+
+        labeled_tuple = tuple(sorted(labeled_indices_list))
+        unlabeled_tuple = tuple(sorted(unlabeled_indices_list))
+        test_tuple = tuple(sorted(test_indices))
+
+        # Mandatory anti-leakage assertions across D_L, D_U, and D_test
+        if len(labeled_tuple) + len(unlabeled_tuple) + len(test_tuple) != len(valid_indices):
+            raise AssertionError(
+                f"LOCO-SSDA partition size mismatch in fold '{held_out_group}'!"
+            )
+        if (
+            (set(labeled_tuple) & set(unlabeled_tuple))
+            or (set(labeled_tuple) & set(test_tuple))
+            or (set(unlabeled_tuple) & set(test_tuple))
+        ):
+            raise AssertionError(
+                f"LOCO-SSDA window index overlap in fold '{held_out_group}'!"
+            )
+
+        assert_zero_recording_overlap(
+            records,
+            {
+                "labeled_dl": labeled_tuple,
+                "unlabeled_du": unlabeled_tuple,
+                "test": test_tuple,
+            },
+        )
+        train_all_tuple = tuple(sorted(labeled_tuple + unlabeled_tuple))
+        train_groups = {groups[i] for i in train_all_tuple}
+        test_groups = {groups[i] for i in test_tuple}
+        if train_groups & test_groups:
+            raise AssertionError(
+                f"LOCO-SSDA condition group leakage in fold '{held_out_group}': "
+                f"{sorted(train_groups & test_groups)}"
+            )
+        train_raw_conds = {records[i].condition for i in train_all_tuple}
+        test_raw_conds = {records[i].condition for i in test_tuple}
+        if train_raw_conds & test_raw_conds:
+            raise AssertionError(
+                f"LOCO-SSDA raw condition leakage in fold '{held_out_group}': "
+                f"{sorted(train_raw_conds & test_raw_conds)}"
+            )
+
+        def _sha_set(idxs: Sequence[int]) -> set[str]:
+            out_s: set[str] = set()
+            for idx_item in idxs:
+                sha_v = str(getattr(records[idx_item], "recording_sha256", "") or "")
+                if sha_v:
+                    out_s.add(sha_v)
+            return out_s
+
+        l_shas = _sha_set(labeled_tuple)
+        u_shas = _sha_set(unlabeled_tuple)
+        t_shas = _sha_set(test_tuple)
+        if (l_shas & u_shas) or (l_shas & t_shas) or (u_shas & t_shas):
+            raise AssertionError(
+                f"LOCO-SSDA SHA-256 duplicate recording leakage in fold '{held_out_group}'!"
+            )
+
+        l_rec_keys = tuple(sorted({str(records[i].recording_key) for i in labeled_tuple}))
+        u_rec_keys = tuple(sorted({str(records[i].recording_key) for i in unlabeled_tuple}))
+        t_rec_keys = tuple(sorted({str(records[i].recording_key) for i in test_tuple}))
+
+        sig_payload = json.dumps(
+            {
+                "protocol": "LOCO_SSDA_10PCT",
+                "dataset": ds_label,
+                "fold_index": fold_idx,
+                "test_condition": held_out_group,
+                "seed": int(seed),
+                "labeled_recordings": list(l_rec_keys),
+                "unlabeled_recordings": list(u_rec_keys),
+                "test_recordings": list(t_rec_keys),
+            },
+            sort_keys=True,
+        )
+        split_sig = hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:16]
+
+        folds.append(
+            LOCOSSDAFoldSplit(
+                fold_index=fold_idx,
+                test_condition=held_out_group,
+                train_conditions=train_conds,
+                labeled_indices=labeled_tuple,
+                unlabeled_indices=unlabeled_tuple,
+                test_indices=test_tuple,
+                labeled_recording_keys=l_rec_keys,
+                unlabeled_recording_keys=u_rec_keys,
+                test_recording_keys=t_rec_keys,
+                recording_counts_by_class=rec_counts_by_cls,
+                window_counts_by_class=win_counts_by_cls,
+                split_signature=split_sig,
+            )
+        )
+
+    return folds
+
+
+@dataclass(frozen=True)
+class NearestCentroidPseudoLabelResult:
+    """
+    Stores nearest-centroid pseudo-labels generated strictly from `(Z_labeled, y_labeled)`
+    applied to `Z_unlabeled`, with zero access to hidden ground-truth `y_unlabeled`.
+    """
+
+    y_pseudo: np.ndarray
+    class_ids: Tuple[int, ...]
+    prototypes: np.ndarray
+    min_distances: np.ndarray
+    predicted_counts_by_class: Dict[int, int]
+    metric_name: str
+
+
+def compute_nearest_centroid_pseudo_labels(
+    Z_labeled: np.ndarray,
+    y_labeled: Sequence[int],
+    Z_unlabeled: np.ndarray,
+    expected_classes: Optional[Sequence[int]] = None,
+    normalize_l2: bool = True,
+) -> NearestCentroidPseudoLabelResult:
+    """
+    Compute class prototypes $\\mu_c = \\text{mean}(Z_L^{(c)})$ exclusively from labeled
+    support vectors `(Z_labeled, y_labeled)` and assign each unlabeled sample $z \\in Z_U$
+    its nearest centroid pseudo-label $\\hat{y} = \\arg\\min_c \\|z - \\mu_c\\|_2$.
+
+    When `normalize_l2=True` (default), both embeddings/features and class prototypes are
+    L2-normalized (`||v||_2 = 1`), making Euclidean nearest centroid mathematically
+    equivalent to cosine similarity. Never accesses `y_unlabeled`.
+    """
+    Z_L = np.asarray(Z_labeled, dtype=np.float64)
+    y_L = np.asarray(y_labeled, dtype=np.int64).reshape(-1)
+    Z_U = np.asarray(Z_unlabeled, dtype=np.float64)
+
+    if Z_L.ndim != 2 or Z_U.ndim != 2 or Z_L.shape[1] != Z_U.shape[1]:
+        raise ValueError(
+            f"Z_labeled {Z_L.shape} and Z_unlabeled {Z_U.shape} must be 2D with matching feature dim."
+        )
+    if Z_L.shape[0] != len(y_L) or Z_L.shape[0] == 0:
+        raise ValueError("Z_labeled and y_labeled must have the same non-zero length.")
+
+    classes_present = (
+        sorted({int(c) for c in expected_classes if int(c) in set(y_L.tolist())})
+        if expected_classes is not None
+        else sorted({int(c) for c in y_L.tolist()})
+    )
+    if not classes_present:
+        raise ValueError("No valid classes present in y_labeled for centroid calculation.")
+
+    if normalize_l2:
+        l_norms = np.maximum(np.linalg.norm(Z_L, axis=1, keepdims=True), 1e-12)
+        Z_L_eff = Z_L / l_norms
+        u_norms = np.maximum(np.linalg.norm(Z_U, axis=1, keepdims=True), 1e-12)
+        Z_U_eff = Z_U / u_norms
+        metric_name = "l2_normalized_euclidean_cosine"
+    else:
+        Z_L_eff = Z_L
+        Z_U_eff = Z_U
+        metric_name = "euclidean"
+
+    proto_list: List[np.ndarray] = []
+    for cls_id in classes_present:
+        mask = y_L == cls_id
+        if not np.any(mask):
+            raise ValueError(f"Class {cls_id} has 0 labeled samples in Z_labeled.")
+        mu = np.mean(Z_L_eff[mask], axis=0)
+        if normalize_l2:
+            mu = mu / max(float(np.linalg.norm(mu)), 1e-12)
+        proto_list.append(mu)
+
+    prototypes = np.stack(proto_list, axis=0)  # (C, D)
+    class_arr = np.asarray(classes_present, dtype=np.int64)
+
+    if len(Z_U_eff) == 0:
+        return NearestCentroidPseudoLabelResult(
+            y_pseudo=np.empty((0,), dtype=np.int64),
+            class_ids=tuple(classes_present),
+            prototypes=prototypes.astype(np.float32),
+            min_distances=np.empty((0,), dtype=np.float64),
+            predicted_counts_by_class={int(c): 0 for c in classes_present},
+            metric_name=metric_name,
+        )
+
+    # Vectorized Euclidean distance matrix: (N_U, C)
+    diffs = Z_U_eff[:, None, :] - prototypes[None, :, :]
+    dists = np.linalg.norm(diffs, axis=2)
+    nearest_cols = np.argmin(dists, axis=1)
+    y_pseudo = class_arr[nearest_cols].astype(np.int64)
+    min_distances = dists[np.arange(len(Z_U_eff)), nearest_cols].astype(np.float64)
+
+    counts = {
+        int(c): int(np.sum(y_pseudo == int(c))) for c in classes_present
+    }
+    return NearestCentroidPseudoLabelResult(
+        y_pseudo=y_pseudo,
+        class_ids=tuple(classes_present),
+        prototypes=prototypes.astype(np.float32),
+        min_distances=min_distances,
+        predicted_counts_by_class=counts,
+        metric_name=metric_name,
+    )
+
+
+def audit_pseudo_labels(
+    y_true_unlabeled: Sequence[int],
+    y_pseudo_unlabeled: Sequence[int],
+    expected_classes: Optional[Sequence[int]] = None,
+) -> Dict[str, Any]:
+    """
+    Scientific logging-only audit of pseudo-label quality on $D_U$ (90% unlabeled).
+    Never used for normalization, prototype estimation, early stopping, or model selection.
+    """
+    y_t = np.asarray(y_true_unlabeled, dtype=np.int64).reshape(-1)
+    y_p = np.asarray(y_pseudo_unlabeled, dtype=np.int64).reshape(-1)
+    if len(y_t) != len(y_p):
+        raise ValueError("y_true_unlabeled and y_pseudo_unlabeled must have equal length.")
+    if len(y_t) == 0:
+        return {
+            "n_unlabeled_samples": 0,
+            "pseudo_label_accuracy": None,
+            "pseudo_label_macro_f1": None,
+            "pseudo_label_balanced_accuracy": None,
+            "true_counts_by_class": {},
+            "pseudo_counts_by_class": {},
+        }
+
+    cls_labels = (
+        sorted({int(c) for c in expected_classes})
+        if expected_classes is not None
+        else sorted(set(y_t.tolist()) | set(y_p.tolist()))
+    )
+    acc = float(accuracy_score(y_t, y_p))
+    macro_f1 = float(
+        f1_score(y_t, y_p, labels=cls_labels, average="macro", zero_division=0)
+    )
+    bal_acc = float(balanced_accuracy_score(y_t, y_p))
+    true_counts = {int(c): int(np.sum(y_t == int(c))) for c in cls_labels}
+    pseudo_counts = {int(c): int(np.sum(y_p == int(c))) for c in cls_labels}
+    return {
+        "n_unlabeled_samples": int(len(y_t)),
+        "pseudo_label_accuracy": acc,
+        "pseudo_label_macro_f1": macro_f1,
+        "pseudo_label_balanced_accuracy": bal_acc,
+        "true_counts_by_class": true_counts,
+        "pseudo_counts_by_class": pseudo_counts,
+    }
+
+
 def create_source_recording_split(
     records: Sequence[WindowRecord],
     seed: int,
