@@ -28,6 +28,7 @@ import csv
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -53,6 +54,7 @@ from src.vibnet.evaluation.balancing import trim_single_remainder_sample
 from src.vibnet.evaluation.da_dg_tl_protocol import (
     DATASET_PHYSICAL_UNITS,
     IMS_PRETRAIN_MAX_WINDOWS_DEFAULT,
+    MultiRoundFoldSpec,
     PRETRAIN_ONLY_SOURCES_BY_CONFIG,
     PRETRAIN_SOURCE_CONFIGS,
     SOURCE_CONFIGS,
@@ -68,6 +70,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     create_loco_ssda_fold_splits,
     create_pu_dg_healthy_calibration_split,
     create_source_recording_split,
+    evaluate_dg_predictions_by_fold_specs,
     evaluate_dg_predictions_by_loco_fold,
     evaluate_variable_space_predictions,
     extract_tabnet_latent_features,
@@ -75,11 +78,13 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     fit_dg_rms_normalizer,
     fit_self_supervised_tabnet_pretrainer,
     fit_source_only_standard_scaler,
+    generate_multiround_fold_plans,
     load_dataset_window_records,
     load_ims_stratified_cap_window_records,
     parse_window_filename,
     predict_with_variable_class_head,
     prepare_self_supervised_pretraining_inputs,
+    resolve_round_schedule,
     select_feature_subset_for_ablation,
     train_eval_classical_da_dg_baseline,
     train_eval_tabnet_scratch_da_dg_baseline,
@@ -164,14 +169,17 @@ def load_native_tl_dataset_records(
     data_root: Path,
     load_waveforms: bool = True,
     deduplicate_identical_recordings_by_sha256: bool = False,
+    grouping_mode: Optional[str] = None,
 ) -> Tuple[List[NativeTLRecord], Optional[List[np.ndarray]]]:
     """
     Scan `<data_root>/<dataset_name>/<condition>/<raw_class>/sNNNNN_wNN.npy` preserving
     each dataset's native class vocabulary (`HUST_Gearbox`, `UOEMD`, `PU`, `CWRU_12k`, `CWRU_48k`).
 
     When `deduplicate_identical_recordings_by_sha256=True`, assigns identical canonical
-    `recording_key` (`sha256grp_...`) to exact byte-duplicate recordings (e.g. `PU Class_27`)
-    so they are never split across `D_L`, `D_U`, and `D_test`.
+    `recording_key` (`sha256grp_...`) to exact byte-duplicate recordings within the same
+    `(condition_group, raw_class)` scope (including cross-subcondition duplicates such as
+    `PU Class_27` and `HUST_Gearbox 30Hz Cond_30_0/Cond_30_1`) so they are never split
+    across `D_L`, `D_U`, and `D_test`.
     """
     ds_dir = Path(data_root) / dataset_name
     if not ds_dir.is_dir():
@@ -197,8 +205,13 @@ def load_native_tl_dataset_records(
     if not raw_items:
         raise ValueError(f"No .npy files found under {ds_dir}")
 
+    def _dedup_group(cond_n: str) -> str:
+        if grouping_mode:
+            return resolve_tl_condition_group(dataset_name, cond_n, grouping_mode=grouping_mode)
+        return cond_n
+
     recording_sha_map: Dict[Tuple[str, str, str], str] = {}
-    sha_to_prefixes: Dict[Tuple[str, str, str], List[str]] = defaultdict(list)
+    sha_to_members: Dict[Tuple[str, str, str], List[Tuple[str, str]]] = defaultdict(list)
     if deduplicate_identical_recordings_by_sha256:
         for (cond_name, raw_cls, rec_prefix), w_files in sorted(files_by_recording.items()):
             hasher = hashlib.sha256()
@@ -206,20 +219,27 @@ def load_native_tl_dataset_records(
                 hasher.update(f"w{w_idx_i:04d}:".encode("utf-8"))
                 hasher.update(fp.read_bytes())
             digest = hasher.hexdigest()
+            grp_lbl = _dedup_group(cond_name)
             recording_sha_map[(cond_name, raw_cls, rec_prefix)] = digest
-            sha_to_prefixes[(cond_name, raw_cls, digest)].append(rec_prefix)
+            sha_to_members[(grp_lbl, raw_cls, digest)].append((cond_name, rec_prefix))
 
     records: List[NativeTLRecord] = []
     for cond_name, raw_cls, rec_prefix, w_idx, sample_id in raw_items:
         rec_sha = recording_sha_map.get((cond_name, raw_cls, rec_prefix), "")
-        dup_prefixes = (
-            sorted(set(sha_to_prefixes.get((cond_name, raw_cls, rec_sha), [rec_prefix])))
+        grp_lbl = _dedup_group(cond_name)
+        dup_members = (
+            sorted(set(sha_to_members.get((grp_lbl, raw_cls, rec_sha), [(cond_name, rec_prefix)])))
             if rec_sha
-            else [rec_prefix]
+            else [(cond_name, rec_prefix)]
         )
-        if len(dup_prefixes) > 1:
-            grp_suffix = "sha256grp_" + "_".join(dup_prefixes)
-            rec_key = build_recording_key(dataset_name, cond_name, raw_cls, grp_suffix)
+        if len(dup_members) > 1:
+            unique_conds_in_dup = {c for c, _ in dup_members}
+            if len(unique_conds_in_dup) == 1:
+                grp_suffix = "sha256grp_" + "_".join(rp for _, rp in dup_members)
+                rec_key = build_recording_key(dataset_name, cond_name, raw_cls, grp_suffix)
+            else:
+                grp_suffix = "sha256grp_" + "_".join(f"{c}__{rp}" for c, rp in dup_members)
+                rec_key = build_recording_key(dataset_name, grp_lbl, raw_cls, grp_suffix)
         else:
             rec_key = build_recording_key(dataset_name, cond_name, raw_cls, rec_prefix)
         records.append(
@@ -413,10 +433,12 @@ class MatrixExecutionContext:
         config: Dict[str, Any],
         project_root: Path = PROJECT_ROOT,
         pretrainer_cache_dir: Optional[Path] = None,
+        pretrain_seed: Optional[int] = None,
     ):
         self.run_dir = run_dir
         self.config = config
         self.project_root = project_root
+        self.pretrain_seed: Optional[int] = int(pretrain_seed) if pretrain_seed is not None else None
         if pretrainer_cache_dir is not None:
             self.pretrainer_cache_dir: Optional[Path] = Path(pretrainer_cache_dir).expanduser().resolve()
         else:
@@ -436,11 +458,11 @@ class MatrixExecutionContext:
         self._raw_harmonized_cache: Dict[str, Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._ims_capped_cache: Dict[Tuple[int, int], Tuple[List[WindowRecord], List[np.ndarray]]] = {}
         self._raw_native_tl_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
-        self._raw_native_ssda_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
-        self._tl_fold_feature_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
+        self._raw_native_ssda_cache: Dict[Tuple[str, str], Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
+        self._tl_fold_feature_cache: Dict[Tuple[str, str, str, int, str], Dict[str, Any]] = {}
         self._loco_da_fold_feature_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
-        self._ssda_fold_feature_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
-        self._source_bundle_cache: Dict[Tuple[str, str, str, int], Dict[str, Any]] = {}
+        self._ssda_fold_feature_cache: Dict[Tuple[str, str, str, int, int, str], Dict[str, Any]] = {}
+        self._source_bundle_cache: Dict[Tuple[str, str, str, int, int], Dict[str, Any]] = {}
         self._source_features_141_cache: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
         self._loaded_pretrainer_cache: Dict[Tuple[str, str, int], Tuple[Any, str]] = {}
 
@@ -490,67 +512,107 @@ class MatrixExecutionContext:
             self._raw_native_tl_cache[dataset_name] = (recs, waves)
         return self._raw_native_tl_cache[dataset_name]
 
-    def get_native_ssda_dataset(self, dataset_name: str) -> Tuple[List[NativeTLRecord], List[np.ndarray]]:
-        """Load native-vocabulary dataset with mandatory SHA-256 duplicate grouping (e.g. PU)."""
-        if dataset_name not in self._raw_native_ssda_cache:
+    def get_native_ssda_dataset(
+        self,
+        dataset_name: str,
+        grouping_mode: Optional[str] = None,
+    ) -> Tuple[List[NativeTLRecord], List[np.ndarray]]:
+        """
+        Load native-vocabulary dataset with mandatory SHA-256 duplicate grouping
+        within `(condition_group, raw_class)` (e.g. PU Class_27 and HUST_Gearbox 30Hz).
+        """
+        cache_key = (str(dataset_name), str(grouping_mode or ""))
+        if cache_key not in self._raw_native_ssda_cache:
             root = resolve_unnormalized_dataset_root(dataset_name, self.project_root)
             recs, waves = load_native_tl_dataset_records(
                 dataset_name=dataset_name,
                 data_root=root,
                 load_waveforms=True,
                 deduplicate_identical_recordings_by_sha256=True,
+                grouping_mode=grouping_mode,
             )
             assert waves is not None
-            self._raw_native_ssda_cache[dataset_name] = (recs, waves)
-        return self._raw_native_ssda_cache[dataset_name]
+            self._raw_native_ssda_cache[cache_key] = (recs, waves)
+        return self._raw_native_ssda_cache[cache_key]
+
+    def _resolve_pretrainer_candidate_dirs(self) -> List[Path]:
+        candidate_dirs: List[Path] = [self.run_dir / "shared_pretrainers"]
+        if self.pretrainer_cache_dir is not None:
+            candidate_dirs.append(self.pretrainer_cache_dir)
+            candidate_dirs.append(self.pretrainer_cache_dir / "shared_pretrainers")
+        return candidate_dirs
+
+    def _find_cached_pretrainer_and_scaler(
+        self,
+        norm_family: str,
+        feature_mode: str,
+        source_config_id: str,
+        pretrain_seed: int,
+    ) -> Tuple[Optional[Path], Optional[Path]]:
+        dir_tag = (
+            f"{norm_family}_{source_config_id}_seed{int(pretrain_seed)}"
+            if feature_mode == "full_141"
+            else f"{norm_family}_{feature_mode}_{source_config_id}_seed{int(pretrain_seed)}"
+        )
+        zip_name = f"tabnet_pretrainer_{source_config_id}_seed{int(pretrain_seed)}.zip"
+        scaler_name = f"scaler_{source_config_id}_seed{int(pretrain_seed)}.npz"
+        for base_dir in self._resolve_pretrainer_candidate_dirs():
+            cand_zip = base_dir / dir_tag / zip_name
+            if cand_zip.is_file():
+                cand_scaler = base_dir / dir_tag / scaler_name
+                return cand_zip, (cand_scaler if cand_scaler.is_file() else None)
+        return None, None
 
     def get_or_load_pretrained_encoder(
         self,
         source_config_id: str,
         seed: int,
         feature_mode: str = "full_141",
+        pretrain_seed: Optional[int] = None,
     ) -> Tuple[Any, str]:
         """
         Load a cached `TabNetPretrainer` `.zip` from `run_dir/shared_pretrainers/` or
         `self.pretrainer_cache_dir` (e.g., `run_s5_all6_unified_loco/shared_pretrainers`)
         when compatible (`input_dim == 141` for `full_141`), avoiding redundant pretraining.
-        Falls back to `get_or_build_source_bundle("TL", ...)` if no `.zip` exists.
+        Uses `pretrain_seed` (or `self.pretrain_seed`) when fixed across rounds, falling
+        back to `get_or_build_source_bundle("TL", ...)` on `eff_pt_seed` if absent.
         """
-        cache_key = (feature_mode, source_config_id, int(seed))
+        eff_pt_seed = (
+            int(pretrain_seed)
+            if pretrain_seed is not None
+            else (int(self.pretrain_seed) if self.pretrain_seed is not None else int(seed))
+        )
+        cache_key = (feature_mode, source_config_id, eff_pt_seed)
         if cache_key in self._loaded_pretrainer_cache:
             return self._loaded_pretrainer_cache[cache_key]
 
         expected_dim = 141 if feature_mode == "full_141" else 126
-        dir_tag = (
-            f"SELF_RMS_TRAIN_{source_config_id}_seed{int(seed)}"
-            if feature_mode == "full_141"
-            else f"SELF_RMS_TRAIN_{feature_mode}_{source_config_id}_seed{int(seed)}"
+        cand_zip, _ = self._find_cached_pretrainer_and_scaler(
+            norm_family="SELF_RMS_TRAIN",
+            feature_mode=feature_mode,
+            source_config_id=source_config_id,
+            pretrain_seed=eff_pt_seed,
         )
-        zip_name = f"tabnet_pretrainer_{source_config_id}_seed{int(seed)}.zip"
+        if cand_zip is not None:
+            from pytorch_tabnet.pretraining import TabNetPretrainer
 
-        candidate_dirs: List[Path] = [self.run_dir / "shared_pretrainers"]
-        if self.pretrainer_cache_dir is not None:
-            candidate_dirs.append(self.pretrainer_cache_dir)
-            candidate_dirs.append(self.pretrainer_cache_dir / "shared_pretrainers")
-
-        for base_dir in candidate_dirs:
-            cand_zip = base_dir / dir_tag / zip_name
-            if cand_zip.is_file():
-                from pytorch_tabnet.pretraining import TabNetPretrainer
-
-                pt = TabNetPretrainer()
-                pt.load_model(str(cand_zip))
-                actual_dim = int(getattr(pt.network, "input_dim", expected_dim))
-                if actual_dim != expected_dim:
-                    raise ValueError(
-                        f"Cached pretrainer '{cand_zip}' has input_dim={actual_dim}, "
-                        f"expected {expected_dim}."
-                    )
-                self._loaded_pretrainer_cache[cache_key] = (pt, str(cand_zip))
-                return self._loaded_pretrainer_cache[cache_key]
+            pt = TabNetPretrainer()
+            pt.load_model(str(cand_zip))
+            actual_dim = int(getattr(pt.network, "input_dim", expected_dim))
+            if actual_dim != expected_dim:
+                raise ValueError(
+                    f"Cached pretrainer '{cand_zip}' has input_dim={actual_dim}, "
+                    f"expected {expected_dim}."
+                )
+            self._loaded_pretrainer_cache[cache_key] = (pt, str(cand_zip))
+            return self._loaded_pretrainer_cache[cache_key]
 
         bundle = self.get_or_build_source_bundle(
-            "TL", source_config_id, int(seed), feature_mode=feature_mode
+            "TL",
+            source_config_id,
+            int(seed),
+            feature_mode=feature_mode,
+            pretrain_seed=eff_pt_seed,
         )
         res = (bundle["pretrainer"], str(bundle["shared_pretrainer_zip"]))
         self._loaded_pretrainer_cache[cache_key] = res
@@ -562,19 +624,24 @@ class MatrixExecutionContext:
         source_config_id: str,
         seed: int,
         feature_mode: str = "full_141",
+        pretrain_seed: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Build (or return cached) leak-free source split, RMS normalizer, features
         (`141` for `full_141` or `126` for `invariant_126`), StandardScaler, pretrained
         TabNetPretrainer, and (for DG/DA) frozen-encoder source head.
-        - When `protocols.DG.dg_source_normalization_mode == "per_source_rms"` (default),
-          `DG` (`full_141`), `DA`, and `TL` all share the exact same `SELF_RMS_TRAIN`
-          source normalization (`RMS_normal = 1.0` per source) and pretrained encoder,
-          while `DG` computes `dg_norm` strictly from source training normals to
-          normalize the target domain (`zero_target_statistics_enforced=True`).
-        - When `feature_mode == "invariant_126"`, trains a dedicated 126-input
-          `TabNetPretrainer` and `StandardScaler` on the 126 scale-invariant features.
+        - Reuses cached `tabnet_pretrainer_<sc>_seed<pretrain_seed>.zip` and `scaler_*.npz`
+          when available in `run_dir/shared_pretrainers/` or `self.pretrainer_cache_dir`,
+          allowing multiple evaluation rounds (`seed` = `round_seed`) to share one fixed
+          pretrained encoder (`pretrain_seed`).
         """
+        eff_pt_seed = (
+            int(pretrain_seed)
+            if pretrain_seed is not None
+            else (int(self.pretrain_seed) if self.pretrain_seed is not None else int(seed))
+        )
+        head_seed = eff_pt_seed if protocol == "TL" else int(seed)
+
         dg_source_norm_mode = str(
             self.config.get("protocols", {})
             .get("DG", {})
@@ -585,14 +652,14 @@ class MatrixExecutionContext:
         else:
             norm_family = "SELF_RMS_TRAIN"
 
-        cache_key = (norm_family, feature_mode, source_config_id, int(seed))
+        cache_key = (norm_family, feature_mode, source_config_id, eff_pt_seed, head_seed)
         if cache_key in self._source_bundle_cache:
             bundle = self._source_bundle_cache[cache_key]
             if protocol in ("DG", "DA") and "source_head_ckpt" not in bundle:
-                self._fit_source_head_into_bundle(bundle, source_config_id, int(seed))
+                self._fit_source_head_into_bundle(bundle, source_config_id, head_seed)
             return bundle
 
-        feat_cache_key = (norm_family, source_config_id, int(seed))
+        feat_cache_key = (norm_family, source_config_id, eff_pt_seed)
         if feat_cache_key in self._source_features_141_cache:
             feat_pack = self._source_features_141_cache[feat_cache_key]
             active_sources = feat_pack["active_sources"]
@@ -620,14 +687,14 @@ class MatrixExecutionContext:
             source_waveforms: List[np.ndarray] = []
             for s_name in active_sources:
                 recs, waves = self.get_source_dataset_for_pretraining(
-                    s_name, seed=int(seed), ims_max_windows=ims_cap
+                    s_name, seed=eff_pt_seed, ims_max_windows=ims_cap
                 )
                 source_records.extend(recs)
                 source_waveforms.extend(waves)
 
             src_partitions, src_manifest = create_source_recording_split(
                 records=source_records,
-                seed=int(seed),
+                seed=eff_pt_seed,
                 val_fraction=0.20,
                 source_config_id=source_config_id,
                 include_additional_unsupervised_for_pretraining=True,
@@ -700,48 +767,86 @@ class MatrixExecutionContext:
         X_source_selected = select_feature_subset_for_ablation(X_source_141, mode=feature_mode)
         input_dim = int(X_source_selected.shape[1])
 
-        scaler, _, X_sup_val_scaled, _ = fit_source_only_standard_scaler(
-            X_source_train=X_source_selected[pretrain_idxs],
-            X_source_val=X_source_selected[sup_val_idxs],
-        )
-        assert X_sup_val_scaled is not None
-        X_sup_train_scaled = scaler.transform(X_source_selected[sup_train_idxs]).astype(np.float32)
-
-        pretrain_inputs = prepare_self_supervised_pretraining_inputs(
-            records=source_records,
-            partitions=src_partitions,
-            X_all_141=X_source_141,
-            source_config_id=source_config_id,
+        cand_zip, cand_scaler = self._find_cached_pretrainer_and_scaler(
+            norm_family=norm_family,
             feature_mode=feature_mode,
-            scaler=scaler,
-        )
-        pretrainer, pretrain_audit = fit_self_supervised_tabnet_pretrainer(
-            pretrain_inputs=pretrain_inputs,
-            seed=int(seed),
-            max_epochs=int(self.hp.get("pretrain_epochs", 30)),
-            batch_size=int(self.hp.get("batch_size", 64)),
-            pretraining_ratio=0.5,
-            tabnet_params=self.hp,
+            source_config_id=source_config_id,
+            pretrain_seed=eff_pt_seed,
         )
 
-        # Save shared pretrainer checkpoint safely inside run_dir/shared_pretrainers/
-        dir_tag = (
-            f"{norm_family}_{source_config_id}_seed{seed}"
-            if feature_mode == "full_141"
-            else f"{norm_family}_{feature_mode}_{source_config_id}_seed{seed}"
-        )
-        shared_dir = self.run_dir / "shared_pretrainers" / dir_tag
-        shared_dir.mkdir(parents=True, exist_ok=True)
-        pt_path = shared_dir / f"tabnet_pretrainer_{source_config_id}_seed{seed}"
-        if not Path(str(pt_path) + ".zip").is_file():
-            pretrainer.save_model(str(pt_path))
-        np.savez(
-            shared_dir / f"scaler_{source_config_id}_seed{seed}.npz",
-            mean=scaler.mean_,
-            scale=scaler.scale_,
-            var=scaler.var_,
-            n_samples_seen=np.asarray([scaler.n_samples_seen_], dtype=np.int64),
-        )
+        if cand_zip is not None and cand_scaler is not None:
+            from pytorch_tabnet.pretraining import TabNetPretrainer
+
+            pretrainer = TabNetPretrainer()
+            pretrainer.load_model(str(cand_zip))
+            actual_dim = int(getattr(pretrainer.network, "input_dim", input_dim))
+            if actual_dim != input_dim:
+                raise ValueError(
+                    f"Cached pretrainer '{cand_zip}' has input_dim={actual_dim}, expected {input_dim}."
+                )
+            sc_npz = np.load(cand_scaler)
+            scaler = StandardScaler()
+            scaler.mean_ = np.asarray(sc_npz["mean"], dtype=np.float64)
+            scaler.scale_ = np.asarray(sc_npz["scale"], dtype=np.float64)
+            scaler.var_ = np.asarray(sc_npz["var"], dtype=np.float64)
+            scaler.n_samples_seen_ = int(np.asarray(sc_npz["n_samples_seen"]).reshape(-1)[0])
+            scaler.n_features_in_ = int(scaler.mean_.shape[0])
+            X_sup_val_scaled = scaler.transform(X_source_selected[sup_val_idxs]).astype(np.float32)
+            X_sup_train_scaled = scaler.transform(X_source_selected[sup_train_idxs]).astype(np.float32)
+            shared_zip_path = str(cand_zip)
+            pretrain_audit = {
+                "cached_pretrainer_reused": True,
+                "pretrainer_zip": shared_zip_path,
+                "scaler_npz": str(cand_scaler),
+                "pretrain_seed": eff_pt_seed,
+                "input_dim": input_dim,
+            }
+        else:
+            scaler, _, X_sup_val_scaled, _ = fit_source_only_standard_scaler(
+                X_source_train=X_source_selected[pretrain_idxs],
+                X_source_val=X_source_selected[sup_val_idxs],
+            )
+            assert X_sup_val_scaled is not None
+            X_sup_train_scaled = scaler.transform(X_source_selected[sup_train_idxs]).astype(np.float32)
+
+            pretrain_inputs = prepare_self_supervised_pretraining_inputs(
+                records=source_records,
+                partitions=src_partitions,
+                X_all_141=X_source_141,
+                source_config_id=source_config_id,
+                feature_mode=feature_mode,
+                scaler=scaler,
+            )
+            pretrainer, pretrain_audit = fit_self_supervised_tabnet_pretrainer(
+                pretrain_inputs=pretrain_inputs,
+                seed=eff_pt_seed,
+                max_epochs=int(self.hp.get("pretrain_epochs", 30)),
+                batch_size=int(self.hp.get("batch_size", 64)),
+                pretraining_ratio=0.5,
+                tabnet_params=self.hp,
+            )
+
+            # Save shared pretrainer checkpoint safely inside run_dir/shared_pretrainers/
+            dir_tag = (
+                f"{norm_family}_{source_config_id}_seed{eff_pt_seed}"
+                if feature_mode == "full_141"
+                else f"{norm_family}_{feature_mode}_{source_config_id}_seed{eff_pt_seed}"
+            )
+            shared_dir = self.run_dir / "shared_pretrainers" / dir_tag
+            shared_dir.mkdir(parents=True, exist_ok=True)
+            pt_path = shared_dir / f"tabnet_pretrainer_{source_config_id}_seed{eff_pt_seed}"
+            if not Path(str(pt_path) + ".zip").is_file():
+                pretrainer.save_model(str(pt_path))
+            scaler_path = shared_dir / f"scaler_{source_config_id}_seed{eff_pt_seed}.npz"
+            if not scaler_path.is_file():
+                np.savez(
+                    scaler_path,
+                    mean=scaler.mean_,
+                    scale=scaler.scale_,
+                    var=scaler.var_,
+                    n_samples_seen=np.asarray([scaler.n_samples_seen_], dtype=np.int64),
+                )
+            shared_zip_path = str(pt_path) + ".zip"
 
         bundle: Dict[str, Any] = {
             "norm_family": norm_family,
@@ -750,7 +855,8 @@ class MatrixExecutionContext:
             "input_dim": input_dim,
             "source_config_id": source_config_id,
             "active_sources": active_sources,
-            "seed": int(seed),
+            "seed": head_seed,
+            "pretrain_seed": eff_pt_seed,
             "source_records": source_records,
             "src_partitions": src_partitions,
             "src_manifest": src_manifest,
@@ -763,10 +869,10 @@ class MatrixExecutionContext:
             "X_sup_val_scaled": X_sup_val_scaled,
             "pretrainer": pretrainer,
             "pretrain_audit": pretrain_audit,
-            "shared_pretrainer_zip": str(pt_path) + ".zip",
+            "shared_pretrainer_zip": shared_zip_path,
         }
         if protocol in ("DG", "DA"):
-            self._fit_source_head_into_bundle(bundle, source_config_id, int(seed))
+            self._fit_source_head_into_bundle(bundle, source_config_id, head_seed)
         self._source_bundle_cache[cache_key] = bundle
         return bundle
 
@@ -834,14 +940,22 @@ class MatrixExecutionContext:
         fold_train_indices: Sequence[int],
         fold_test_indices: Sequence[int],
         grouping_mode: str = "native_condition",
+        fold_strategy: str = "coupled_loco",
+        fold_split_signature: str = "",
     ) -> Dict[str, Any]:
         """
         Compute fold-local RMS_ref strictly from healthy windows in the LOCO training
         conditions (or CWRU_12k Class_0 for CWRU_48k), normalize train & test windows
         with that exact RMS_ref + detrend, and extract 141 features (cached per target,
-        grouping_mode & fold).
+        grouping_mode, fold_strategy, fold & split_signature).
         """
-        key = (target_dataset, str(grouping_mode), int(fold_index))
+        key = (
+            target_dataset,
+            str(grouping_mode),
+            str(fold_strategy),
+            int(fold_index),
+            str(fold_split_signature),
+        )
         if key in self._tl_fold_feature_cache:
             return self._tl_fold_feature_cache[key]
 
@@ -900,6 +1014,8 @@ class MatrixExecutionContext:
         test_indices: Sequence[int],
         grouping_mode: str,
         seed: int,
+        fold_strategy: str = "coupled_loco",
+        fold_split_signature: str = "",
     ) -> Dict[str, Any]:
         """
         Compute leak-free SSDA fold RMS normalization and extract 141 physical features:
@@ -908,13 +1024,22 @@ class MatrixExecutionContext:
           - Exception: `CWRU_48k` (has no Normal class) uses external `CWRU_12k` Normal
             recordings (`external_cwru12k_normal_reference`) without touching `CWRU_48k` $D_U$/$D_{test}$.
           - Applies `detrend_linear_window` + `/ max(rms_ref, EPSILON_RMS)` identically to
-            $D_L$, $D_U$, and $D_{test}$, caching by `(target_dataset, grouping_mode, seed, fold_index)`.
+            $D_L$, $D_U$, and $D_{test}$, caching by `(target_dataset, grouping_mode, fold_strategy, seed, fold_index, fold_split_signature)`.
         """
-        key = (target_dataset, str(grouping_mode), int(seed), int(fold_index))
+        key = (
+            target_dataset,
+            str(grouping_mode),
+            str(fold_strategy),
+            int(seed),
+            int(fold_index),
+            str(fold_split_signature),
+        )
         if key in self._ssda_fold_feature_cache:
             return self._ssda_fold_feature_cache[key]
 
-        recs, waves = self.get_native_ssda_dataset(target_dataset)
+        recs, waves = self.get_native_ssda_dataset(
+            target_dataset, grouping_mode=grouping_mode
+        )
 
         # Anti-leakage guard: RMS_ref normal candidates may ONLY come from labeled_indices
         norm_dl_waves: List[np.ndarray] = []
@@ -990,6 +1115,37 @@ class MatrixExecutionContext:
 # =============================================================================
 
 
+def _resolve_job_round_specs(
+    target_dataset: str,
+    records: Sequence[Any],
+    cond_groups: Sequence[str],
+    fold_strategy: str,
+    round_idx: int,
+    total_rounds: int,
+    schedule_seed: int,
+    label_attr: str = "raw_class",
+) -> Tuple[Any, Tuple[MultiRoundFoldSpec, ...]]:
+    eff_total = max(int(total_rounds), int(round_idx) + 1)
+    n_groups = len(set(str(g) for g in cond_groups))
+    round_meta = resolve_round_schedule(
+        target_dataset=target_dataset,
+        round_mode="explicit",
+        explicit_rounds=eff_total,
+        n_folds_override=n_groups,
+    )
+    schedule = generate_multiround_fold_plans(
+        records=records,
+        n_rounds=eff_total,
+        strategy=str(fold_strategy),
+        round_seeds=round_meta["round_seeds"],
+        condition_group_labels=cond_groups,
+        label_attr=label_attr,
+        schedule_seed=int(schedule_seed),
+        dataset_name=target_dataset,
+    )
+    return schedule, schedule.rounds[int(round_idx)]
+
+
 def execute_dg_job(
     ctx: MatrixExecutionContext,
     source_config_id: str,
@@ -998,6 +1154,11 @@ def execute_dg_job(
     job_dir: Path,
     include_classical: bool = True,
     feature_mode: str = "full_141",
+    round_idx: int = 0,
+    total_rounds: int = 1,
+    fold_strategy: str = "per_class_permuted",
+    pretrain_seed: Optional[int] = None,
+    schedule_seed: int = 42,
 ) -> Dict[str, Any]:
     t0 = time.time()
     job_dir.mkdir(parents=True, exist_ok=True)
@@ -1043,7 +1204,11 @@ def execute_dg_job(
         return blocked_payload
 
     bundle = ctx.get_or_build_source_bundle(
-        "DG", source_config_id, int(seed), feature_mode=feature_mode
+        "DG",
+        source_config_id,
+        int(seed),
+        feature_mode=feature_mode,
+        pretrain_seed=pretrain_seed,
     )
     dg_norm = bundle["dg_norm"]
     head_ckpt = bundle["source_head_ckpt"]
@@ -1119,10 +1284,22 @@ def execute_dg_job(
     ), "StandardScaler was mutated during target evaluation!"
 
     y_tgt_true = [str(r.harmonized_class) for r in tgt_recs]
-    eval_cond_groups = [
+    all_sample_ids = [str(r.sample_id) for r in tgt_recs_all]
+    eval_sample_ids = [str(r.sample_id) for r in tgt_recs]
+    all_cond_groups = [
         resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=dg_loco_grouping)
-        for r in tgt_recs
+        for r in tgt_recs_all
     ]
+    dg_schedule, dg_round_specs = _resolve_job_round_specs(
+        target_dataset=target_dataset,
+        records=tgt_recs_all,
+        cond_groups=all_cond_groups,
+        fold_strategy=fold_strategy,
+        round_idx=int(round_idx),
+        total_rounds=int(total_rounds),
+        schedule_seed=int(schedule_seed),
+        label_attr="raw_class",
+    )
 
     # TabNet DG evaluation (frozen encoder, unexpanded source head)
     pred_ids, probs, pred_names = predict_with_variable_class_head(
@@ -1136,8 +1313,10 @@ def execute_dg_job(
         head_class_names=head_ckpt.class_names,
         y_proba=probs,
     )
-    tabnet_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
-        condition_groups=eval_cond_groups,
+    tabnet_loco_breakdown = evaluate_dg_predictions_by_fold_specs(
+        fold_specs=dg_round_specs,
+        all_sample_ids=all_sample_ids,
+        eval_sample_ids=eval_sample_ids,
         y_true=y_tgt_true,
         y_pred=pred_ids,
         head_class_names=head_ckpt.class_names,
@@ -1179,8 +1358,10 @@ def execute_dg_job(
                 y_source_train=y_src_tr,
                 source_sample_weights=w_src_tr,
             )
-            clf_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
-                condition_groups=eval_cond_groups,
+            clf_loco_breakdown = evaluate_dg_predictions_by_fold_specs(
+                fold_specs=dg_round_specs,
+                all_sample_ids=all_sample_ids,
+                eval_sample_ids=eval_sample_ids,
                 y_true=y_tgt_true,
                 y_pred=res.y_pred_canonical_ids,
                 head_class_names=res.head_class_names,
@@ -1207,8 +1388,10 @@ def execute_dg_job(
             y_source_val=y_src_val,
             tabnet_params=ctx.hp,
         )
-        tn_sc_loco_breakdown = evaluate_dg_predictions_by_loco_fold(
-            condition_groups=eval_cond_groups,
+        tn_sc_loco_breakdown = evaluate_dg_predictions_by_fold_specs(
+            fold_specs=dg_round_specs,
+            all_sample_ids=all_sample_ids,
+            eval_sample_ids=eval_sample_ids,
             y_true=y_tgt_true,
             y_pred=res_tn_sc.y_pred_canonical_ids,
             head_class_names=res_tn_sc.head_class_names,
@@ -1274,6 +1457,13 @@ def execute_dg_job(
         ),
         "target": target_dataset,
         "loco_grouping_mode": dg_loco_grouping,
+        "fold_strategy": str(fold_strategy),
+        "round_idx": int(round_idx),
+        "total_rounds": int(total_rounds),
+        "round_seed": int(seed),
+        "pretrain_seed": int(bundle.get("pretrain_seed", seed)),
+        "unique_folds_in_schedule": int(dg_schedule.unique_folds),
+        "unique_complete_rounds_in_schedule": int(dg_schedule.unique_complete_rounds),
         "seed": int(seed),
         "feature_dimension": feature_dim,
         "balance_mode": bundle.get("balance_mode", ""),
@@ -1295,6 +1485,13 @@ def execute_dg_job(
             "feature_dimension": feature_dim,
             "source_config": source_config_id,
             "target": target_dataset,
+            "fold_strategy": str(fold_strategy),
+            "round_idx": int(round_idx),
+            "total_rounds": int(total_rounds),
+            "round_seed": int(seed),
+            "pretrain_seed": int(bundle.get("pretrain_seed", seed)),
+            "unique_folds_in_schedule": int(dg_schedule.unique_folds),
+            "unique_complete_rounds_in_schedule": int(dg_schedule.unique_complete_rounds),
             "seed": int(seed),
             "elapsed_seconds": elapsed,
             "tabnet_macro_f1": float(tabnet_metrics["macro_f1"]),
@@ -2181,6 +2378,7 @@ def _fit_eval_tabnet_tl_linear_probing(
     )
     return {
         "accuracy": fm.accuracy,
+        "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), preds.tolist())),
         "macro_f1": fm.macro_f1,
         "weighted_f1": fm.weighted_f1,
         "precision_macro": fm.precision_macro,
@@ -2216,12 +2414,26 @@ def execute_tl_job(
     job_dir: Path,
     include_classical: bool = True,
     max_loco_folds: Optional[int] = None,
+    round_idx: int = 0,
+    total_rounds: int = 1,
+    fold_strategy: str = "per_class_permuted",
+    pretrain_seed: Optional[int] = None,
+    schedule_seed: int = 42,
 ) -> Dict[str, Any]:
     t0 = time.time()
     job_dir.mkdir(parents=True, exist_ok=True)
 
-    bundle = ctx.get_or_build_source_bundle("TL", source_config_id, int(seed))
-    pretrainer = bundle["pretrainer"]
+    eff_pt_seed = (
+        int(pretrain_seed)
+        if pretrain_seed is not None
+        else (int(ctx.pretrain_seed) if ctx.pretrain_seed is not None else int(seed))
+    )
+    pretrainer, pretrainer_zip = ctx.get_or_load_pretrained_encoder(
+        source_config_id=source_config_id,
+        seed=int(seed),
+        feature_mode="full_141",
+        pretrain_seed=eff_pt_seed,
+    )
 
     tgt_recs, _ = ctx.get_native_tl_dataset(target_dataset)
     native_classes = sorted({r.raw_class for r in tgt_recs})
@@ -2235,8 +2447,21 @@ def execute_tl_job(
         .get("target_loco_grouping", {})
         .get(target_dataset, "native_condition")
     )
-    all_folds = build_tl_loco_folds(tgt_recs, target_dataset, grouping_mode=grouping_mode)
-    selected_folds = all_folds[: int(max_loco_folds)] if max_loco_folds is not None else all_folds
+    cond_groups = [
+        resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=grouping_mode)
+        for r in tgt_recs
+    ]
+    tl_schedule, round_specs = _resolve_job_round_specs(
+        target_dataset=target_dataset,
+        records=tgt_recs,
+        cond_groups=cond_groups,
+        fold_strategy=fold_strategy,
+        round_idx=int(round_idx),
+        total_rounds=int(total_rounds),
+        schedule_seed=int(schedule_seed),
+        label_attr="raw_class",
+    )
+    selected_folds = round_specs[: int(max_loco_folds)] if max_loco_folds is not None else round_specs
 
     per_model_folds: Dict[str, List[Dict[str, Any]]] = {
         "TabNet_TL_Scratch": [],
@@ -2256,24 +2481,39 @@ def execute_tl_job(
         y_tr = y_all[tr_idx]
         y_te = y_all[te_idx]
 
-        fold_feats = ctx.get_or_extract_tl_fold_features(
-            target_dataset=target_dataset,
-            fold_index=fold.fold_index,
-            fold_train_indices=tr_idx,
-            fold_test_indices=te_idx,
-            grouping_mode=grouping_mode,
-        )
+        tl_extract_kwargs: Dict[str, Any] = {
+            "target_dataset": target_dataset,
+            "fold_index": fold.fold_index,
+            "fold_train_indices": tr_idx,
+            "fold_test_indices": te_idx,
+            "grouping_mode": grouping_mode,
+        }
+        try:
+            tl_sig_params = inspect.signature(ctx.get_or_extract_tl_fold_features).parameters
+            if "fold_strategy" in tl_sig_params:
+                tl_extract_kwargs["fold_strategy"] = str(fold_strategy)
+            if "fold_split_signature" in tl_sig_params:
+                tl_extract_kwargs["fold_split_signature"] = fold.split_signature
+        except (TypeError, ValueError):
+            pass
+        fold_feats = ctx.get_or_extract_tl_fold_features(**tl_extract_kwargs)
         # Fit StandardScaler strictly on LOCO training conditions
         fold_scaler = StandardScaler()
         X_tr_scaled = fold_scaler.fit_transform(fold_feats["X_train_raw"]).astype(np.float32)
         X_te_scaled = fold_scaler.transform(fold_feats["X_test_raw"]).astype(np.float32)
 
+        train_cond_groups = sorted({cond_groups[i] for i in tr_idx})
         fold_audit_rows.append(
             {
                 "fold_index": fold.fold_index,
+                "round_index": int(round_idx),
+                "round_seed": int(seed),
+                "fold_strategy": str(fold_strategy),
                 "loco_grouping_mode": grouping_mode,
                 "test_condition": fold.test_condition,
-                "n_train_conditions": len(fold.train_conditions),
+                "class_test_conditions": dict(fold.class_test_conditions),
+                "split_signature": fold.split_signature,
+                "n_train_conditions": len(train_cond_groups),
                 "n_train_windows": len(tr_idx),
                 "n_test_windows": len(te_idx),
                 "rms_ref": fold_feats["rms_ref"],
@@ -2281,25 +2521,33 @@ def execute_tl_job(
             }
         )
 
+        common_meta = {
+            "fold_index": int(fold.fold_index),
+            "round_index": int(round_idx),
+            "round_seed": int(seed),
+            "test_condition": fold.test_condition,
+            "split_signature": fold.split_signature,
+        }
+
         # 1. Scratch
         m_scratch = _fit_eval_tabnet_tl_classifier(
             X_tr_scaled, y_tr, X_te_scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=None
         )
-        m_scratch["test_condition"] = fold.test_condition
+        m_scratch.update(common_meta)
         per_model_folds["TabNet_TL_Scratch"].append(m_scratch)
 
         # 2. Fine-Tuning (initialized from source pretrainer)
         m_ft = _fit_eval_tabnet_tl_classifier(
             X_tr_scaled, y_tr, X_te_scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=pretrainer
         )
-        m_ft["test_condition"] = fold.test_condition
+        m_ft.update(common_meta)
         per_model_folds["TabNet_TL_FineTuning"].append(m_ft)
 
         # 3. Linear Probing (frozen encoder)
         m_lp = _fit_eval_tabnet_tl_linear_probing(
             pretrainer, X_tr_scaled, y_tr, X_te_scaled, y_te, len(native_classes), expected_ids, int(seed), ctx.hp
         )
-        m_lp["test_condition"] = fold.test_condition
+        m_lp.update(common_meta)
         per_model_folds["TabNet_TL_LinearProbing"].append(m_lp)
 
         # 4. Classical baselines (RF and SVM on LOCO train)
@@ -2316,8 +2564,9 @@ def execute_tl_job(
             rf_fm = compute_fold_metrics(y_te.tolist(), rf_preds.tolist(), rf_probs.tolist(), expected_ids)
             per_model_folds["RandomForest_TL_LOCO"].append(
                 {
-                    "test_condition": fold.test_condition,
+                    **common_meta,
                     "accuracy": rf_fm.accuracy,
+                    "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), rf_preds.tolist())),
                     "macro_f1": rf_fm.macro_f1,
                     "weighted_f1": rf_fm.weighted_f1,
                     "precision_macro": rf_fm.precision_macro,
@@ -2334,8 +2583,9 @@ def execute_tl_job(
             svm_fm = compute_fold_metrics(y_te.tolist(), svm_preds.tolist(), svm_probs.tolist(), expected_ids)
             per_model_folds["SVM_TL_LOCO"].append(
                 {
-                    "test_condition": fold.test_condition,
+                    **common_meta,
                     "accuracy": svm_fm.accuracy,
+                    "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), svm_preds.tolist())),
                     "macro_f1": svm_fm.macro_f1,
                     "weighted_f1": svm_fm.weighted_f1,
                     "precision_macro": svm_fm.precision_macro,
@@ -2370,8 +2620,9 @@ def execute_tl_job(
             )
             per_model_folds["LightGBM_TL_LOCO"].append(
                 {
-                    "test_condition": fold.test_condition,
+                    **common_meta,
                     "accuracy": lgbm_fm.accuracy,
+                    "balanced_accuracy": float(balanced_accuracy_score(y_te.tolist(), lgbm_preds.tolist())),
                     "macro_f1": lgbm_fm.macro_f1,
                     "weighted_f1": lgbm_fm.weighted_f1,
                     "precision_macro": lgbm_fm.precision_macro,
@@ -2388,7 +2639,20 @@ def execute_tl_job(
         }
         for m_name, folds_list in per_model_folds.items()
     }
-    _save_split_manifest_files(bundle["src_manifest"], job_dir, "source_split_manifest")
+    cached_bundle = ctx._source_bundle_cache.get(
+        ("SELF_RMS_TRAIN", "full_141", source_config_id, eff_pt_seed, eff_pt_seed)
+    )
+    if cached_bundle is not None and "src_manifest" in cached_bundle:
+        _save_split_manifest_files(cached_bundle["src_manifest"], job_dir, "source_split_manifest")
+    else:
+        atomic_write_json(
+            job_dir / "pretrainer_reuse_manifest.json",
+            {
+                "cached_pretrainer_zip": str(pretrainer_zip),
+                "pretrain_seed": eff_pt_seed,
+                "source_config": source_config_id,
+            },
+        )
     atomic_write_json(job_dir / "loco_folds_manifest.json", fold_audit_rows)
 
     elapsed = round(time.time() - t0, 3)
@@ -2400,12 +2664,19 @@ def execute_tl_job(
         "target": target_dataset,
         "target_native_classes": native_classes,
         "loco_grouping_mode": grouping_mode,
+        "fold_strategy": str(fold_strategy),
+        "round_idx": int(round_idx),
+        "total_rounds": int(total_rounds),
+        "round_seed": int(seed),
+        "pretrain_seed": eff_pt_seed,
+        "unique_folds_in_schedule": int(tl_schedule.unique_folds),
+        "unique_complete_rounds_in_schedule": int(tl_schedule.unique_complete_rounds),
         "seed": int(seed),
         "feature_dimension": 141,
         "n_loco_folds_executed": len(selected_folds),
-        "n_loco_folds_total_available": len(all_folds),
+        "n_loco_folds_total_available": len(round_specs),
         "elapsed_seconds": elapsed,
-        "shared_pretrainer_zip": bundle["shared_pretrainer_zip"],
+        "shared_pretrainer_zip": str(pretrainer_zip),
         "models": models_summary,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }
@@ -2418,6 +2689,13 @@ def execute_tl_job(
             "source_config": source_config_id,
             "target": target_dataset,
             "loco_grouping_mode": grouping_mode,
+            "fold_strategy": str(fold_strategy),
+            "round_idx": int(round_idx),
+            "total_rounds": int(total_rounds),
+            "round_seed": int(seed),
+            "pretrain_seed": eff_pt_seed,
+            "unique_folds_in_schedule": int(tl_schedule.unique_folds),
+            "unique_complete_rounds_in_schedule": int(tl_schedule.unique_complete_rounds),
             "seed": int(seed),
             "n_loco_folds_executed": len(selected_folds),
             "elapsed_seconds": elapsed,
@@ -2550,6 +2828,11 @@ def execute_ssda_job(
     job_dir: Path,
     include_classical: bool = True,
     max_loco_folds: Optional[int] = None,
+    round_idx: int = 0,
+    total_rounds: int = 1,
+    fold_strategy: str = "per_class_permuted",
+    pretrain_seed: Optional[int] = None,
+    schedule_seed: int = 42,
 ) -> Dict[str, Any]:
     """
     Execute Inductive LOCO Semi-Supervised Domain Adaptation (`SSDA`,
@@ -2598,10 +2881,16 @@ def execute_ssda_job(
         )
     )
 
+    eff_pt_seed = (
+        int(pretrain_seed)
+        if pretrain_seed is not None
+        else (int(ctx.pretrain_seed) if ctx.pretrain_seed is not None else int(seed))
+    )
     pretrainer, pretrainer_zip = ctx.get_or_load_pretrained_encoder(
         source_config_id=source_config_id,
         seed=int(seed),
         feature_mode="full_141",
+        pretrain_seed=eff_pt_seed,
     )
     pt_enc_before = {
         k: v.detach().cpu().numpy().copy()
@@ -2613,7 +2902,9 @@ def execute_ssda_job(
         torch.device("cuda" if torch.cuda.is_available() else "cpu"),
     )
 
-    tgt_recs, _ = ctx.get_native_ssda_dataset(target_dataset)
+    tgt_recs, _ = ctx.get_native_ssda_dataset(
+        target_dataset, grouping_mode=grouping_mode
+    )
     native_classes = sorted({r.raw_class for r in tgt_recs})
     cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
     expected_ids = list(range(len(native_classes)))
@@ -2623,6 +2914,16 @@ def execute_ssda_job(
         resolve_tl_condition_group(target_dataset, r.condition, grouping_mode=grouping_mode)
         for r in tgt_recs
     ]
+    ssda_schedule, round_specs = _resolve_job_round_specs(
+        target_dataset=target_dataset,
+        records=tgt_recs,
+        cond_groups=cond_groups,
+        fold_strategy=fold_strategy,
+        round_idx=int(round_idx),
+        total_rounds=int(total_rounds),
+        schedule_seed=int(schedule_seed),
+        label_attr="raw_class",
+    )
     all_folds = create_loco_ssda_fold_splits(
         records=tgt_recs,
         seed=int(seed),
@@ -2630,7 +2931,9 @@ def execute_ssda_job(
         labeled_fraction=labeled_fraction,
         min_recordings_per_class=min_rec_per_cls,
         label_attr="raw_class",
+        precomputed_fold_specs=round_specs,
     )
+    spec_by_fold_idx = {int(sp.fold_index): sp for sp in round_specs}
     selected_folds = (
         all_folds[: int(max_loco_folds)] if max_loco_folds is not None else all_folds
     )
@@ -2666,15 +2969,24 @@ def execute_ssda_job(
         y_U_hidden = y_all[u_idxs]
         y_te = y_all[te_idxs]
 
-        fold_feats = ctx.get_or_extract_ssda_fold_features(
-            target_dataset=target_dataset,
-            fold_index=fold.fold_index,
-            labeled_indices=l_idxs,
-            unlabeled_indices=u_idxs,
-            test_indices=te_idxs,
-            grouping_mode=grouping_mode,
-            seed=int(seed),
-        )
+        ssda_extract_kwargs: Dict[str, Any] = {
+            "target_dataset": target_dataset,
+            "fold_index": fold.fold_index,
+            "labeled_indices": l_idxs,
+            "unlabeled_indices": u_idxs,
+            "test_indices": te_idxs,
+            "grouping_mode": grouping_mode,
+            "seed": int(seed),
+        }
+        try:
+            ssda_sig_params = inspect.signature(ctx.get_or_extract_ssda_fold_features).parameters
+            if "fold_strategy" in ssda_sig_params:
+                ssda_extract_kwargs["fold_strategy"] = str(fold_strategy)
+            if "fold_split_signature" in ssda_sig_params:
+                ssda_extract_kwargs["fold_split_signature"] = fold.split_signature
+        except (TypeError, ValueError):
+            pass
+        fold_feats = ctx.get_or_extract_ssda_fold_features(**ssda_extract_kwargs)
         X_L_raw = fold_feats["X_L_raw"]
         X_U_raw = fold_feats["X_U_raw"]
         X_te_raw = fold_feats["X_test_raw"]
@@ -2747,6 +3059,9 @@ def execute_ssda_job(
             pretrainer=pretrainer,
         )
         m_proto_ft["fold_index"] = fold.fold_index
+        m_proto_ft["round_index"] = int(round_idx)
+        m_proto_ft["round_seed"] = int(seed)
+        m_proto_ft["split_signature"] = fold.split_signature
         m_proto_ft["test_condition"] = fold.test_condition
         m_proto_ft["pseudo_label_macro_f1"] = audit_l["pseudo_label_macro_f1"]
         m_proto_ft["pseudo_label_accuracy"] = audit_l["pseudo_label_accuracy"]
@@ -2763,10 +3078,15 @@ def execute_ssda_job(
         )
         assert pt_enc_diff == 0.0, f"Cached TabNetPretrainer encoder mutated: diff={pt_enc_diff}"
 
+        sp_meta = spec_by_fold_idx.get(int(fold.fold_index))
         fold_audit_entry: Dict[str, Any] = {
             "fold_index": fold.fold_index,
+            "round_index": int(round_idx),
+            "round_seed": int(seed),
+            "fold_strategy": str(fold_strategy),
             "loco_grouping_mode": grouping_mode,
             "test_condition": fold.test_condition,
+            "class_test_conditions": dict(sp_meta.class_test_conditions) if sp_meta is not None else {},
             "train_conditions": list(fold.train_conditions),
             "split_signature": fold.split_signature,
             "n_labeled_recordings": len(fold.labeled_recording_keys),
@@ -2799,6 +3119,9 @@ def execute_ssda_job(
                     clf_name, X_L_10scaled, y_L, X_te_10scaled, y_te, expected_ids, int(seed)
                 )
                 m_10["fold_index"] = fold.fold_index
+                m_10["round_index"] = int(round_idx)
+                m_10["round_seed"] = int(seed)
+                m_10["split_signature"] = fold.split_signature
                 m_10["test_condition"] = fold.test_condition
                 per_model_folds[f"{short_prefix}_SSDA_10pctOnly"].append(m_10)
 
@@ -2806,6 +3129,9 @@ def execute_ssda_job(
                 X_L_10scaled, y_L, X_te_10scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=None
             )
             m_tn10["fold_index"] = fold.fold_index
+            m_tn10["round_index"] = int(round_idx)
+            m_tn10["round_seed"] = int(seed)
+            m_tn10["split_signature"] = fold.split_signature
             m_tn10["test_condition"] = fold.test_condition
             per_model_folds["TabNet_SSDA_10pctOnly_Scratch"].append(m_tn10)
 
@@ -2844,6 +3170,9 @@ def execute_ssda_job(
                     clf_name, X_100_scaled, y_100_raw, X_te_scaled, y_te, expected_ids, int(seed)
                 )
                 m_c100["fold_index"] = fold.fold_index
+                m_c100["round_index"] = int(round_idx)
+                m_c100["round_seed"] = int(seed)
+                m_c100["split_signature"] = fold.split_signature
                 m_c100["test_condition"] = fold.test_condition
                 per_model_folds[f"{short_prefix}_SSDA_Centroid100"].append(m_c100)
 
@@ -2851,6 +3180,9 @@ def execute_ssda_job(
                 X_100_scaled, y_100_raw, X_te_scaled, y_te, expected_ids, int(seed), ctx.hp, pretrainer=None
             )
             m_tnc100["fold_index"] = fold.fold_index
+            m_tnc100["round_index"] = int(round_idx)
+            m_tnc100["round_seed"] = int(seed)
+            m_tnc100["split_signature"] = fold.split_signature
             m_tnc100["test_condition"] = fold.test_condition
             per_model_folds["TabNet_SSDA_Centroid100_Scratch"].append(m_tnc100)
 
@@ -2895,6 +3227,13 @@ def execute_ssda_job(
             "10pct_only_baselines": "fold_labeled_10pct_only",
         },
         "seed": int(seed),
+        "fold_strategy": str(fold_strategy),
+        "round_idx": int(round_idx),
+        "total_rounds": int(total_rounds),
+        "round_seed": int(seed),
+        "pretrain_seed": eff_pt_seed,
+        "unique_folds_in_schedule": int(ssda_schedule.unique_folds),
+        "unique_complete_rounds_in_schedule": int(ssda_schedule.unique_complete_rounds),
         "feature_dimension": 141,
         "n_loco_folds_executed": len(selected_folds),
         "n_loco_folds_total_available": len(all_folds),
@@ -2915,6 +3254,13 @@ def execute_ssda_job(
             "source_config": source_config_id,
             "target": target_dataset,
             "loco_grouping_mode": grouping_mode,
+            "fold_strategy": str(fold_strategy),
+            "round_idx": int(round_idx),
+            "total_rounds": int(total_rounds),
+            "round_seed": int(seed),
+            "pretrain_seed": eff_pt_seed,
+            "unique_folds_in_schedule": int(ssda_schedule.unique_folds),
+            "unique_complete_rounds_in_schedule": int(ssda_schedule.unique_complete_rounds),
             "seed": int(seed),
             "n_loco_folds_executed": len(selected_folds),
             "elapsed_seconds": elapsed,

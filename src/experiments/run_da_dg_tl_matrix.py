@@ -33,6 +33,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.config import RESULTS_DIR
 from src.vibnet.data.registry import load_yaml_config
 from src.vibnet.evaluation.da_dg_tl_protocol import (
+    CANONICAL_FOLDS_BY_TARGET,
     CANONICAL_SEEDS,
     DA_DG_TARGETS,
     DATASET_PHYSICAL_UNITS,
@@ -40,6 +41,8 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     PRETRAIN_ONLY_SOURCES_BY_CONFIG,
     PRETRAIN_SOURCE_CONFIGS,
     SOURCE_CONFIGS,
+    SUPPORTED_FOLD_STRATEGIES,
+    SUPPORTED_ROUND_MODES,
     TL_TARGETS,
     UOC_SHORT_WINDOW_EXCEPTION_METADATA,
     WindowRecord,
@@ -56,6 +59,7 @@ from src.vibnet.evaluation.da_dg_tl_protocol import (
     get_scale_sensitive_15_indices,
     get_source_config_classes,
     load_dataset_window_records,
+    resolve_round_schedule,
 )
 from src.vibnet.evaluation.da_dg_tl_runner import (
     MatrixExecutionContext,
@@ -212,8 +216,23 @@ def build_execution_plan(
     targets: Optional[Sequence[str]],
     seeds: Sequence[int],
     dg_feature_modes: Optional[Sequence[str]] = None,
+    fold_strategy: str = "per_class_permuted",
+    round_mode: str = "single",
+    target_min_evals: int = 30,
+    pretrain_seed: Optional[int] = 42,
+    schedule_seed: int = 42,
+    pretrainer_cache_dir: Optional[Path] = None,
+    resume_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Build a deterministic audit & execution plan for the requested matrix slice."""
+    if fold_strategy not in SUPPORTED_FOLD_STRATEGIES:
+        raise ValueError(
+            f"Unsupported fold_strategy '{fold_strategy}'. Expected {SUPPORTED_FOLD_STRATEGIES}."
+        )
+    if round_mode not in SUPPORTED_ROUND_MODES:
+        raise ValueError(
+            f"Unsupported round_mode '{round_mode}'. Expected {SUPPORTED_ROUND_MODES}."
+        )
     coverage_by_src = {
         sc: diagnose_source_config_class_coverage(sc) for sc in source_configs
     }
@@ -405,7 +424,22 @@ def build_execution_plan(
                         exec_status = f"READY_TARGET_LOCO_TRAIN_NORMAL_RMS ({g_mode})"
                         unit_note = f"TL uses target LOCO ({g_mode}) training conditions Normal RMS_ref."
 
-                    for seed in seeds:
+                    n_folds_tgt = (
+                        tl_loco_audit.get(tgt, {}).get("n_folds")
+                        if tgt in tl_loco_audit and "n_folds" in tl_loco_audit[tgt]
+                        else CANONICAL_FOLDS_BY_TARGET.get(tgt)
+                    )
+                    tgt_sched = resolve_round_schedule(
+                        target_dataset=tgt,
+                        round_mode=round_mode,
+                        target_min_evals=target_min_evals,
+                        explicit_rounds=len(seeds) if round_mode == "explicit" else None,
+                        explicit_seeds=seeds if round_mode == "explicit" else None,
+                        n_folds_override=n_folds_tgt,
+                    )
+                    n_r = int(tgt_sched["n_rounds"])
+                    n_f = int(tgt_sched["n_folds"])
+                    for round_idx, round_seed in enumerate(tgt_sched["round_seeds"]):
                         job_entry: Dict[str, Any] = {
                             "protocol": proto,
                             "feature_mode": f_mode,
@@ -421,7 +455,17 @@ def build_execution_plan(
                             ),
                             "target": tgt,
                             "target_physical_unit": DATASET_PHYSICAL_UNITS.get(tgt, "unknown"),
-                            "seed": int(seed),
+                            "seed": int(round_seed),
+                            "round_idx": int(round_idx),
+                            "total_rounds": n_r,
+                            "round_seed": int(round_seed),
+                            "pretrain_seed": (
+                                int(pretrain_seed) if pretrain_seed is not None else int(round_seed)
+                            ),
+                            "fold_strategy": str(fold_strategy),
+                            "schedule_seed": int(schedule_seed),
+                            "n_folds_per_round": n_f,
+                            "expected_total_evals_for_target": int(tgt_sched["total_evals"]),
                             "initial_source_head_classes": list(src_classes),
                             "initial_source_head_dim": len(src_classes),
                             "evaluation_head_classes": head_classes,
@@ -438,6 +482,93 @@ def build_execution_plan(
                             )
                         jobs.append(job_entry)
 
+    # Summarize per-target multi-round schedule and pretrainer cache availability
+    all_targets_in_plan = sorted({str(j["target"]) for j in jobs})
+    multiround_schedule_by_target: Dict[str, Any] = {}
+    canonical_n_classes_map = {
+        "CWRU_12k": 4,
+        "CWRU_48k": 3,
+        "PU": 3,
+        "HUST_Gearbox": 3,
+        "UOEMD": 8,
+    }
+    for tgt in all_targets_in_plan:
+        n_folds_tgt = (
+            tl_loco_audit.get(tgt, {}).get("n_folds")
+            if tgt in tl_loco_audit and "n_folds" in tl_loco_audit[tgt]
+            else CANONICAL_FOLDS_BY_TARGET.get(tgt)
+        )
+        t_sched = resolve_round_schedule(
+            target_dataset=tgt,
+            round_mode=round_mode,
+            target_min_evals=target_min_evals,
+            explicit_rounds=len(seeds) if round_mode == "explicit" else None,
+            explicit_seeds=seeds if round_mode == "explicit" else None,
+            n_folds_override=n_folds_tgt,
+        )
+        n_r = int(t_sched["n_rounds"])
+        n_f = int(t_sched["n_folds"])
+        n_c = canonical_n_classes_map.get(tgt, 3)
+        if fold_strategy == "coupled_loco":
+            u_folds = n_f
+            u_complete = 1
+        else:
+            max_disj = n_f ** max(0, n_c - 1)
+            u_folds = min(n_r, max_disj) * n_f
+            u_complete = n_r
+        multiround_schedule_by_target[tgt] = {
+            "n_folds_per_round": n_f,
+            "n_classes": n_c,
+            "n_rounds": n_r,
+            "total_evals": int(t_sched["total_evals"]),
+            "round_seeds": list(t_sched["round_seeds"]),
+            "fold_strategy": str(fold_strategy),
+            "expected_unique_folds": int(u_folds),
+            "expected_unique_complete_rounds": int(u_complete),
+        }
+
+    eff_pt_seed = int(pretrain_seed) if pretrain_seed is not None else int(seeds[0])
+    pt_cand_dirs: List[Path] = []
+    if resume_dir is not None:
+        pt_cand_dirs.append(Path(resume_dir).expanduser().resolve() / "shared_pretrainers")
+    cfg_pt_cache = pretrainer_cache_dir or ssda_cfg.get("pretrainer_cache_dir")
+    if cfg_pt_cache:
+        p_pt = Path(str(cfg_pt_cache)).expanduser()
+        p_pt_abs = p_pt.resolve() if p_pt.is_absolute() else (PROJECT_ROOT / p_pt).resolve()
+        pt_cand_dirs.extend([p_pt_abs, p_pt_abs / "shared_pretrainers"])
+
+    pretrainer_cache_audit: Dict[str, Any] = {}
+    for sc in source_configs:
+        f_modes_needed = sorted(
+            {str(j.get("feature_mode", "full_141")) for j in jobs if j["source_config"] == sc}
+        )
+        for fm in f_modes_needed:
+            dir_tag = (
+                f"SELF_RMS_TRAIN_{sc}_seed{eff_pt_seed}"
+                if fm == "full_141"
+                else f"SELF_RMS_TRAIN_{fm}_{sc}_seed{eff_pt_seed}"
+            )
+            zip_name = f"tabnet_pretrainer_{sc}_seed{eff_pt_seed}.zip"
+            scaler_name = f"scaler_{sc}_seed{eff_pt_seed}.npz"
+            hit_zip: Optional[Path] = None
+            hit_scaler: Optional[Path] = None
+            for bdir in pt_cand_dirs:
+                z_p = bdir / dir_tag / zip_name
+                if z_p.is_file():
+                    hit_zip = z_p
+                    s_p = bdir / dir_tag / scaler_name
+                    if s_p.is_file():
+                        hit_scaler = s_p
+                    break
+            pretrainer_cache_audit[f"{sc}__{fm}"] = {
+                "source_config": sc,
+                "feature_mode": fm,
+                "pretrain_seed": eff_pt_seed,
+                "status": "CACHE_HIT" if hit_zip is not None else "WILL_TRAIN",
+                "pretrainer_zip": str(hit_zip) if hit_zip is not None else None,
+                "scaler_npz": str(hit_scaler) if hit_scaler is not None else None,
+            }
+
     plan_short_window_exceptions: Dict[str, Any] = {}
     if "S6_All7" in source_configs:
         plan_short_window_exceptions["UOC"] = dict(UOC_SHORT_WINDOW_EXCEPTION_METADATA)
@@ -445,6 +576,13 @@ def build_execution_plan(
     return {
         "experiment_id": config.get("experiment_id", "da_dg_tl_matrix"),
         "protocols": list(protocols),
+        "fold_strategy": str(fold_strategy),
+        "round_mode": str(round_mode),
+        "target_min_evals": int(target_min_evals),
+        "pretrain_seed": eff_pt_seed,
+        "schedule_seed": int(schedule_seed),
+        "multiround_schedule_by_target": multiround_schedule_by_target,
+        "pretrainer_cache_audit": pretrainer_cache_audit,
         "dg_feature_modes": resolved_dg_modes,
         "dg_source_normalization_mode": dg_source_norm_mode,
         "source_balancing_mode": source_balancing_mode,
@@ -477,19 +615,23 @@ def _make_job_id(
     target: str,
     seed: int,
     feature_mode: str = "full_141",
+    round_idx: Optional[int] = None,
 ) -> str:
-    if protocol == "DG" and feature_mode == "invariant_126":
-        return f"DG_INV126__{source_config}__{target}__seed{int(seed)}"
-    return f"{protocol}__{source_config}__{target}__seed{int(seed)}"
+    prefix = f"DG_INV126" if (protocol == "DG" and feature_mode == "invariant_126") else protocol
+    if round_idx is not None:
+        return f"{prefix}__{source_config}__{target}__r{int(round_idx):02d}_seed{int(seed)}"
+    return f"{prefix}__{source_config}__{target}__seed{int(seed)}"
 
 
 def consolidate_matrix_summary(run_dir: Path) -> Dict[str, Any]:
     """
-    Rebuild `matrix_summary.json` and `matrix_summary.csv` atomically from all
-    `jobs/*/COMPLETED.json` files inside `run_dir`. Never modifies individual job dirs.
+    Rebuild `matrix_summary.json`, `matrix_summary.csv`, and `fold_level_results.csv`
+    atomically from all `jobs/*/COMPLETED.json` and `jobs/*/metrics.json` files inside
+    `run_dir`. Never modifies individual job dirs.
     """
     jobs_root = run_dir / "jobs"
     rows: List[Dict[str, Any]] = []
+    fold_rows: List[Dict[str, Any]] = []
     completed_count = 0
     blocked_count = 0
 
@@ -522,6 +664,62 @@ def consolidate_matrix_summary(run_dir: Path) -> Dict[str, Any]:
                             "timestamp_utc": data.get("timestamp_utc", ""),
                         }
                     )
+
+                metrics_path = job_dir / "metrics.json"
+                if metrics_path.is_file():
+                    try:
+                        m_payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        m_payload = None
+                    if isinstance(m_payload, dict):
+                        j_proto = str(m_payload.get("protocol", data.get("protocol", "")))
+                        j_fmode = str(m_payload.get("feature_mode", data.get("feature_mode", "full_141")))
+                        j_sc = str(m_payload.get("source_config", data.get("source_config", "")))
+                        j_tgt = str(m_payload.get("target", data.get("target", "")))
+                        j_fstrat = str(m_payload.get("fold_strategy", data.get("fold_strategy", "coupled_loco")))
+                        j_ridx = m_payload.get("round_idx", data.get("round_idx", 0))
+                        j_rseed = m_payload.get("round_seed", m_payload.get("seed", data.get("seed", "")))
+                        j_ptseed = m_payload.get("pretrain_seed", data.get("pretrain_seed", j_rseed))
+                        for model_name, m_data in sorted(m_payload.get("models", {}).items()):
+                            if not isinstance(m_data, dict):
+                                continue
+                            if isinstance(m_data.get("per_fold"), list):
+                                per_fold_list = m_data["per_fold"]
+                            elif isinstance(m_data.get("loco_fold_breakdown"), dict) and isinstance(
+                                m_data["loco_fold_breakdown"].get("per_fold"), list
+                            ):
+                                per_fold_list = m_data["loco_fold_breakdown"]["per_fold"]
+                            else:
+                                per_fold_list = []
+
+                            for pos_idx, f_item in enumerate(per_fold_list):
+                                if not isinstance(f_item, dict):
+                                    continue
+                                f_idx = f_item.get("fold_index", pos_idx)
+                                f_name = f_item.get("test_condition", f"fold_{f_idx}")
+                                bal_acc = f_item.get("balanced_accuracy", f_item.get("recall_macro", ""))
+                                fold_rows.append(
+                                    {
+                                        "job_id": job_dir.name,
+                                        "protocol": j_proto,
+                                        "feature_mode": j_fmode,
+                                        "source_config": j_sc,
+                                        "target": j_tgt,
+                                        "fold_strategy": j_fstrat,
+                                        "round_idx": f_item.get("round_index", j_ridx),
+                                        "round_seed": f_item.get("round_seed", j_rseed),
+                                        "pretrain_seed": j_ptseed,
+                                        "fold_idx": f_idx,
+                                        "fold_name": f_name,
+                                        "split_signature": f_item.get("split_signature", ""),
+                                        "model": model_name,
+                                        "macro_f1": f_item.get("macro_f1", ""),
+                                        "accuracy": f_item.get("accuracy", ""),
+                                        "balanced_accuracy": bal_acc,
+                                        "roc_auc_ovr": f_item.get("roc_auc_ovr", ""),
+                                        "pseudo_label_macro_f1": f_item.get("pseudo_label_macro_f1", ""),
+                                    }
+                                )
             elif status == "BLOCKED_INCOMPATIBLE_UNIT":
                 blocked_count += 1
                 rows.append(
@@ -545,6 +743,7 @@ def consolidate_matrix_summary(run_dir: Path) -> Dict[str, Any]:
         "completed_jobs": completed_count,
         "blocked_jobs": blocked_count,
         "total_summary_rows": len(rows),
+        "fold_level_csv_rows": len(fold_rows),
         "rows": rows,
     }
     atomic_write_json(run_dir / "matrix_summary.json", summary)
@@ -569,6 +768,34 @@ def consolidate_matrix_summary(run_dir: Path) -> Dict[str, Any]:
         writer.writeheader()
         writer.writerows(rows)
     tmp_csv.replace(csv_path)
+
+    fold_csv_path = run_dir / "fold_level_results.csv"
+    tmp_fold_csv = fold_csv_path.with_suffix(".csv.tmp")
+    fold_fieldnames = [
+        "job_id",
+        "protocol",
+        "feature_mode",
+        "source_config",
+        "target",
+        "fold_strategy",
+        "round_idx",
+        "round_seed",
+        "pretrain_seed",
+        "fold_idx",
+        "fold_name",
+        "split_signature",
+        "model",
+        "macro_f1",
+        "accuracy",
+        "balanced_accuracy",
+        "roc_auc_ovr",
+        "pseudo_label_macro_f1",
+    ]
+    with tmp_fold_csv.open("w", newline="", encoding="utf-8") as fp:
+        writer = csv.DictWriter(fp, fieldnames=fold_fieldnames)
+        writer.writeheader()
+        writer.writerows(fold_rows)
+    tmp_fold_csv.replace(fold_csv_path)
     return summary
 
 
@@ -584,13 +811,15 @@ def execute_matrix_plan(
     Execute all jobs in `plan["jobs"]` with safe atomic resume:
       - Jobs whose `jobs/<job_id>/COMPLETED.json` already exists are skipped without overwriting.
       - DG jobs targeting `PU` (Volts) under 141 features are recorded as `BLOCKED_INCOMPATIBLE_UNIT`.
-      - After every job, consolidates `matrix_summary.csv` and `matrix_summary.json`.
+      - After every job, consolidates `matrix_summary.csv`, `matrix_summary.json`, and `fold_level_results.csv`.
     """
+    plan_pt_seed = plan.get("pretrain_seed")
     ctx = MatrixExecutionContext(
         run_dir=run_dir,
         config=config,
         project_root=PROJECT_ROOT,
         pretrainer_cache_dir=pretrainer_cache_dir,
+        pretrain_seed=int(plan_pt_seed) if plan_pt_seed is not None else None,
     )
     jobs_root = run_dir / "jobs"
     jobs_root.mkdir(parents=True, exist_ok=True)
@@ -606,7 +835,20 @@ def execute_matrix_plan(
         sc = str(job["source_config"])
         tgt = str(job["target"])
         seed = int(job["seed"])
-        job_id = _make_job_id(proto, sc, tgt, seed, feature_mode=f_mode)
+        round_idx = job.get("round_idx")
+        total_rounds = int(job.get("total_rounds", 1))
+        fold_strategy = str(job.get("fold_strategy", plan.get("fold_strategy", "per_class_permuted")))
+        pt_seed = job.get("pretrain_seed", plan_pt_seed)
+        sched_seed = int(job.get("schedule_seed", plan.get("schedule_seed", 42)))
+
+        job_id = _make_job_id(
+            proto,
+            sc,
+            tgt,
+            seed,
+            feature_mode=f_mode,
+            round_idx=int(round_idx) if round_idx is not None else None,
+        )
         job_dir = jobs_root / job_id
 
         if is_job_completed(job_dir):
@@ -615,7 +857,10 @@ def execute_matrix_plan(
             continue
 
         print("=" * 78)
-        print(f"[{idx}/{len(jobs)}] [RUN] {job_id} (feature_mode={f_mode})")
+        print(
+            f"[{idx}/{len(jobs)}] [RUN] {job_id} (feature_mode={f_mode}, "
+            f"strategy={fold_strategy}, r={round_idx}/{total_rounds}, pt_seed={pt_seed})"
+        )
         print("=" * 78)
         if proto == "DG":
             res = execute_dg_job(
@@ -626,6 +871,11 @@ def execute_matrix_plan(
                 job_dir=job_dir,
                 include_classical=include_classical,
                 feature_mode=f_mode,
+                round_idx=int(round_idx) if round_idx is not None else 0,
+                total_rounds=total_rounds,
+                fold_strategy=fold_strategy,
+                pretrain_seed=int(pt_seed) if pt_seed is not None else None,
+                schedule_seed=sched_seed,
             )
         elif proto == "DA":
             res = execute_da_job(
@@ -646,6 +896,11 @@ def execute_matrix_plan(
                 job_dir=job_dir,
                 include_classical=include_classical,
                 max_loco_folds=max_loco_folds,
+                round_idx=int(round_idx) if round_idx is not None else 0,
+                total_rounds=total_rounds,
+                fold_strategy=fold_strategy,
+                pretrain_seed=int(pt_seed) if pt_seed is not None else None,
+                schedule_seed=sched_seed,
             )
         elif proto == "SSDA":
             res = execute_ssda_job(
@@ -656,6 +911,11 @@ def execute_matrix_plan(
                 job_dir=job_dir,
                 include_classical=include_classical,
                 max_loco_folds=max_loco_folds,
+                round_idx=int(round_idx) if round_idx is not None else 0,
+                total_rounds=total_rounds,
+                fold_strategy=fold_strategy,
+                pretrain_seed=int(pt_seed) if pt_seed is not None else None,
+                schedule_seed=sched_seed,
             )
         else:
             raise ValueError(f"Unsupported protocol '{proto}'.")
@@ -726,8 +986,48 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--seeds",
         nargs="+",
         type=int,
-        default=list(CANONICAL_SEEDS),
-        help="Seeds de reprodutibilidade (default: 42 123 2026).",
+        default=None,
+        help="Seeds explícitas de reprodutibilidade (usadas no modo --round-mode explicit; default: 42 123 2026).",
+    )
+    parser.add_argument(
+        "--fold-strategy",
+        type=str,
+        default="per_class_permuted",
+        choices=list(SUPPORTED_FOLD_STRATEGIES),
+        help=(
+            "Estratégia de partição multi-round: 'per_class_permuted' (padrão; Round 0 = LOCO acoplado "
+            "canônico e rounds seguintes com permutação independente de condições por classe sem vazamento "
+            "intra-classe) ou 'coupled_loco' (LOCO acoplado clássico em todos os rounds)."
+        ),
+    )
+    parser.add_argument(
+        "--round-mode",
+        type=str,
+        default=None,
+        choices=list(SUPPORTED_ROUND_MODES),
+        help=(
+            "Seletor de quantidade de rounds por dataset: 'single' (1 round rápido, padrão), "
+            "'min_30' (ceil(target_min_evals / F_d) rounds para atingir >=30 avaliações por dataset), "
+            "ou 'explicit' (usa --seeds explicitamente)."
+        ),
+    )
+    parser.add_argument(
+        "--target-min-evals",
+        type=int,
+        default=30,
+        help="Número mínimo de avaliações fold-round por dataset no modo --round-mode min_30 (default: 30).",
+    )
+    parser.add_argument(
+        "--pretrain-seed",
+        type=int,
+        default=42,
+        help="Seed fixa para o TabNetPretrainer compartilhado entre rounds (default: 42).",
+    )
+    parser.add_argument(
+        "--schedule-seed",
+        type=int,
+        default=42,
+        help="Seed determinística que rege o cronograma de permutações de folds entre rounds (default: 42).",
     )
     parser.add_argument(
         "--data-root",
@@ -778,13 +1078,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     cfg = load_yaml_config(args.config)
+    effective_seeds = list(args.seeds) if args.seeds is not None else list(CANONICAL_SEEDS)
+    if args.round_mode is not None:
+        effective_round_mode = str(args.round_mode)
+    elif args.seeds is not None:
+        effective_round_mode = "explicit"
+    else:
+        effective_round_mode = "single"
+
     plan = build_execution_plan(
         config=cfg,
         protocols=args.protocols,
         source_configs=args.source_configs,
         targets=args.targets,
-        seeds=args.seeds,
+        seeds=effective_seeds,
         dg_feature_modes=args.dg_feature_modes,
+        fold_strategy=args.fold_strategy,
+        round_mode=effective_round_mode,
+        target_min_evals=int(args.target_min_evals),
+        pretrain_seed=int(args.pretrain_seed),
+        schedule_seed=int(args.schedule_seed),
+        pretrainer_cache_dir=args.pretrainer_cache_dir,
+        resume_dir=args.resume_dir,
     )
     resolved_pt_cache = (
         str(args.pretrainer_cache_dir.expanduser().resolve())
@@ -800,7 +1115,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         manifest_info = export_all_partition_manifests(
             data_root=args.data_root,
             manifest_out_dir=args.export_partition_manifests,
-            seeds=args.seeds,
+            seeds=effective_seeds,
         )
         plan["exported_partition_manifests"] = {
             "json_manifest_path": manifest_info["json_manifest_path"],
@@ -827,6 +1142,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 str(j["target"]),
                 int(j["seed"]),
                 feature_mode=str(j.get("feature_mode", "full_141")),
+                round_idx=int(j["round_idx"]) if "round_idx" in j else None,
             )
             jdir = jobs_root / jid
             if is_job_completed(jdir):
@@ -867,7 +1183,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "src/vibnet/evaluation/da_dg_tl_runner.py",
                     "configs/da_dg_tl_matrix.yaml",
                 ],
-                seeds=args.seeds,
+                seeds=effective_seeds,
                 extra_config={k: v for k, v in plan.items() if k != "jobs"},
             )
             write_run_metadata(run_dir, provenance)
@@ -885,7 +1201,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "src/vibnet/evaluation/da_dg_tl_runner.py",
                 "configs/da_dg_tl_matrix.yaml",
             ],
-            seeds=args.seeds,
+            seeds=effective_seeds,
             extra_config={k: v for k, v in plan.items() if k != "jobs"},
         )
         write_run_metadata(run_dir, provenance)

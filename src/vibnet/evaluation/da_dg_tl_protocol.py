@@ -1455,19 +1455,21 @@ def create_loco_ssda_fold_splits(
     labeled_fraction: float = 0.10,
     min_recordings_per_class: int = 1,
     label_attr: str = "raw_class",
+    precomputed_fold_specs: Optional[Sequence["MultiRoundFoldSpec"]] = None,
 ) -> List[LOCOSSDAFoldSplit]:
     """
     Create inductive Leave-One-Condition-Out Semi-Supervised Domain Adaptation
     (`LOCO-SSDA`) folds:
       1. Partition `records` across the $K$ operating-condition / severity groups
-         (`condition_group_labels` or `r.condition`).
-      2. In each fold $k$, hold out 100% of recordings in group $c_k$ as `test_indices` ($D_{test}$).
-      3. Within the remaining $K-1$ groups ($C \\setminus \\{c_k\\}$), group recordings by
+         (`condition_group_labels` or `r.condition`), OR reuse `precomputed_fold_specs`
+         (e.g., from `generate_multiround_fold_plans` under `per_class_permuted`).
+      2. In each fold $k$, hold out the fold's test indices as `test_indices` ($D_{test}$).
+      3. Within the fold's training pool, group recordings by
          `getattr(record, label_attr)` and `recording_key`, and sample `labeled_fraction`
          (default 10%, `min_recordings_per_class=1`) as `labeled_indices` ($D_L$), placing
          the remaining recordings in `unlabeled_indices` ($D_U$).
-      4. Enforce via assertions zero overlap of `recording_key`, `condition_group`, raw
-         `condition` (between train pool and test), and `recording_sha256` across
+      4. Enforce via assertions zero overlap of `recording_key`, per-class condition group
+         and raw condition (between train pool and test), and `recording_sha256` across
          `D_L`, `D_U`, and `D_test`.
     """
     if not (0.0 < labeled_fraction < 1.0):
@@ -1499,11 +1501,29 @@ def create_loco_ssda_fold_splits(
             f"LOCO-SSDA requires at least 2 distinct operating condition groups, got {unique_groups}."
         )
 
+    fold_definitions: List[Tuple[int, str, Tuple[str, ...], List[int], List[int], bool]] = []
+    if precomputed_fold_specs is not None:
+        if not precomputed_fold_specs:
+            raise ValueError("precomputed_fold_specs must not be empty when provided.")
+        for spec in precomputed_fold_specs:
+            tr_pool = sorted(int(i) for i in spec.train_indices)
+            te_pool = sorted(int(i) for i in spec.test_indices)
+            tr_conds = tuple(sorted({groups[i] for i in tr_pool}))
+            is_per_class_perm = str(getattr(spec, "strategy", "coupled_loco")) == "per_class_permuted" and int(getattr(spec, "round_index", 0)) > 0
+            fold_definitions.append(
+                (int(spec.fold_index), str(spec.test_condition), tr_conds, tr_pool, te_pool, is_per_class_perm)
+            )
+    else:
+        for fold_idx, held_out_group in enumerate(unique_groups):
+            train_pool_indices = [i for i in valid_indices if groups[i] != held_out_group]
+            test_indices = sorted(i for i in valid_indices if groups[i] == held_out_group)
+            train_conds = tuple(g for g in unique_groups if g != held_out_group)
+            fold_definitions.append(
+                (fold_idx, held_out_group, train_conds, train_pool_indices, test_indices, False)
+            )
+
     folds: List[LOCOSSDAFoldSplit] = []
-    for fold_idx, held_out_group in enumerate(unique_groups):
-        train_pool_indices = [i for i in valid_indices if groups[i] != held_out_group]
-        test_indices = sorted(i for i in valid_indices if groups[i] == held_out_group)
-        train_conds = tuple(g for g in unique_groups if g != held_out_group)
+    for fold_idx, held_out_group, train_conds, train_pool_indices, test_indices, allow_per_class_perm in fold_definitions:
 
         cls_to_rec_wins: Dict[str, Dict[str, List[int]]] = defaultdict(
             lambda: defaultdict(list)
@@ -1597,20 +1617,46 @@ def create_loco_ssda_fold_splits(
             },
         )
         train_all_tuple = tuple(sorted(labeled_tuple + unlabeled_tuple))
-        train_groups = {groups[i] for i in train_all_tuple}
-        test_groups = {groups[i] for i in test_tuple}
-        if train_groups & test_groups:
-            raise AssertionError(
-                f"LOCO-SSDA condition group leakage in fold '{held_out_group}': "
-                f"{sorted(train_groups & test_groups)}"
-            )
-        train_raw_conds = {records[i].condition for i in train_all_tuple}
-        test_raw_conds = {records[i].condition for i in test_tuple}
-        if train_raw_conds & test_raw_conds:
-            raise AssertionError(
-                f"LOCO-SSDA raw condition leakage in fold '{held_out_group}': "
-                f"{sorted(train_raw_conds & test_raw_conds)}"
-            )
+        if allow_per_class_perm:
+            train_class_groups = {
+                (str(getattr(records[i], label_attr)), groups[i]) for i in train_all_tuple
+            }
+            test_class_groups = {
+                (str(getattr(records[i], label_attr)), groups[i]) for i in test_tuple
+            }
+            if train_class_groups & test_class_groups:
+                raise AssertionError(
+                    f"Per-class condition group leakage in fold '{held_out_group}': "
+                    f"{sorted(train_class_groups & test_class_groups)}"
+                )
+            train_class_raw_conds = {
+                (str(getattr(records[i], label_attr)), records[i].condition)
+                for i in train_all_tuple
+            }
+            test_class_raw_conds = {
+                (str(getattr(records[i], label_attr)), records[i].condition)
+                for i in test_tuple
+            }
+            if train_class_raw_conds & test_class_raw_conds:
+                raise AssertionError(
+                    f"Per-class raw condition leakage in fold '{held_out_group}': "
+                    f"{sorted(train_class_raw_conds & test_class_raw_conds)}"
+                )
+        else:
+            train_groups = {groups[i] for i in train_all_tuple}
+            test_groups = {groups[i] for i in test_tuple}
+            if train_groups & test_groups:
+                raise AssertionError(
+                    f"LOCO-SSDA condition group leakage in fold '{held_out_group}': "
+                    f"{sorted(train_groups & test_groups)}"
+                )
+            train_raw_conds = {records[i].condition for i in train_all_tuple}
+            test_raw_conds = {records[i].condition for i in test_tuple}
+            if train_raw_conds & test_raw_conds:
+                raise AssertionError(
+                    f"LOCO-SSDA raw condition leakage in fold '{held_out_group}': "
+                    f"{sorted(train_raw_conds & test_raw_conds)}"
+                )
 
         def _sha_set(idxs: Sequence[int]) -> set[str]:
             out_s: set[str] = set()
@@ -4475,6 +4521,88 @@ def evaluate_dg_predictions_by_loco_fold(
     }
 
 
+def evaluate_dg_predictions_by_fold_specs(
+    fold_specs: Sequence["MultiRoundFoldSpec"],
+    all_sample_ids: Sequence[str],
+    eval_sample_ids: Sequence[str],
+    y_true: Sequence[int | str],
+    y_pred: Sequence[int | str],
+    head_class_names: Optional[Sequence[str]] = None,
+    y_proba: Optional[np.ndarray] = None,
+) -> Dict[str, Any]:
+    """
+    Zero-cost breakdown of Domain Generalization (DG) predictions across arbitrary
+    `MultiRoundFoldSpec` partitions (both `coupled_loco` and `per_class_permuted`),
+    aligning indices via `sample_id` so subsets excluded from DG evaluation (such as
+    PU healthy reference calibration recordings) are safely handled.
+    """
+    if len(eval_sample_ids) != len(y_true) or len(y_true) == 0:
+        raise ValueError("eval_sample_ids and y_true must have the same non-zero length.")
+
+    true_list = list(y_true)
+    pred_list = list(y_pred)
+    proba_arr = np.asarray(y_proba, dtype=np.float64) if y_proba is not None else None
+    eval_pos_by_sid: Dict[str, int] = {
+        str(sid): pos for pos, sid in enumerate(eval_sample_ids)
+    }
+
+    per_fold: List[Dict[str, Any]] = []
+    for spec in fold_specs:
+        test_sids = {str(all_sample_ids[idx]) for idx in spec.test_indices}
+        idxs = [
+            eval_pos_by_sid[sid]
+            for sid in test_sids
+            if sid in eval_pos_by_sid
+        ]
+        idxs.sort()
+        if not idxs:
+            raise ValueError(
+                f"DG fold breakdown matched 0 eval samples for fold_index={spec.fold_index} "
+                f"({spec.test_condition})."
+            )
+        f_true = [true_list[i] for i in idxs]
+        f_pred = [pred_list[i] for i in idxs]
+        f_prob = proba_arr[idxs] if proba_arr is not None else None
+        f_met = evaluate_variable_space_predictions(
+            y_true=f_true,
+            y_pred=f_pred,
+            head_class_names=head_class_names,
+            y_proba=f_prob,
+        )
+        f_met["fold_index"] = int(spec.fold_index)
+        f_met["test_condition"] = str(spec.test_condition)
+        f_met["round_index"] = int(spec.round_index)
+        f_met["round_seed"] = int(spec.round_seed)
+        f_met["split_signature"] = str(spec.split_signature)
+        per_fold.append(f_met)
+
+    f1_vals = [float(f["macro_f1"]) for f in per_fold]
+    acc_vals = [float(f["accuracy"]) for f in per_fold]
+    bal_vals = [float(f["balanced_accuracy"]) for f in per_fold]
+    auc_vals = [
+        float(f["roc_auc_ovr"])
+        for f in per_fold
+        if f.get("roc_auc_valid") and f.get("roc_auc_ovr") is not None
+    ]
+
+    summary = {
+        "n_folds": len(per_fold),
+        "macro_f1_mean": float(np.mean(f1_vals)),
+        "macro_f1_std": float(np.std(f1_vals, ddof=0)),
+        "accuracy_mean": float(np.mean(acc_vals)),
+        "accuracy_std": float(np.std(acc_vals, ddof=0)),
+        "balanced_accuracy_mean": float(np.mean(bal_vals)),
+        "balanced_accuracy_std": float(np.std(bal_vals, ddof=0)),
+        "roc_auc_ovr_mean": float(np.mean(auc_vals)) if auc_vals else None,
+        "roc_auc_ovr_std": float(np.std(auc_vals, ddof=0)) if auc_vals else None,
+        "roc_auc_valid_folds": len(auc_vals),
+    }
+    return {
+        "summary": summary,
+        "per_fold": per_fold,
+    }
+
+
 # =============================================================================
 # 8. CLASSICAL BASELINES (RF & SVM FOR DG AND DA: TARGET-ONLY 20%, SOURCE+TARGET 20%)
 # =============================================================================
@@ -5196,3 +5324,650 @@ def allocate_non_overwriting_run_dir(
         suffix += 1
     candidate.mkdir(parents=True, exist_ok=False)
     return candidate
+
+
+# =============================================================================
+# 11. MULTI-ROUND FOLD SCHEDULE GENERATOR (per_class_permuted & coupled_loco)
+# =============================================================================
+
+
+DEFAULT_ROUND_SEED_POOL: Tuple[int, ...] = tuple(range(42, 62))
+
+CANONICAL_FOLDS_BY_TARGET: Dict[str, int] = {
+    "CWRU_12k": 4,
+    "CWRU_48k": 3,
+    "PU": 4,
+    "HUST_Gearbox": 6,
+    "UOEMD": 16,
+}
+
+SUPPORTED_FOLD_STRATEGIES: Tuple[str, ...] = ("per_class_permuted", "coupled_loco")
+SUPPORTED_ROUND_MODES: Tuple[str, ...] = ("single", "min_30", "explicit")
+
+
+@dataclass(frozen=True)
+class MultiRoundFoldSpec:
+    """
+    Canonical fold specification for one evaluation fold inside a round under either
+    `per_class_permuted` (independent condition-group permutation per class, zero
+    same-class condition leakage) or `coupled_loco` (all classes share one held-out
+    condition group).
+    """
+
+    round_index: int
+    fold_index: int
+    round_seed: int
+    test_condition: str
+    class_test_conditions: Dict[str, str]
+    train_indices: Tuple[int, ...]
+    test_indices: Tuple[int, ...]
+    split_signature: str
+    strategy: str
+
+
+@dataclass(frozen=True)
+class MultiRoundScheduleResult:
+    """
+    Complete multi-round schedule metadata and fold partitions for one target dataset.
+    """
+
+    dataset_name: str
+    strategy: str
+    n_folds_per_round: int
+    n_rounds: int
+    total_evaluations: int
+    unique_folds: int
+    unique_complete_rounds: int
+    max_fold_pair_overlap_after_disjoint: int
+    rounds: Tuple[Tuple[MultiRoundFoldSpec, ...], ...]
+    round_seeds: Tuple[int, ...]
+
+
+def resolve_round_schedule(
+    target_dataset: str,
+    round_mode: str = "single",
+    target_min_evals: int = 30,
+    explicit_rounds: Optional[int] = None,
+    explicit_seeds: Optional[Sequence[int]] = None,
+    n_folds_override: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    Resolve `(n_rounds, n_folds, total_evals, round_seeds)` for a target dataset:
+      - `single`: `n_rounds = 1`
+      - `min_30`: `n_rounds = ceil(target_min_evals / n_folds)`
+      - `explicit`: `n_rounds = explicit_rounds` (or `len(explicit_seeds)` if provided)
+    """
+    mode = str(round_mode).strip()
+    if mode not in SUPPORTED_ROUND_MODES:
+        raise ValueError(
+            f"Unsupported round_mode '{round_mode}'. Expected one of {SUPPORTED_ROUND_MODES}."
+        )
+
+    if n_folds_override is not None:
+        n_folds = int(n_folds_override)
+    elif str(target_dataset) in CANONICAL_FOLDS_BY_TARGET:
+        n_folds = int(CANONICAL_FOLDS_BY_TARGET[str(target_dataset)])
+    else:
+        raise ValueError(
+            f"Unknown canonical fold count for target '{target_dataset}' and n_folds_override is None."
+        )
+    if n_folds < 2:
+        raise ValueError(f"n_folds must be >= 2, got {n_folds}.")
+
+    if mode == "single":
+        n_rounds = 1
+    elif mode == "min_30":
+        target_min = int(target_min_evals)
+        if target_min < 1:
+            raise ValueError(f"target_min_evals must be >= 1, got {target_min}.")
+        n_rounds = int(math.ceil(target_min / float(n_folds)))
+    else:
+        if explicit_rounds is not None:
+            n_rounds = int(explicit_rounds)
+        elif explicit_seeds:
+            n_rounds = len(explicit_seeds)
+        else:
+            raise ValueError(
+                "round_mode='explicit' requires explicit_rounds or explicit_seeds."
+            )
+    if n_rounds < 1:
+        raise ValueError(f"Resolved n_rounds must be >= 1, got {n_rounds}.")
+
+    seeds: List[int] = []
+    if explicit_seeds:
+        base_seeds = [int(s) for s in explicit_seeds]
+        for idx in range(n_rounds):
+            if idx < len(base_seeds):
+                seeds.append(base_seeds[idx])
+            else:
+                seeds.append(base_seeds[-1] + (idx - len(base_seeds) + 1))
+    else:
+        pool = list(DEFAULT_ROUND_SEED_POOL)
+        for idx in range(n_rounds):
+            if idx < len(pool):
+                seeds.append(pool[idx])
+            else:
+                seeds.append(pool[-1] + (idx - len(pool) + 1))
+
+    return {
+        "target_dataset": str(target_dataset),
+        "round_mode": mode,
+        "n_folds": n_folds,
+        "n_rounds": n_rounds,
+        "total_evals": int(n_rounds * n_folds),
+        "round_seeds": tuple(seeds),
+    }
+
+
+def _partition_fold_codes(
+    perms: Tuple[Tuple[int, ...], ...],
+    n_groups: int,
+) -> Tuple[int, ...]:
+    """
+    Encode each fold `k in 0..F-1` as an integer `(perm_1[k], ..., perm_{m-1}[k])`
+    in base `F` combined with canonical class-0 index `k` as `k * (F**(m-1)) + inner_code`.
+    """
+    inner_base = 1
+    m_rem = len(perms)
+    strides = [1] * m_rem
+    for j in range(m_rem - 1, -1, -1):
+        strides[j] = inner_base
+        inner_base *= n_groups
+
+    codes: List[int] = []
+    for k in range(n_groups):
+        inner = 0
+        for j in range(m_rem):
+            inner += perms[j][k] * strides[j]
+        codes.append(k * inner_base + inner)
+    return tuple(codes)
+
+
+def _find_disjoint_rounds_exact_small(
+    n_classes: int,
+    n_groups: int,
+    target_disjoint: int,
+    rng: random.Random,
+) -> List[Tuple[Tuple[int, ...], ...]]:
+    """
+    Exact bitmask + MRV backtracking over all `(F!)^(C-1)` complete partitions
+    when the search space is compact (e.g., `CWRU_48k` where `3!^2 = 36` and
+    `PU` where `4!^2 = 576`), guaranteeing exact recovery of up to `F^(C-1)`
+    100%-fold-disjoint rounds starting from canonical coupled LOCO (`Round 0`).
+    """
+    import itertools
+
+    m_rem = n_classes - 1
+    single_perms = list(itertools.permutations(range(n_groups)))
+    identity = tuple(tuple(range(n_groups)) for _ in range(m_rem))
+
+    all_parts: List[Tuple[Tuple[int, ...], ...]] = []
+    for combo in itertools.product(single_perms, repeat=m_rem):
+        if combo != identity:
+            all_parts.append(combo)
+    rng.shuffle(all_parts)
+
+    candidates: List[Tuple[Tuple[Tuple[int, ...], ...], int]] = []
+    id_codes = _partition_fold_codes(identity, n_groups)
+    id_mask = 0
+    for code in id_codes:
+        id_mask |= 1 << code
+
+    # Precompute bitmasks for candidates already disjoint from Round 0
+    for part in all_parts:
+        codes = _partition_fold_codes(part, n_groups)
+        mask = 0
+        for code in codes:
+            mask |= 1 << code
+        if (mask & id_mask) == 0:
+            candidates.append((part, mask))
+
+    if target_disjoint <= 1:
+        return [identity]
+
+    chosen_parts: List[Tuple[Tuple[int, ...], ...]] = [identity]
+    full_exact_cover = target_disjoint == (n_groups ** m_rem)
+    universe_mask = (1 << (n_groups ** n_classes)) - 1
+    nodes = 0
+    node_limit = 200_000
+
+    # Precompute bit -> candidate indices to check uncovered folds in exact cover
+    bit_to_cands: Dict[int, List[int]] = {}
+    if full_exact_cover:
+        for b in range(n_groups ** n_classes):
+            if (id_mask >> b) & 1:
+                continue
+            b_bit = 1 << b
+            bit_to_cands[b] = [
+                idx for idx, (_, cmask) in enumerate(candidates) if (cmask & b_bit)
+            ]
+
+    def _backtrack(used_mask: int, avail_indices: List[int]) -> bool:
+        nonlocal nodes
+        if len(chosen_parts) == target_disjoint:
+            return True
+        needed = target_disjoint - len(chosen_parts)
+        if len(avail_indices) < needed:
+            return False
+        nodes += 1
+        if nodes > node_limit:
+            return False
+
+        # In exact cover (`CWRU_48k`: 9 rounds covering all 27 folds), pick the most
+        # constrained uncovered fold bit (MRV) so dead ends prune immediately.
+        if full_exact_cover:
+            uncovered = universe_mask ^ used_mask
+            avail_set = set(avail_indices)
+            best_cands: Optional[List[int]] = None
+            tmp = uncovered
+            while tmp:
+                lsb = tmp & -tmp
+                bit_pos = lsb.bit_length() - 1
+                tmp ^= lsb
+                covering = [c_idx for c_idx in bit_to_cands[bit_pos] if c_idx in avail_set]
+                if not covering:
+                    return False
+                if best_cands is None or len(covering) < len(best_cands):
+                    best_cands = covering
+                    if len(best_cands) == 1:
+                        break
+            branch_indices = best_cands if best_cands is not None else []
+        else:
+            branch_indices = avail_indices
+
+        for c_idx in branch_indices:
+            part, cmask = candidates[c_idx]
+            new_used = used_mask | cmask
+            next_avail = [
+                other_idx
+                for other_idx in avail_indices
+                if other_idx != c_idx and (candidates[other_idx][1] & cmask) == 0
+            ]
+            chosen_parts.append(part)
+            if _backtrack(new_used, next_avail):
+                return True
+            chosen_parts.pop()
+        return False
+
+    initial_avail = list(range(len(candidates)))
+    ok = _backtrack(id_mask, initial_avail)
+    if not ok:
+        raise RuntimeError(
+            f"Backtracking failed to find {target_disjoint} disjoint rounds for "
+            f"n_classes={n_classes}, n_groups={n_groups}."
+        )
+    return chosen_parts
+
+
+def _sample_one_disjoint_round(
+    n_classes: int,
+    n_groups: int,
+    used_codes_by_k: Sequence[set[Tuple[int, ...]]],
+    rng: random.Random,
+    max_nodes: int = 20_000,
+) -> Optional[Tuple[Tuple[int, ...], ...]]:
+    """
+    Construct one complete partition `(perm_1, ..., perm_{m-1})` whose every fold `k`
+    is disjoint from `used_codes_by_k[k]`, using randomized MRV backtracking over
+    `k = 0..F-1` so large class/group spaces (e.g., `CWRU_12k`, `HUST_Gearbox`,
+    `UOEMD`) resolve instantaneously without enumerating `(F!)^(C-1)`.
+    """
+    m_rem = n_classes - 1
+    used_vals_in_class: List[set[int]] = [set() for _ in range(m_rem)]
+    assigned: List[Optional[Tuple[int, ...]]] = [None] * n_groups
+    nodes = 0
+
+    def _fill_fold(step: int) -> bool:
+        nonlocal nodes
+        if step == n_groups:
+            return True
+        nodes += 1
+        if nodes > max_nodes:
+            return False
+
+        # Always assign fold `k` with fewest remaining candidate values in class 1..m_rem
+        k = step
+        for _attempt in range(64 if n_groups > 6 else 256):
+            cand_list: List[int] = []
+            feasible = True
+            for j in range(m_rem):
+                avail = [v for v in range(n_groups) if v not in used_vals_in_class[j]]
+                if not avail:
+                    feasible = False
+                    break
+                cand_list.append(rng.choice(avail))
+            if not feasible:
+                return False
+            cand = tuple(cand_list)
+            if cand in used_codes_by_k[k]:
+                continue
+            for j, v in enumerate(cand):
+                used_vals_in_class[j].add(v)
+            assigned[k] = cand
+            if _fill_fold(step + 1):
+                return True
+            assigned[k] = None
+            for j, v in enumerate(cand):
+                used_vals_in_class[j].remove(v)
+        return False
+
+    if not _fill_fold(0):
+        return None
+
+    perms_by_class: List[Tuple[int, ...]] = []
+    for j in range(m_rem):
+        perms_by_class.append(tuple(int(assigned[k][j]) for k in range(n_groups)))
+    return tuple(perms_by_class)
+
+
+def _select_multiround_permutations(
+    n_classes: int,
+    n_groups: int,
+    n_rounds: int,
+    schedule_seed: int,
+) -> Tuple[List[Tuple[Tuple[int, ...], ...]], int, int]:
+    """
+    Select `n_rounds` distinct complete partitions (`Round 0` = identity coupled LOCO):
+      - Maximize pairwise fold-disjoint rounds up to `min(n_rounds, max_disjoint)`.
+      - For any additional rounds beyond `max_disjoint` (e.g., Round 9 of `CWRU_48k`
+        where `n_rounds=10` and `max_disjoint=9`), select distinct complete partitions
+        that minimize maximum pairwise fold overlap with earlier rounds (`<= 1`).
+    Returns `(chosen_partitions, n_unique_folds, max_pair_overlap_after_disjoint)`.
+    """
+    rng = random.Random(int(schedule_seed))
+    m_rem = max(0, n_classes - 1)
+    if m_rem == 0:
+        identity = tuple()
+        chosen = [identity for _ in range(n_rounds)]
+        return chosen, n_groups, n_groups if n_rounds > 1 else 0
+
+    max_disjoint = int(n_groups ** m_rem)
+    target_disjoint = min(int(n_rounds), max_disjoint)
+
+    try:
+        fact_f = math.factorial(n_groups)
+        total_space_size = fact_f ** m_rem
+    except OverflowError:
+        total_space_size = 10 ** 12
+
+    if total_space_size <= 5000:
+        chosen = _find_disjoint_rounds_exact_small(
+            n_classes=n_classes,
+            n_groups=n_groups,
+            target_disjoint=target_disjoint,
+            rng=rng,
+        )
+    else:
+        identity = tuple(tuple(range(n_groups)) for _ in range(m_rem))
+        chosen = [identity]
+        used_by_k: List[set[Tuple[int, ...]]] = [
+            {tuple(k for _ in range(m_rem))} for k in range(n_groups)
+        ]
+        for _r in range(1, target_disjoint):
+            part = None
+            for _retry in range(32):
+                part = _sample_one_disjoint_round(
+                    n_classes=n_classes,
+                    n_groups=n_groups,
+                    used_codes_by_k=used_by_k,
+                    rng=rng,
+                )
+                if part is not None:
+                    break
+            if part is None:
+                raise RuntimeError(
+                    f"Failed to sample fold-disjoint round {_r} for "
+                    f"n_classes={n_classes}, n_groups={n_groups}."
+                )
+            chosen.append(part)
+            for k in range(n_groups):
+                used_by_k[k].add(tuple(part[j][k] for j in range(m_rem)))
+
+    max_overlap_after = 0
+    if n_rounds > len(chosen):
+        import itertools
+
+        chosen_set = set(chosen)
+        chosen_codes = [_partition_fold_codes(p, n_groups) for p in chosen]
+        for _r in range(len(chosen), n_rounds):
+            best_part: Optional[Tuple[Tuple[int, ...], ...]] = None
+            best_score: Optional[Tuple[int, int]] = None
+            if total_space_size <= 5000:
+                single_perms = list(itertools.permutations(range(n_groups)))
+                pool = [p for p in itertools.product(single_perms, repeat=m_rem) if p not in chosen_set]
+                rng.shuffle(pool)
+            else:
+                pool = []
+                seen_pool: set[Tuple[Tuple[int, ...], ...]] = set()
+                for _ in range(512):
+                    perm_tuple = tuple(
+                        tuple(rng.sample(range(n_groups), n_groups)) for _ in range(m_rem)
+                    )
+                    if perm_tuple not in chosen_set and perm_tuple not in seen_pool:
+                        seen_pool.add(perm_tuple)
+                        pool.append(perm_tuple)
+
+            for cand in pool:
+                cand_codes = _partition_fold_codes(cand, n_groups)
+                overlaps = [
+                    sum(1 for k in range(n_groups) if cand_codes[k] == prev_codes[k])
+                    for prev_codes in chosen_codes
+                ]
+                score = (max(overlaps), sum(overlaps))
+                if best_score is None or score < best_score:
+                    best_score = score
+                    best_part = cand
+                    if best_score[0] <= 1 and best_score[1] <= n_groups:
+                        break
+            if best_part is None:
+                raise RuntimeError(
+                    f"No additional distinct complete partition available for round {_r} "
+                    f"(total_space_size={total_space_size})."
+                )
+            chosen.append(best_part)
+            chosen_set.add(best_part)
+            chosen_codes.append(_partition_fold_codes(best_part, n_groups))
+            max_overlap_after = max(max_overlap_after, int(best_score[0]))
+
+    all_unique_codes: set[int] = set()
+    for part in chosen:
+        all_unique_codes.update(_partition_fold_codes(part, n_groups))
+
+    return chosen, len(all_unique_codes), max_overlap_after
+
+
+def generate_multiround_fold_plans(
+    records: Sequence[Any],
+    n_rounds: int,
+    strategy: str = "per_class_permuted",
+    round_seeds: Optional[Sequence[int]] = None,
+    condition_group_labels: Optional[Sequence[str]] = None,
+    label_attr: str = "raw_class",
+    schedule_seed: int = 42,
+    dataset_name: Optional[str] = None,
+) -> MultiRoundScheduleResult:
+    """
+    Generate deterministic, leakage-free multi-round fold schedules (`n_rounds` x `F`)
+    for a target dataset under either:
+      - `per_class_permuted`: Round 0 = canonical coupled LOCO; subsequent rounds
+        independently permute operating condition groups per class, preventing any
+        within-class `(class, condition_group)` leakage while guaranteeing maximum
+        fold uniqueness (and exact 27/27 disjointness + 10/10 complete partitions for
+        `CWRU_48k`).
+      - `coupled_loco`: standard coupled LOCO partition in every round (round seed
+        only varies stochastic model initialization / 10% SSDA subsampling).
+    """
+    strat = str(strategy).strip()
+    if strat not in SUPPORTED_FOLD_STRATEGIES:
+        raise ValueError(
+            f"Unsupported fold strategy '{strategy}'. Expected one of {SUPPORTED_FOLD_STRATEGIES}."
+        )
+    if int(n_rounds) < 1:
+        raise ValueError(f"n_rounds must be >= 1, got {n_rounds}.")
+
+    valid_indices = [
+        idx for idx, r in enumerate(records) if getattr(r, label_attr, None) is not None
+    ]
+    if not valid_indices:
+        raise ValueError(f"No records with non-None attribute '{label_attr}' found.")
+
+    ds_name = str(dataset_name) if dataset_name else "|".join(
+        sorted({str(records[i].dataset) for i in valid_indices})
+    )
+
+    if condition_group_labels is not None:
+        if len(condition_group_labels) != len(records):
+            raise ValueError("condition_group_labels length must match records.")
+        groups = [str(g) for g in condition_group_labels]
+    else:
+        groups = [str(r.condition) for r in records]
+
+    cls_of = {i: str(getattr(records[i], label_attr)) for i in valid_indices}
+    classes = sorted(set(cls_of.values()))
+    unique_groups = sorted({groups[i] for i in valid_indices})
+    n_groups = len(unique_groups)
+    n_classes = len(classes)
+    if n_groups < 2:
+        raise ValueError(
+            f"Multi-round LOCO requires >= 2 distinct condition groups, got {unique_groups}."
+        )
+
+    if round_seeds is None:
+        resolved_seeds = tuple(DEFAULT_ROUND_SEED_POOL[0] + r for r in range(int(n_rounds)))
+    else:
+        if len(round_seeds) < int(n_rounds):
+            raise ValueError(
+                f"Expected at least {n_rounds} round_seeds, got {len(round_seeds)}."
+            )
+        resolved_seeds = tuple(int(round_seeds[r]) for r in range(int(n_rounds)))
+
+    if strat == "coupled_loco":
+        identity = tuple(tuple(range(n_groups)) for _ in range(max(0, n_classes - 1)))
+        partitions = [identity for _ in range(int(n_rounds))]
+        unique_folds_count = n_groups
+        unique_complete_count = 1
+        max_overlap_after = n_groups if int(n_rounds) > 1 else 0
+    else:
+        partitions, unique_folds_count, max_overlap_after = _select_multiround_permutations(
+            n_classes=n_classes,
+            n_groups=n_groups,
+            n_rounds=int(n_rounds),
+            schedule_seed=int(schedule_seed),
+        )
+        unique_complete_count = len(set(partitions))
+
+    rounds_out: List[Tuple[MultiRoundFoldSpec, ...]] = []
+    for r_idx, part in enumerate(partitions):
+        r_seed = int(resolved_seeds[r_idx])
+        # Build per-class group ordering for this round (`class 0` is canonical `[0..F-1]`)
+        class_to_perm: Dict[str, Tuple[int, ...]] = {
+            classes[0]: tuple(range(n_groups))
+        }
+        for j in range(1, n_classes):
+            class_to_perm[classes[j]] = part[j - 1]
+
+        fold_specs: List[MultiRoundFoldSpec] = []
+        for k in range(n_groups):
+            class_test_conds: Dict[str, str] = {
+                cls_name: unique_groups[class_to_perm[cls_name][k]]
+                for cls_name in classes
+            }
+            test_indices = tuple(
+                sorted(
+                    i for i in valid_indices if groups[i] == class_test_conds[cls_of[i]]
+                )
+            )
+            train_indices = tuple(
+                sorted(
+                    i for i in valid_indices if groups[i] != class_test_conds[cls_of[i]]
+                )
+            )
+            if not train_indices or not test_indices:
+                raise ValueError(
+                    f"Empty train or test partition in dataset='{ds_name}' round={r_idx} fold={k}."
+                )
+
+            # Enforce strict per-class condition disjointness + zero recording / SHA-256 overlap
+            assert_zero_recording_overlap(
+                records,
+                {"train": train_indices, "test": test_indices},
+            )
+            for cls_name in classes:
+                tr_cls_grps = {groups[i] for i in train_indices if cls_of[i] == cls_name}
+                te_cls_grps = {groups[i] for i in test_indices if cls_of[i] == cls_name}
+                if tr_cls_grps & te_cls_grps:
+                    raise AssertionError(
+                        f"Class '{cls_name}' group leakage in round={r_idx} fold={k}: "
+                        f"{sorted(tr_cls_grps & te_cls_grps)}"
+                    )
+                tr_cls_raw = {records[i].condition for i in train_indices if cls_of[i] == cls_name}
+                te_cls_raw = {records[i].condition for i in test_indices if cls_of[i] == cls_name}
+                if tr_cls_raw & te_cls_raw:
+                    raise AssertionError(
+                        f"Class '{cls_name}' raw condition leakage in round={r_idx} fold={k}: "
+                        f"{sorted(tr_cls_raw & te_cls_raw)}"
+                    )
+
+            tr_shas = {
+                str(getattr(records[i], "recording_sha256", "") or "")
+                for i in train_indices
+            } - {""}
+            te_shas = {
+                str(getattr(records[i], "recording_sha256", "") or "")
+                for i in test_indices
+            } - {""}
+            if tr_shas & te_shas:
+                raise AssertionError(
+                    f"SHA-256 duplicate leakage in dataset='{ds_name}' round={r_idx} fold={k}."
+                )
+
+            distinct_test_grps = sorted(set(class_test_conds.values()))
+            if len(distinct_test_grps) == 1:
+                fold_label = distinct_test_grps[0]
+            else:
+                fold_label = (
+                    f"R{r_idx:02d}_F{k:02d}("
+                    + ",".join(class_test_conds[c] for c in classes)
+                    + ")"
+                )
+
+            sig_payload = json.dumps(
+                {
+                    "strategy": strat,
+                    "dataset": ds_name,
+                    "round_index": r_idx,
+                    "fold_index": k,
+                    "class_test_conditions": class_test_conds,
+                },
+                sort_keys=True,
+            )
+            split_sig = hashlib.sha256(sig_payload.encode("utf-8")).hexdigest()[:16]
+
+            fold_specs.append(
+                MultiRoundFoldSpec(
+                    round_index=r_idx,
+                    fold_index=k,
+                    round_seed=r_seed,
+                    test_condition=fold_label,
+                    class_test_conditions=class_test_conds,
+                    train_indices=train_indices,
+                    test_indices=test_indices,
+                    split_signature=split_sig,
+                    strategy=strat,
+                )
+            )
+        rounds_out.append(tuple(fold_specs))
+
+    return MultiRoundScheduleResult(
+        dataset_name=ds_name,
+        strategy=strat,
+        n_folds_per_round=n_groups,
+        n_rounds=int(n_rounds),
+        total_evaluations=int(n_rounds * n_groups),
+        unique_folds=int(unique_folds_count),
+        unique_complete_rounds=int(unique_complete_count),
+        max_fold_pair_overlap_after_disjoint=int(max_overlap_after),
+        rounds=tuple(rounds_out),
+        round_seeds=resolved_seeds,
+    )
+

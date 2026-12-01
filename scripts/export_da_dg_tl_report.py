@@ -24,7 +24,12 @@ import argparse
 import json
 import math
 from pathlib import Path
+import sys
 from typing import Any, Dict, List, Optional, Tuple
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import numpy as np
 import pandas as pd
@@ -164,21 +169,49 @@ def audit_and_load_run(run_dir: Path) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[
     pu_dg141_unblocked = "COMPLETED" in pu_dg141_statuses
 
     expected_keys: Dict[Tuple[str, str, str, int], str] = {}
-    for block in observed_blocks:
-        targets = EXPECTED_TARGETS_BY_BLOCK[block]
-        for sc in active_expected_sources:
-            for tgt in targets:
-                for seed in EXPECTED_SEEDS:
-                    if (block, sc, tgt, int(seed)) not in observed_keys and len(active_expected_sources) > 1:
-                        # Allow partial source slices alongside complete S5_All6 / S6_All7 runs
-                        if sc not in ("S5_All6", "S6_All7") and (block, sc, tgt, int(seed)) not in observed_keys:
-                            continue
-                    exp_status = (
-                        "BLOCKED_INCOMPATIBLE_UNIT"
-                        if (block == "DG_full_141" and tgt == "PU" and not pu_dg141_unblocked)
-                        else "COMPLETED"
-                    )
-                    expected_keys[(block, sc, tgt, int(seed))] = exp_status
+    exec_plan_path = run_dir / "execution_plan.json"
+    used_execution_plan = False
+    if exec_plan_path.is_file():
+        try:
+            ep_data = json.loads(exec_plan_path.read_text(encoding="utf-8"))
+        except Exception:
+            ep_data = {}
+        ep_jobs = ep_data.get("jobs") if isinstance(ep_data, dict) else None
+        if isinstance(ep_jobs, list) and ep_jobs and (
+            "round_idx" in ep_jobs[0] or "round_mode" in ep_data
+        ):
+            used_execution_plan = True
+            for j in ep_jobs:
+                blk = _protocol_block_name(str(j.get("protocol", "")), str(j.get("feature_mode", "full_141")))
+                sc = str(j.get("source_config", ""))
+                tgt = str(j.get("target", ""))
+                sd = int(j.get("seed", 42))
+                st = (
+                    "BLOCKED_INCOMPATIBLE_UNIT"
+                    if str(j.get("execution_status", "")).startswith("BLOCKED")
+                    else "COMPLETED"
+                )
+                expected_keys[(blk, sc, tgt, sd)] = st
+                if blk not in observed_blocks:
+                    observed_blocks.append(blk)
+            observed_blocks = [b for b in BLOCK_ORDER if b in set(observed_blocks)]
+
+    if not used_execution_plan:
+        for block in observed_blocks:
+            targets = EXPECTED_TARGETS_BY_BLOCK[block]
+            for sc in active_expected_sources:
+                for tgt in targets:
+                    for seed in EXPECTED_SEEDS:
+                        if (block, sc, tgt, int(seed)) not in observed_keys and len(active_expected_sources) > 1:
+                            # Allow partial source slices alongside complete S5_All6 / S6_All7 runs
+                            if sc not in ("S5_All6", "S6_All7") and (block, sc, tgt, int(seed)) not in observed_keys:
+                                continue
+                        exp_status = (
+                            "BLOCKED_INCOMPATIBLE_UNIT"
+                            if (block == "DG_full_141" and tgt == "PU" and not pu_dg141_unblocked)
+                            else "COMPLETED"
+                        )
+                        expected_keys[(block, sc, tgt, int(seed))] = exp_status
 
     expected_completed_count = sum(1 for v in expected_keys.values() if v == "COMPLETED")
     expected_blocked_count = sum(1 for v in expected_keys.values() if v == "BLOCKED_INCOMPATIBLE_UNIT")
@@ -479,7 +512,17 @@ def build_protocol_sheet_df(
             if len(cell_sub) == 0:
                 continue
 
-            row["Status"] = "OK (3 seeds)"
+            n_rounds_obs = (
+                int(cell_sub["N_Seeds"].max())
+                if "N_Seeds" in cell_sub.columns and len(cell_sub) > 0
+                else 3
+            )
+            if n_rounds_obs == 3:
+                row["Status"] = "OK (3 seeds)"
+            elif n_rounds_obs == 1:
+                row["Status"] = "OK (1 round)"
+            else:
+                row["Status"] = f"OK ({n_rounds_obs} rounds)"
             model_means: Dict[str, Optional[float]] = {}
             for raw_model, short_label in model_specs:
                 m_row = cell_sub[cell_sub["Modelo"] == raw_model]
@@ -1049,7 +1092,16 @@ def _style_worksheet(
                 if "pp" in col_name:
                     cell.number_format = "+0.00;-0.00;0.00"
                     cell.alignment = Alignment(horizontal="right", vertical="center")
-                elif col_name in ("seed", "N_Seeds", "ROC_AUC_Valid_Seeds"):
+                elif col_name in (
+                    "seed",
+                    "N_Seeds",
+                    "ROC_AUC_Valid_Seeds",
+                    "n_pairs",
+                    "n_nonzero",
+                    "wins",
+                    "ties",
+                    "losses",
+                ):
                     cell.number_format = "0"
                     cell.alignment = Alignment(horizontal="center", vertical="center")
                 elif "seconds" in col_name:
@@ -1337,6 +1389,25 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
     )
     da_sheet_name = "DA_LOCO" if is_loco_da else "DA_20_80"
 
+    # Compute statistical tests if fold-level data or completed jobs exist
+    df_stat_by_ds = pd.DataFrame()
+    df_stat_global = pd.DataFrame()
+    if (run_dir / "fold_level_results.csv").is_file() or (run_dir / "jobs").is_dir():
+        try:
+            from scripts.run_statistical_tests import run_statistical_analysis
+
+            stat_res = run_statistical_analysis(
+                fold_source=run_dir,
+                out_dir=run_dir / "statistical_tests",
+                metric="macro_f1",
+                alpha=0.05,
+            )
+            df_stat_by_ds = stat_res.get("df_by_dataset", pd.DataFrame())
+            df_stat_global = stat_res.get("df_global", pd.DataFrame())
+        except Exception:
+            df_stat_by_ds = pd.DataFrame()
+            df_stat_global = pd.DataFrame()
+
     output_xlsx.parent.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(output_xlsx, engine="openpyxl") as writer:
         df_exec.to_excel(writer, sheet_name="Resumo_Executivo", index=False)
@@ -1353,6 +1424,10 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
             df_dg141.to_excel(writer, sheet_name="DG_full_141", index=False)
         if len(df_dg126) > 0:
             df_dg126.to_excel(writer, sheet_name="DG_invariant_126", index=False)
+        if len(df_stat_by_ds) > 0:
+            df_stat_by_ds.to_excel(writer, sheet_name="Testes_Estatisticos_Por_Dataset", index=False)
+        if len(df_stat_global) > 0:
+            df_stat_global.to_excel(writer, sheet_name="Testes_Estatisticos_Global", index=False)
         df_all_metrics.to_excel(writer, sheet_name="Todas_Metricas", index=False)
         df_raw_export.to_excel(writer, sheet_name="Dados_Brutos", index=False)
 
@@ -1427,6 +1502,18 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
                 df_dg126,
                 highlight_best_target_col="Alvo",
                 highlight_model_pairs=[(f"{lbl}_F1", f"{lbl}_Mean") for _, lbl in dg_specs],
+            )
+        if "Testes_Estatisticos_Por_Dataset" in wb.sheetnames:
+            _style_worksheet(
+                wb["Testes_Estatisticos_Por_Dataset"],
+                df_stat_by_ds,
+                gap_cols=["mean_diff_pp", "median_diff_pp"],
+            )
+        if "Testes_Estatisticos_Global" in wb.sheetnames:
+            _style_worksheet(
+                wb["Testes_Estatisticos_Global"],
+                df_stat_global,
+                gap_cols=["mean_diff_pp", "median_diff_pp"],
             )
         _style_worksheet(wb["Todas_Metricas"], df_all_metrics)
         _style_worksheet(wb["Dados_Brutos"], df_raw_export)

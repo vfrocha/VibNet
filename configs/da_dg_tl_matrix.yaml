@@ -287,4 +287,21 @@ models:
     lr_head_da: 0.005
     lr_tl_finetune: 0.01
 
+multiround_protocol:
+  default_fold_strategy: "per_class_permuted"
+  supported_fold_strategies:
+    - "per_class_permuted"
+    - "coupled_loco"
+  default_round_mode: "single"
+  default_target_min_evals: 30
+  default_pretrain_seed: 42
+  default_schedule_seed: 42
+  round_seed_pool: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+  canonical_folds_by_target:
+    CWRU_12k: 4
+    CWRU_48k: 3
+    PU: 4
+    HUST_Gearbox: 6
+    UOEMD: 16
+
 output_root: "results/da_dg_tl_matrix"
