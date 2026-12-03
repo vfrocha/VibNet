@@ -1,0 +1,20 @@
+{
+  "dg_target_calibration_mode": "healthy_baseline_subset_rms",
+  "recordings_per_condition": 2,
+  "n_calibration_recordings": 8,
+  "calibration_recording_keys": [
+    "PU::C1_1500rpm_0.7Nm_1000N::Class_Normal::s00013",
+    "PU::C1_1500rpm_0.7Nm_1000N::Class_Normal::s00133",
+    "PU::C2_900rpm_0.7Nm_1000N::Class_Normal::s00090",
+    "PU::C2_900rpm_0.7Nm_1000N::Class_Normal::s01981",
+    "PU::C3_1500rpm_0.1Nm_1000N::Class_Normal::s00099",
+    "PU::C3_1500rpm_0.1Nm_1000N::Class_Normal::s00123",
+    "PU::C4_1500rpm_0.7Nm_400N::Class_Normal::s00771",
+    "PU::C4_1500rpm_0.7Nm_400N::Class_Normal::s00795"
+  ],
+  "n_excluded_calibration_windows": 32,
+  "n_remaining_test_windows": 6444,
+  "rms_ref_pu": 0.24553622038845727,
+  "strictly_normal_only": true,
+  "strictly_disjoint_from_test": true
+}

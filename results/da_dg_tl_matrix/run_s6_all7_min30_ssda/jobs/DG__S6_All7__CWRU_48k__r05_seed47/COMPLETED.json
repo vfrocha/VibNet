@@ -1,0 +1,34 @@
+{
+  "status": "COMPLETED",
+  "protocol": "DG",
+  "feature_mode": "full_141",
+  "feature_dimension": 141,
+  "source_config": "S6_All7",
+  "target": "CWRU_48k",
+  "fold_strategy": "per_class_permuted",
+  "round_idx": 5,
+  "total_rounds": 10,
+  "round_seed": 47,
+  "pretrain_seed": 42,
+  "unique_folds_in_schedule": 27,
+  "unique_complete_rounds_in_schedule": 10,
+  "seed": 47,
+  "elapsed_seconds": 39.566,
+  "tabnet_macro_f1": 0.003418803418803419,
+  "tabnet_loco_macro_f1_mean": 0.00404040404040404,
+  "models_macro_f1": {
+    "TabNet_DG": 0.003418803418803419,
+    "RandomForest_DG_SourceOnly": 0.008230452674897118,
+    "SVM_DG_SourceOnly": 0.14610190300798034,
+    "LightGBM_DG_SourceOnly": 0.0,
+    "TabNet_DG_Scratch_SourceOnly": 0.06320081549439348
+  },
+  "models_loco_macro_f1_mean": {
+    "TabNet_DG": 0.00404040404040404,
+    "RandomForest_DG_SourceOnly": 0.009803921568627453,
+    "SVM_DG_SourceOnly": 0.14570054570054572,
+    "LightGBM_DG_SourceOnly": 0.0,
+    "TabNet_DG_Scratch_SourceOnly": 0.07101947308132875
+  },
+  "timestamp_utc": "2026-12-02T02:59:02.916280+00:00"
+}

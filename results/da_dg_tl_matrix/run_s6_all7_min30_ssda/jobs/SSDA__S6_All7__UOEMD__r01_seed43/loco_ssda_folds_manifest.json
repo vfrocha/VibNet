@@ -1,0 +1,2402 @@
+[
+  {
+    "fold_index": 0,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F00(Load_Loaded_Speed_15Hz,Load_Loaded_Speed_60Hz,Load_Loaded_Speed_15Hz,Load_No_Load_Speed_15Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_Loaded_Speed_60Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_15Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_60Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_15Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_15Hz",
+      "Class_Normal": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_60Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "f87d7c998e9ddb39",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.2349657892427017,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.25096153846153846,
+    "latent16_pseudo_label_macro_f1": 0.21941923020003698,
+    "raw141_pseudo_label_accuracy": 0.37115384615384617,
+    "raw141_pseudo_label_macro_f1": 0.3352355209311599
+  },
+  {
+    "fold_index": 1,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F01(Load_Loaded_Speed_30Hz,Load_No_Load_Speed_60Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_No_Load_Speed_30Hz,Load_Loaded_Speed_30Hz,Load_No_Load_Speed_45Hz,Load_Loaded_Speed_Inc_30_to_60Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_30Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_60Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Normal": "Load_No_Load_Speed_30Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_30Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_45Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_Inc_30_to_60Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "ebbc6dc69e2d1c4a",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.5488664939265924,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.2048076923076923,
+    "latent16_pseudo_label_macro_f1": 0.18143975266169954,
+    "raw141_pseudo_label_accuracy": 0.30865384615384617,
+    "raw141_pseudo_label_macro_f1": 0.27810226580268127
+  },
+  {
+    "fold_index": 2,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F02(Load_Loaded_Speed_45Hz,Load_Loaded_Speed_15Hz,Load_Loaded_Speed_30Hz,Load_Loaded_Speed_30Hz,Load_Loaded_Speed_60Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_30Hz,Load_No_Load_Speed_60Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_45Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_15Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_30Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_30Hz",
+      "Class_Normal": "Load_Loaded_Speed_60Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_30Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_60Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "cb107dd5438ef443",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 6.540438228232662,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.2221153846153846,
+    "latent16_pseudo_label_macro_f1": 0.22988163201352124,
+    "raw141_pseudo_label_accuracy": 0.26153846153846155,
+    "raw141_pseudo_label_macro_f1": 0.26724807747268103
+  },
+  {
+    "fold_index": 3,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F03(Load_Loaded_Speed_60Hz,Load_Loaded_Speed_30Hz,Load_No_Load_Speed_45Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_45Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_60Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_30Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_45Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Normal": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_45Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "9537d4fcc8d85eb4",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 5.110739622785126,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.27692307692307694,
+    "latent16_pseudo_label_macro_f1": 0.24610806307637353,
+    "raw141_pseudo_label_accuracy": 0.3855769230769231,
+    "raw141_pseudo_label_macro_f1": 0.37791495278493514
+  },
+  {
+    "fold_index": 4,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F04(Load_Loaded_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_30Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_45Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_15Hz,Load_Loaded_Speed_45Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_30Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_45Hz",
+      "Class_Normal": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_15Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_45Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "ebd2ce6a6a3a5f9a",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.73340054538131,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.27692307692307694,
+    "latent16_pseudo_label_macro_f1": 0.2505639839361662,
+    "raw141_pseudo_label_accuracy": 0.3942307692307692,
+    "raw141_pseudo_label_macro_f1": 0.371853034839594
+  },
+  {
+    "fold_index": 5,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F05(Load_Loaded_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_45Hz,Load_No_Load_Speed_15Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_45Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_30Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_45Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_15Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Normal": "Load_Loaded_Speed_45Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_30Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "97ed4dfbe77686a0",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.6521250540180916,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.23076923076923078,
+    "latent16_pseudo_label_macro_f1": 0.17758887679156798,
+    "raw141_pseudo_label_accuracy": 0.3836538461538462,
+    "raw141_pseudo_label_macro_f1": 0.346199650692795
+  },
+  {
+    "fold_index": 6,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F06(Load_Loaded_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_60Hz,Load_Loaded_Speed_45Hz,Load_No_Load_Speed_15Hz,Load_No_Load_Speed_45Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_No_Load_Speed_15Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_60Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_45Hz",
+      "Class_Normal": "Load_No_Load_Speed_15Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_45Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_15Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "b7936bc877255f96",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 6.823632787813762,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.18365384615384617,
+    "latent16_pseudo_label_macro_f1": 0.17415738132979985,
+    "raw141_pseudo_label_accuracy": 0.29615384615384616,
+    "raw141_pseudo_label_macro_f1": 0.2929499157689587
+  },
+  {
+    "fold_index": 7,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F07(Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_45Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_30Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_Loaded_Speed_45Hz,Load_No_Load_Speed_Inc_30_to_60Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_45Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Normal": "Load_Loaded_Speed_30Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_45Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_Inc_30_to_60Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "47fbb95222705ccd",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.594660316997424,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.2865384615384615,
+    "latent16_pseudo_label_macro_f1": 0.24274635590576016,
+    "raw141_pseudo_label_accuracy": 0.3663461538461538,
+    "raw141_pseudo_label_macro_f1": 0.36303892469023497
+  },
+  {
+    "fold_index": 8,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F08(Load_No_Load_Speed_15Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_30Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_Loaded_Speed_15Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_30Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_15Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_30Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Normal": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_15Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_30Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "02003bd5876f4e17",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 5.238913832449057,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.275,
+    "latent16_pseudo_label_macro_f1": 0.2547297243859295,
+    "raw141_pseudo_label_accuracy": 0.3682692307692308,
+    "raw141_pseudo_label_macro_f1": 0.3566627751665919
+  },
+  {
+    "fold_index": 9,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F09(Load_No_Load_Speed_30Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_60Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_45Hz,Load_No_Load_Speed_15Hz,Load_Loaded_Speed_Dec_60_to_30Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_30Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_60Hz",
+      "Class_Normal": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_45Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_15Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_Dec_60_to_30Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "0cd696bd66a7817c",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.990994776376362,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.28846153846153844,
+    "latent16_pseudo_label_macro_f1": 0.2540386610649917,
+    "raw141_pseudo_label_accuracy": 0.38269230769230766,
+    "raw141_pseudo_label_macro_f1": 0.3729230701172106
+  },
+  {
+    "fold_index": 10,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F10(Load_No_Load_Speed_45Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_30Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_30Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_Loaded_Speed_Dec_45_to_15Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_45Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Faulty Bearing": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_30Hz",
+      "Class_Normal": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_30Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_Dec_45_to_15Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "9ce7a82a4b214d02",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 5.148852016121117,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.24615384615384617,
+    "latent16_pseudo_label_macro_f1": 0.2438667358611033,
+    "raw141_pseudo_label_accuracy": 0.3903846153846154,
+    "raw141_pseudo_label_macro_f1": 0.3687739500479671
+  },
+  {
+    "fold_index": 11,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F11(Load_No_Load_Speed_60Hz,Load_No_Load_Speed_15Hz,Load_Loaded_Speed_45Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_60Hz,Load_Loaded_Speed_Inc_15_to_45Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_60Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_15Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_45Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Normal": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_60Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_Inc_15_to_45Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "54e74e55a6c56497",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 3.0605762657827547,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.2528846153846154,
+    "latent16_pseudo_label_macro_f1": 0.22689432961419875,
+    "raw141_pseudo_label_accuracy": 0.3144230769230769,
+    "raw141_pseudo_label_macro_f1": 0.30349682999693495
+  },
+  {
+    "fold_index": 12,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F12(Load_No_Load_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_No_Load_Speed_60Hz,Load_No_Load_Speed_45Hz,Load_No_Load_Speed_60Hz,Load_Loaded_Speed_30Hz,Load_No_Load_Speed_Dec_45_to_15Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_60Hz",
+      "Class_Normal": "Load_No_Load_Speed_45Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_60Hz",
+      "Class_Unbalance": "Load_Loaded_Speed_30Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_Dec_45_to_15Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "98925232a94846a2",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 4.011819581772814,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.25961538461538464,
+    "latent16_pseudo_label_macro_f1": 0.2289768165567831,
+    "raw141_pseudo_label_accuracy": 0.3384615384615385,
+    "raw141_pseudo_label_macro_f1": 0.3019073575951398
+  },
+  {
+    "fold_index": 13,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F13(Load_No_Load_Speed_Dec_60_to_30Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_Dec_45_to_15Hz,Load_Loaded_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_60Hz,Load_Loaded_Speed_60Hz,Load_No_Load_Speed_60Hz,Load_No_Load_Speed_Inc_15_to_45Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Class_Normal": "Load_No_Load_Speed_60Hz",
+      "Class_Stator Winding": "Load_Loaded_Speed_60Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_60Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_Inc_15_to_45Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "7ccf039fa388cfa4",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 4.118347880389295,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.3,
+    "latent16_pseudo_label_macro_f1": 0.2626837641327769,
+    "raw141_pseudo_label_accuracy": 0.3596153846153846,
+    "raw141_pseudo_label_macro_f1": 0.3505211075959501
+  },
+  {
+    "fold_index": 14,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F14(Load_No_Load_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_60Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_No_Load_Speed_Inc_15_to_45Hz,Load_No_Load_Speed_Dec_45_to_15Hz,Load_No_Load_Speed_Dec_60_to_30Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Broken Rotor Bar": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_60Hz",
+      "Class_Misalignment": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Normal": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Class_Voltage Imbalance": "Load_No_Load_Speed_Dec_60_to_30Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "d05c3e6b2a2102b0",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 5.230472520720811,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.3317307692307692,
+    "latent16_pseudo_label_macro_f1": 0.2924610989356221,
+    "raw141_pseudo_label_accuracy": 0.33653846153846156,
+    "raw141_pseudo_label_macro_f1": 0.328605199549417
+  },
+  {
+    "fold_index": 15,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F15(Load_No_Load_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Inc_30_to_60Hz,Load_Loaded_Speed_Inc_15_to_45Hz,Load_Loaded_Speed_15Hz,Load_Loaded_Speed_15Hz,Load_No_Load_Speed_15Hz,Load_No_Load_Speed_Dec_60_to_30Hz,Load_Loaded_Speed_15Hz)",
+    "class_test_conditions": {
+      "Class_Bowed Rotor": "Load_No_Load_Speed_Inc_30_to_60Hz",
+      "Class_Broken Rotor Bar": "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Class_Faulty Bearing": "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Class_Misalignment": "Load_Loaded_Speed_15Hz",
+      "Class_Normal": "Load_Loaded_Speed_15Hz",
+      "Class_Stator Winding": "Load_No_Load_Speed_15Hz",
+      "Class_Unbalance": "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Class_Voltage Imbalance": "Load_Loaded_Speed_15Hz"
+    },
+    "train_conditions": [
+      "Load_Loaded_Speed_15Hz",
+      "Load_Loaded_Speed_30Hz",
+      "Load_Loaded_Speed_45Hz",
+      "Load_Loaded_Speed_60Hz",
+      "Load_Loaded_Speed_Dec_45_to_15Hz",
+      "Load_Loaded_Speed_Dec_60_to_30Hz",
+      "Load_Loaded_Speed_Inc_15_to_45Hz",
+      "Load_Loaded_Speed_Inc_30_to_60Hz",
+      "Load_No_Load_Speed_15Hz",
+      "Load_No_Load_Speed_30Hz",
+      "Load_No_Load_Speed_45Hz",
+      "Load_No_Load_Speed_60Hz",
+      "Load_No_Load_Speed_Dec_45_to_15Hz",
+      "Load_No_Load_Speed_Dec_60_to_30Hz",
+      "Load_No_Load_Speed_Inc_15_to_45Hz",
+      "Load_No_Load_Speed_Inc_30_to_60Hz"
+    ],
+    "split_signature": "2031cb402d6a81ba",
+    "n_labeled_recordings": 16,
+    "n_unlabeled_recordings": 104,
+    "n_test_recordings": 8,
+    "n_labeled_windows": 160,
+    "n_unlabeled_windows": 1040,
+    "n_test_windows": 80,
+    "recording_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 15,
+        "labeled_dl": 2,
+        "unlabeled_du": 13,
+        "test": 1
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Bowed Rotor": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Broken Rotor Bar": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Faulty Bearing": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Misalignment": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Stator Winding": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Unbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      },
+      "Class_Voltage Imbalance": {
+        "k_minus_1_pool": 150,
+        "labeled_dl": 20,
+        "unlabeled_du": 130,
+        "test": 10
+      }
+    },
+    "rms_ref": 6.2923408841161415,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.28076923076923077,
+    "latent16_pseudo_label_macro_f1": 0.24985287220755242,
+    "raw141_pseudo_label_accuracy": 0.3576923076923077,
+    "raw141_pseudo_label_macro_f1": 0.32366537547257024
+  }
+]

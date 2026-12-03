@@ -1,0 +1,218 @@
+[
+  {
+    "fold_index": 0,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_severity",
+    "test_condition": "R01_F00(Sev_0.007,Sev_0.007,Sev_0.014)",
+    "class_test_conditions": {
+      "Class_1": "Sev_0.007",
+      "Class_2": "Sev_0.007",
+      "Class_3": "Sev_0.014"
+    },
+    "train_conditions": [
+      "Sev_0.007",
+      "Sev_0.014",
+      "Sev_0.021"
+    ],
+    "split_signature": "49de7689fb80ab97",
+    "n_labeled_recordings": 5,
+    "n_unlabeled_recordings": 41,
+    "n_test_recordings": 24,
+    "n_labeled_windows": 42,
+    "n_unlabeled_windows": 350,
+    "n_test_windows": 210,
+    "recording_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 14,
+        "labeled_dl": 1,
+        "unlabeled_du": 13,
+        "test": 8
+      },
+      "Class_2": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      },
+      "Class_3": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      }
+    },
+    "window_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 124,
+        "labeled_dl": 10,
+        "unlabeled_du": 114,
+        "test": 70
+      },
+      "Class_2": {
+        "k_minus_1_pool": 134,
+        "labeled_dl": 12,
+        "unlabeled_du": 122,
+        "test": 70
+      },
+      "Class_3": {
+        "k_minus_1_pool": 134,
+        "labeled_dl": 20,
+        "unlabeled_du": 114,
+        "test": 70
+      }
+    },
+    "rms_ref": 0.06801648206292678,
+    "rms_mode": "external_cwru12k_normal_reference",
+    "n_rms_normal_windows": 280,
+    "latent16_pseudo_label_accuracy": 0.46285714285714286,
+    "latent16_pseudo_label_macro_f1": 0.41531068327051507,
+    "raw141_pseudo_label_accuracy": 0.4514285714285714,
+    "raw141_pseudo_label_macro_f1": 0.4208507223926989
+  },
+  {
+    "fold_index": 1,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_severity",
+    "test_condition": "R01_F01(Sev_0.014,Sev_0.021,Sev_0.021)",
+    "class_test_conditions": {
+      "Class_1": "Sev_0.014",
+      "Class_2": "Sev_0.021",
+      "Class_3": "Sev_0.021"
+    },
+    "train_conditions": [
+      "Sev_0.007",
+      "Sev_0.014",
+      "Sev_0.021"
+    ],
+    "split_signature": "3b6b47d61644338c",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 42,
+    "n_test_recordings": 22,
+    "n_labeled_windows": 40,
+    "n_unlabeled_windows": 380,
+    "n_test_windows": 182,
+    "recording_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 6
+      },
+      "Class_2": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      },
+      "Class_3": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      }
+    },
+    "window_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 140,
+        "labeled_dl": 15,
+        "unlabeled_du": 125,
+        "test": 54
+      },
+      "Class_2": {
+        "k_minus_1_pool": 140,
+        "labeled_dl": 15,
+        "unlabeled_du": 125,
+        "test": 64
+      },
+      "Class_3": {
+        "k_minus_1_pool": 140,
+        "labeled_dl": 10,
+        "unlabeled_du": 130,
+        "test": 64
+      }
+    },
+    "rms_ref": 0.06801648206292678,
+    "rms_mode": "external_cwru12k_normal_reference",
+    "n_rms_normal_windows": 280,
+    "latent16_pseudo_label_accuracy": 0.5710526315789474,
+    "latent16_pseudo_label_macro_f1": 0.5286004461140306,
+    "raw141_pseudo_label_accuracy": 0.4368421052631579,
+    "raw141_pseudo_label_macro_f1": 0.4125865965053735
+  },
+  {
+    "fold_index": 2,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_severity",
+    "test_condition": "R01_F02(Sev_0.021,Sev_0.014,Sev_0.007)",
+    "class_test_conditions": {
+      "Class_1": "Sev_0.021",
+      "Class_2": "Sev_0.014",
+      "Class_3": "Sev_0.007"
+    },
+    "train_conditions": [
+      "Sev_0.007",
+      "Sev_0.014",
+      "Sev_0.021"
+    ],
+    "split_signature": "04776e39dd064f5d",
+    "n_labeled_recordings": 5,
+    "n_unlabeled_recordings": 41,
+    "n_test_recordings": 24,
+    "n_labeled_windows": 45,
+    "n_unlabeled_windows": 347,
+    "n_test_windows": 210,
+    "recording_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 14,
+        "labeled_dl": 1,
+        "unlabeled_du": 13,
+        "test": 8
+      },
+      "Class_2": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      },
+      "Class_3": {
+        "k_minus_1_pool": 16,
+        "labeled_dl": 2,
+        "unlabeled_du": 14,
+        "test": 8
+      }
+    },
+    "window_counts_by_class": {
+      "Class_1": {
+        "k_minus_1_pool": 124,
+        "labeled_dl": 10,
+        "unlabeled_du": 114,
+        "test": 70
+      },
+      "Class_2": {
+        "k_minus_1_pool": 134,
+        "labeled_dl": 15,
+        "unlabeled_du": 119,
+        "test": 70
+      },
+      "Class_3": {
+        "k_minus_1_pool": 134,
+        "labeled_dl": 20,
+        "unlabeled_du": 114,
+        "test": 70
+      }
+    },
+    "rms_ref": 0.06801648206292678,
+    "rms_mode": "external_cwru12k_normal_reference",
+    "n_rms_normal_windows": 280,
+    "latent16_pseudo_label_accuracy": 0.4265129682997118,
+    "latent16_pseudo_label_macro_f1": 0.42050948273401767,
+    "raw141_pseudo_label_accuracy": 0.4495677233429395,
+    "raw141_pseudo_label_macro_f1": 0.44813449012598555
+  }
+]

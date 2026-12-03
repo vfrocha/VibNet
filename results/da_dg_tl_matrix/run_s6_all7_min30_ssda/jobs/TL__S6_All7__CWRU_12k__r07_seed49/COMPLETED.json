@@ -1,0 +1,26 @@
+{
+  "status": "COMPLETED",
+  "protocol": "TL",
+  "source_config": "S6_All7",
+  "target": "CWRU_12k",
+  "loco_grouping_mode": "native_condition",
+  "fold_strategy": "per_class_permuted",
+  "round_idx": 7,
+  "total_rounds": 8,
+  "round_seed": 49,
+  "pretrain_seed": 42,
+  "unique_folds_in_schedule": 32,
+  "unique_complete_rounds_in_schedule": 8,
+  "seed": 49,
+  "n_loco_folds_executed": 4,
+  "elapsed_seconds": 398.392,
+  "models_macro_f1": {
+    "TabNet_TL_Scratch": 0.8347240812514036,
+    "TabNet_TL_FineTuning": 0.8503526491736026,
+    "TabNet_TL_LinearProbing": 0.6178945711873899,
+    "RandomForest_TL_LOCO": 0.8836813638957384,
+    "SVM_TL_LOCO": 0.872559773289701,
+    "LightGBM_TL_LOCO": 0.7917614150320567
+  },
+  "timestamp_utc": "2026-12-01T13:51:11.285385+00:00"
+}

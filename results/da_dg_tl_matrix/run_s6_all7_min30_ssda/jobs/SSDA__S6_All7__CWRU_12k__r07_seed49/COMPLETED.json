@@ -1,0 +1,32 @@
+{
+  "status": "COMPLETED",
+  "protocol": "SSDA",
+  "da_mode": "ssda_prototype_10pct",
+  "source_config": "S6_All7",
+  "target": "CWRU_12k",
+  "loco_grouping_mode": "native_condition",
+  "fold_strategy": "per_class_permuted",
+  "round_idx": 7,
+  "total_rounds": 8,
+  "round_seed": 49,
+  "pretrain_seed": 42,
+  "unique_folds_in_schedule": 32,
+  "unique_complete_rounds_in_schedule": 8,
+  "seed": 49,
+  "n_loco_folds_executed": 4,
+  "elapsed_seconds": 401.711,
+  "pseudo_label_latent16_macro_f1_mean": 0.3969967260938426,
+  "pseudo_label_raw141_macro_f1_mean": 0.49757695413320896,
+  "models_macro_f1": {
+    "TabNet_SSDA_Prototype_FT": 0.46939213514952105,
+    "RF_SSDA_10pctOnly": 0.6002785437529525,
+    "SVM_SSDA_10pctOnly": 0.6413928483153313,
+    "LightGBM_SSDA_10pctOnly": 0.45770558392972127,
+    "TabNet_SSDA_10pctOnly_Scratch": 0.5494551605968955,
+    "RF_SSDA_Centroid100": 0.5200464656538717,
+    "SVM_SSDA_Centroid100": 0.4997787972367221,
+    "LightGBM_SSDA_Centroid100": 0.517200366068889,
+    "TabNet_SSDA_Centroid100_Scratch": 0.5383593716819989
+  },
+  "timestamp_utc": "2026-12-01T20:47:19.288533+00:00"
+}

@@ -1,0 +1,6520 @@
+{
+  "experiment_id": "da_dg_tl_matrix",
+  "protocols": [
+    "TL",
+    "SSDA",
+    "DG"
+  ],
+  "fold_strategy": "per_class_permuted",
+  "round_mode": "min_30",
+  "target_min_evals": 30,
+  "pretrain_seed": 42,
+  "schedule_seed": 42,
+  "multiround_schedule_by_target": {
+    "CWRU_12k": {
+      "n_folds_per_round": 4,
+      "n_classes": 4,
+      "n_rounds": 8,
+      "total_evals": 32,
+      "round_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "fold_strategy": "per_class_permuted",
+      "expected_unique_folds": 32,
+      "expected_unique_complete_rounds": 8
+    },
+    "CWRU_48k": {
+      "n_folds_per_round": 3,
+      "n_classes": 3,
+      "n_rounds": 10,
+      "total_evals": 30,
+      "round_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "fold_strategy": "per_class_permuted",
+      "expected_unique_folds": 27,
+      "expected_unique_complete_rounds": 10
+    },
+    "HUST_Gearbox": {
+      "n_folds_per_round": 6,
+      "n_classes": 3,
+      "n_rounds": 5,
+      "total_evals": 30,
+      "round_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "fold_strategy": "per_class_permuted",
+      "expected_unique_folds": 30,
+      "expected_unique_complete_rounds": 5
+    },
+    "PU": {
+      "n_folds_per_round": 4,
+      "n_classes": 3,
+      "n_rounds": 8,
+      "total_evals": 32,
+      "round_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "fold_strategy": "per_class_permuted",
+      "expected_unique_folds": 32,
+      "expected_unique_complete_rounds": 8
+    },
+    "UOEMD": {
+      "n_folds_per_round": 16,
+      "n_classes": 8,
+      "n_rounds": 2,
+      "total_evals": 32,
+      "round_seeds": [
+        42,
+        43
+      ],
+      "fold_strategy": "per_class_permuted",
+      "expected_unique_folds": 32,
+      "expected_unique_complete_rounds": 2
+    }
+  },
+  "pretrainer_cache_audit": {
+    "S6_All7__full_141": {
+      "source_config": "S6_All7",
+      "feature_mode": "full_141",
+      "pretrain_seed": 42,
+      "status": "CACHE_HIT",
+      "pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed42/tabnet_pretrainer_S6_All7_seed42.zip",
+      "scaler_npz": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed42/scaler_S6_All7_seed42.npz"
+    }
+  },
+  "dg_feature_modes": [
+    "full_141"
+  ],
+  "dg_source_normalization_mode": "per_source_rms",
+  "source_balancing_mode": "hierarchical_class_equalized",
+  "tl_target_loco_grouping": {
+    "CWRU_12k": "native_condition",
+    "CWRU_48k": "by_severity",
+    "PU": "native_condition",
+    "HUST_Gearbox": "by_speed",
+    "UOEMD": "native_condition"
+  },
+  "tl_loco_fold_audit": {
+    "CWRU_12k": {
+      "grouping_mode": "native_condition",
+      "n_folds": 4,
+      "fold_names": [
+        "Load_0HP",
+        "Load_1HP",
+        "Load_2HP",
+        "Load_3HP"
+      ],
+      "n_windows": 2520,
+      "n_recordings": 232,
+      "zero_condition_and_recording_leakage_verified": true
+    },
+    "CWRU_48k": {
+      "grouping_mode": "by_severity",
+      "n_folds": 3,
+      "fold_names": [
+        "Sev_0.007",
+        "Sev_0.014",
+        "Sev_0.021"
+      ],
+      "n_windows": 602,
+      "n_recordings": 70,
+      "zero_condition_and_recording_leakage_verified": true
+    },
+    "PU": {
+      "grouping_mode": "native_condition",
+      "n_folds": 4,
+      "fold_names": [
+        "C1_1500rpm_0.7Nm_1000N",
+        "C2_900rpm_0.7Nm_1000N",
+        "C3_1500rpm_0.1Nm_1000N",
+        "C4_1500rpm_0.7Nm_400N"
+      ],
+      "n_windows": 6476,
+      "n_recordings": 1627,
+      "zero_condition_and_recording_leakage_verified": true
+    },
+    "HUST_Gearbox": {
+      "grouping_mode": "by_speed",
+      "n_folds": 6,
+      "fold_names": [
+        "20Hz",
+        "25Hz",
+        "30Hz",
+        "35Hz",
+        "40Hz",
+        "VS_0_40_0"
+      ],
+      "n_windows": 900,
+      "n_recordings": 90,
+      "zero_condition_and_recording_leakage_verified": true
+    },
+    "UOEMD": {
+      "grouping_mode": "native_condition",
+      "n_folds": 16,
+      "fold_names": [
+        "Load_Loaded_Speed_15Hz",
+        "Load_Loaded_Speed_30Hz",
+        "Load_Loaded_Speed_45Hz",
+        "Load_Loaded_Speed_60Hz",
+        "Load_Loaded_Speed_Dec_45_to_15Hz",
+        "Load_Loaded_Speed_Dec_60_to_30Hz",
+        "Load_Loaded_Speed_Inc_15_to_45Hz",
+        "Load_Loaded_Speed_Inc_30_to_60Hz",
+        "Load_No_Load_Speed_15Hz",
+        "Load_No_Load_Speed_30Hz",
+        "Load_No_Load_Speed_45Hz",
+        "Load_No_Load_Speed_60Hz",
+        "Load_No_Load_Speed_Dec_45_to_15Hz",
+        "Load_No_Load_Speed_Dec_60_to_30Hz",
+        "Load_No_Load_Speed_Inc_15_to_45Hz",
+        "Load_No_Load_Speed_Inc_30_to_60Hz"
+      ],
+      "n_windows": 1280,
+      "n_recordings": 128,
+      "zero_condition_and_recording_leakage_verified": true
+    }
+  },
+  "source_configs": [
+    "S6_All7"
+  ],
+  "short_window_exceptions": {
+    "UOC": {
+      "sampling_rate_hz": 20000,
+      "window_length_samples": 2048,
+      "window_duration_seconds": 0.1024,
+      "normal_class": "Class_35",
+      "policy": "documented_short_window_exception_pretrain_only"
+    }
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "total_planned_runs": 92,
+  "source_variable_head_coverage": {
+    "S6_All7": {
+      "source_config_id": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "excluded_short_window_sources": [],
+      "short_window_exceptions": {
+        "UOC": {
+          "sampling_rate_hz": 20000,
+          "window_length_samples": 2048,
+          "window_duration_seconds": 0.1024,
+          "normal_class": "Class_35",
+          "policy": "documented_short_window_exception_pretrain_only"
+        }
+      },
+      "classes_by_source": {
+        "UORED": [
+          "Normal",
+          "Ball"
+        ],
+        "HUST": [
+          "Normal",
+          "Ball",
+          "Inner",
+          "Outer",
+          "Inner & Outer"
+        ],
+        "MFPT": [
+          "Inner",
+          "Outer"
+        ]
+      },
+      "present_class_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "present_class_names": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "absent_class_ids": [],
+      "absent_class_names": [],
+      "full_5_class_coverage": true,
+      "head_output_dim": 5,
+      "head_index_to_class": {
+        "0": "Normal",
+        "1": "Ball",
+        "2": "Inner",
+        "3": "Outer",
+        "4": "Inner & Outer"
+      },
+      "class_to_head_index": {
+        "Normal": 0,
+        "Ball": 1,
+        "Inner": 2,
+        "Outer": 3,
+        "Inner & Outer": 4
+      }
+    }
+  },
+  "dg_global_rms_ms2_by_config_audit_values": {
+    "S6_All7": {
+      "active_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "raw_rms_refs": {
+        "UORED": 5.85,
+        "HUST": 0.181,
+        "MFPT": 0.874
+      },
+      "raw_units": {
+        "UORED": "m/s^2",
+        "HUST": "m/s^2",
+        "MFPT": "g"
+      },
+      "converted_rms_refs_ms2": {
+        "UORED": 5.85,
+        "HUST": 0.181,
+        "MFPT": 8.571012099999999
+      },
+      "conversion_constant_1g_ms2": 9.80665,
+      "rms_global_geometric_ms2": 2.0858777413461014,
+      "scale_ratio_ms2_max_over_min": 47.35365801104972,
+      "formula": "RMS_global = exp(mean(log(RMS_ref_i_ms2)))"
+    }
+  },
+  "dg_global_rms_ms2_by_config_harmonized_ondisk": {
+    "S6_All7": {
+      "active_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "raw_rms_refs": {
+        "UORED": 5.850288142457682,
+        "HUST": 0.18114055825864453,
+        "MFPT": 0.7675950299980164
+      },
+      "raw_units": {
+        "UORED": "m/s^2",
+        "HUST": "m/s^2",
+        "MFPT": "g"
+      },
+      "converted_rms_refs_ms2": {
+        "UORED": 5.850288142457682,
+        "HUST": 0.18114055825864453,
+        "MFPT": 7.527535800930047
+      },
+      "conversion_constant_1g_ms2": 9.80665,
+      "rms_global_geometric_ms2": 1.998090996141409,
+      "scale_ratio_ms2_max_over_min": 41.556324399650634,
+      "formula": "RMS_global = exp(mean(log(RMS_ref_i_ms2)))"
+    }
+  },
+  "dg_source_rms_comparability_audit_values": {
+    "is_directly_comparable": false,
+    "units_compatible": false,
+    "scales_comparable": false,
+    "conversion_to_ms2_possible": true,
+    "scales_comparable_after_ms2_conversion": false,
+    "scale_ratio_max_over_min": 32.32044198895028,
+    "scale_ratio_ms2_max_over_min": 47.35365801104972,
+    "arithmetic_mean_rms_ref": 2.3016666666666663,
+    "geometric_mean_rms_ref": 0.9745002567172518,
+    "geometric_mean_rms_ref_ms2": 2.0858777413461014,
+    "arithmetic_mean_rms_ref_ms2": 4.867337366666667,
+    "source_rms_refs": {
+      "UORED": 5.85,
+      "HUST": 0.181,
+      "MFPT": 0.874
+    },
+    "source_rms_refs_ms2": {
+      "UORED": 5.85,
+      "HUST": 0.181,
+      "MFPT": 8.571012099999999
+    },
+    "per_config_geometric_mean_ms2": {
+      "S1": 5.85,
+      "S2": 0.181,
+      "S3": 8.571012099999997,
+      "S4": 2.0858777413461014,
+      "S5_All6": 2.0858777413461014,
+      "S6_All7": 2.0858777413461014
+    },
+    "source_units": {
+      "UORED": "m/s^2",
+      "HUST": "m/s^2",
+      "MFPT": "g"
+    },
+    "incomparability_reasons": [
+      "Heterogeneous raw physical units across sources: {'UORED': 'm/s^2', 'HUST': 'm/s^2', 'MFPT': 'g'}",
+      "Raw source healthy RMS_ref spans a 32.32x factor (min=0.181000, max=5.850000 > max_allowed_ratio=5.00x)",
+      "Even after converting 1 g = 9.80665 m/s^2, source healthy RMS_ref in m/s^2 spans a 47.35x factor ({'UORED': 5.85, 'HUST': 0.181, 'MFPT': 8.571})"
+    ]
+  },
+  "dg_source_rms_comparability_harmonized_ondisk": {
+    "is_directly_comparable": false,
+    "units_compatible": false,
+    "scales_comparable": false,
+    "conversion_to_ms2_possible": true,
+    "scales_comparable_after_ms2_conversion": false,
+    "scale_ratio_max_over_min": 32.29695325386075,
+    "scale_ratio_ms2_max_over_min": 41.556324399650634,
+    "arithmetic_mean_rms_ref": 2.2663412435714476,
+    "geometric_mean_rms_ref": 0.9334872078493268,
+    "geometric_mean_rms_ref_ms2": 1.998090996141409,
+    "arithmetic_mean_rms_ref_ms2": 4.519654833882124,
+    "source_rms_refs": {
+      "UORED": 5.850288142457682,
+      "HUST": 0.18114055825864453,
+      "MFPT": 0.7675950299980164
+    },
+    "source_rms_refs_ms2": {
+      "UORED": 5.850288142457682,
+      "HUST": 0.18114055825864453,
+      "MFPT": 7.527535800930047
+    },
+    "per_config_geometric_mean_ms2": {
+      "S1": 5.850288142457682,
+      "S2": 0.18114055825864453,
+      "S3": 7.527535800930048,
+      "S4": 1.998090996141409,
+      "S5_All6": 1.998090996141409,
+      "S6_All7": 1.998090996141409
+    },
+    "source_units": {
+      "UORED": "m/s^2",
+      "HUST": "m/s^2",
+      "MFPT": "g"
+    },
+    "incomparability_reasons": [
+      "Heterogeneous raw physical units across sources: {'UORED': 'm/s^2', 'HUST': 'm/s^2', 'MFPT': 'g'}",
+      "Raw source healthy RMS_ref spans a 32.30x factor (min=0.181141, max=5.850288 > max_allowed_ratio=5.00x)",
+      "Even after converting 1 g = 9.80665 m/s^2, source healthy RMS_ref in m/s^2 spans a 41.56x factor ({'UORED': 5.8503, 'HUST': 0.1811, 'MFPT': 7.5275})"
+    ]
+  },
+  "cwru_12k_48k_calibration_audit": {
+    "source_reference_dataset": "CWRU_12k",
+    "target_calibrated_dataset": "CWRU_48k",
+    "test_rig": "Case Western Reserve University (CWRU) 2 HP Reliance Electric motor test stand",
+    "accelerometer_position": "Drive End (DE) bearing housing (12 o'clock position)",
+    "bearing_model": "6205-2RS JEM SKF deep-groove ball bearing",
+    "physical_unit": "g (calibrated gravitational acceleration)",
+    "motor_loads_hp": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cwru_12k_sampling_rate_hz": 12000,
+    "cwru_48k_sampling_rate_hz": 48000,
+    "cwru_12k_normal_rms_by_load_g": {
+      "Load_0HP": 0.075655,
+      "Load_1HP": 0.066215,
+      "Load_2HP": 0.064112,
+      "Load_3HP": 0.069971,
+      "overall_mean_g": 0.068036
+    },
+    "cwru_12k_fault_rms_range_g": [
+      0.195,
+      0.271
+    ],
+    "cwru_48k_fault_rms_range_g": [
+      0.114,
+      0.746
+    ],
+    "is_physically_compatible": true,
+    "calibration_rule": "Use exclusively the 2 Normal recordings assigned to the 20% adaptation partition of CWRU_12k (for the active seed) to compute RMS_ref for CWRU_48k. Never use the 6 test recordings of CWRU_12k. Record operation as 'external_related_domain_adaptation_normal'."
+  },
+  "feature_scale_invariance_summary": {
+    "total_features": 141,
+    "scale_invariant_count": 126,
+    "scale_sensitive_count": 15,
+    "scale_sensitive_indices": [
+      0,
+      2,
+      3,
+      5,
+      6,
+      8,
+      9,
+      12,
+      13,
+      16,
+      17,
+      18,
+      19,
+      27,
+      114
+    ]
+  },
+  "jobs_preview": [
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 10,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 10,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 10,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 10,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 10,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 10,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 10,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    }
+  ],
+  "jobs": [
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 10,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 10,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 10,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 10,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 10,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 10,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 10,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 10,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 50,
+      "round_idx": 8,
+      "total_rounds": 10,
+      "round_seed": 50,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 51,
+      "round_idx": 9,
+      "total_rounds": 10,
+      "round_seed": 51,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_severity)",
+      "physical_unit_note": "TL uses target LOCO (by_severity) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 5,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_speed)",
+      "physical_unit_note": "TL uses target LOCO (by_speed) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 5,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_speed)",
+      "physical_unit_note": "TL uses target LOCO (by_speed) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 5,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_speed)",
+      "physical_unit_note": "TL uses target LOCO (by_speed) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 5,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_speed)",
+      "physical_unit_note": "TL uses target LOCO (by_speed) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 5,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (by_speed)",
+      "physical_unit_note": "TL uses target LOCO (by_speed) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "UOEMD",
+      "target_physical_unit": "m/s^2",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 2,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 16,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "TL",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "UOEMD",
+      "target_physical_unit": "m/s^2",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 2,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 16,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_TARGET_LOCO_TRAIN_NORMAL_RMS (native_condition)",
+      "physical_unit_note": "TL uses target LOCO (native_condition) training conditions Normal RMS_ref."
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 10,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 10,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 10,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 10,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 10,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 10,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 10,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 10,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 50,
+      "round_idx": 8,
+      "total_rounds": 10,
+      "round_seed": 50,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 51,
+      "round_idx": 9,
+      "total_rounds": 10,
+      "round_seed": 51,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_severity)",
+      "physical_unit_note": "LOCO-SSDA (by_severity, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_severity"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 5,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_speed)",
+      "physical_unit_note": "LOCO-SSDA (by_speed, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_speed"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 5,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_speed)",
+      "physical_unit_note": "LOCO-SSDA (by_speed, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_speed"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 5,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_speed)",
+      "physical_unit_note": "LOCO-SSDA (by_speed, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_speed"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 5,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_speed)",
+      "physical_unit_note": "LOCO-SSDA (by_speed, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_speed"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "HUST_Gearbox",
+      "target_physical_unit": "m/s^2",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 5,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 6,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (by_speed)",
+      "physical_unit_note": "LOCO-SSDA (by_speed, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "by_speed"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "UOEMD",
+      "target_physical_unit": "m/s^2",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 2,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 16,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "SSDA",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "UOEMD",
+      "target_physical_unit": "m/s^2",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 2,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 16,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": "native_target_vocabulary",
+      "evaluation_head_dim": "native_target_num_classes",
+      "execution_status": "READY_SSDA_PROTOTYPE_10PCT (native_condition)",
+      "physical_unit_note": "LOCO-SSDA (native_condition, da_mode='ssda_prototype_10pct'): 10% labeled D_L (min=1 rec/cls; RMS_ref from D_L Normal or CWRU_12k) + 90% unlabeled D_U L2 nearest-centroid pseudo-labeling in TabNet latent space + FT on 100%.",
+      "da_mode": "ssda_prototype_10pct",
+      "loco_grouping_mode": "native_condition"
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_12k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 10,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 10,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 10,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 10,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 10,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 10,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 10,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 10,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 50,
+      "round_idx": 8,
+      "total_rounds": 10,
+      "round_seed": 50,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "CWRU_48k",
+      "target_physical_unit": "g",
+      "seed": 51,
+      "round_idx": 9,
+      "total_rounds": 10,
+      "round_seed": 51,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 3,
+      "expected_total_evals_for_target": 30,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_PHYSICAL_UNIT_COMPATIBLE_MS2",
+      "physical_unit_note": "Sources normalized via 'per_source_rms'; target unit 'g' converted to m/s^2 and scaled by source RMS_global (includes zero-cost LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 42,
+      "round_idx": 0,
+      "total_rounds": 8,
+      "round_seed": 42,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 43,
+      "round_idx": 1,
+      "total_rounds": 8,
+      "round_seed": 43,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 44,
+      "round_idx": 2,
+      "total_rounds": 8,
+      "round_seed": 44,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 45,
+      "round_idx": 3,
+      "total_rounds": 8,
+      "round_seed": 45,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 46,
+      "round_idx": 4,
+      "total_rounds": 8,
+      "round_seed": 46,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 47,
+      "round_idx": 5,
+      "total_rounds": 8,
+      "round_seed": 47,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 48,
+      "round_idx": 6,
+      "total_rounds": 8,
+      "round_seed": 48,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    },
+    {
+      "protocol": "DG",
+      "feature_mode": "full_141",
+      "feature_dimension": 141,
+      "source_config": "S6_All7",
+      "sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "supervised_sources": [
+        "UORED",
+        "HUST",
+        "MFPT"
+      ],
+      "pretrain_sources": [
+        "UORED",
+        "HUST",
+        "MFPT",
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "pretrain_only_sources": [
+        "IMS",
+        "Mechanical_Gear",
+        "Electric_Motor",
+        "UOC"
+      ],
+      "target": "PU",
+      "target_physical_unit": "V",
+      "seed": 49,
+      "round_idx": 7,
+      "total_rounds": 8,
+      "round_seed": 49,
+      "pretrain_seed": 42,
+      "fold_strategy": "per_class_permuted",
+      "schedule_seed": 42,
+      "n_folds_per_round": 4,
+      "expected_total_evals_for_target": 32,
+      "initial_source_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "initial_source_head_dim": 5,
+      "evaluation_head_classes": [
+        "Normal",
+        "Ball",
+        "Inner",
+        "Outer",
+        "Inner & Outer"
+      ],
+      "evaluation_head_dim": 5,
+      "execution_status": "READY_HEALTHY_BASELINE_SUBSET_CALIBRATION_RMS",
+      "physical_unit_note": "PU (Volts) calibrated in full_141 via healthy_baseline_subset_rms (k=2 Normal recordings/condition strictly excluded from test; StandardScaler remains 100% source_train; includes LOCO fold breakdown)."
+    }
+  ],
+  "pretrainer_cache_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers",
+  "resume_audit": {
+    "resume_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s6_all7_min30_ssda",
+    "existing_completed_or_blocked_jobs_in_resume_dir": 0,
+    "planned_jobs_in_request": 92,
+    "already_completed_in_request_to_skip": 0,
+    "new_jobs_to_process": 92,
+    "new_executable_jobs": 92,
+    "new_expected_blocked_jobs": 0,
+    "s1_to_s4_jobs_to_reexecute": 0
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "fold_index": 0,
+    "round_index": 3,
+    "round_seed": 45,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R03_F00(Load_0HP,Load_1HP,Load_1HP,Load_2HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_0HP",
+      "Class_1": "Load_1HP",
+      "Class_2": "Load_1HP",
+      "Class_3": "Load_2HP"
+    },
+    "split_signature": "92e1242d04991e04",
+    "n_train_conditions": 4,
+    "n_train_windows": 1920,
+    "n_test_windows": 600,
+    "rms_ref": 0.0667453532622136,
+    "rms_mode": "target_loco_train_conditions_normal"
+  },
+  {
+    "fold_index": 1,
+    "round_index": 3,
+    "round_seed": 45,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R03_F01(Load_1HP,Load_0HP,Load_0HP,Load_1HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_1HP",
+      "Class_1": "Load_0HP",
+      "Class_2": "Load_0HP",
+      "Class_3": "Load_1HP"
+    },
+    "split_signature": "ee240a1fd66999ad",
+    "n_train_conditions": 4,
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06874756116250141,
+    "rms_mode": "target_loco_train_conditions_normal"
+  },
+  {
+    "fold_index": 2,
+    "round_index": 3,
+    "round_seed": 45,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R03_F02(Load_2HP,Load_2HP,Load_3HP,Load_3HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_2HP",
+      "Class_1": "Load_2HP",
+      "Class_2": "Load_3HP",
+      "Class_3": "Load_3HP"
+    },
+    "split_signature": "4930584982cddb1b",
+    "n_train_conditions": 4,
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06958437064848438,
+    "rms_mode": "target_loco_train_conditions_normal"
+  },
+  {
+    "fold_index": 3,
+    "round_index": 3,
+    "round_seed": 45,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R03_F03(Load_3HP,Load_3HP,Load_2HP,Load_0HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_3HP",
+      "Class_1": "Load_3HP",
+      "Class_2": "Load_2HP",
+      "Class_3": "Load_0HP"
+    },
+    "split_signature": "a5fb001041079df1",
+    "n_train_conditions": 4,
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06724286893865018,
+    "rms_mode": "target_loco_train_conditions_normal"
+  }
+]

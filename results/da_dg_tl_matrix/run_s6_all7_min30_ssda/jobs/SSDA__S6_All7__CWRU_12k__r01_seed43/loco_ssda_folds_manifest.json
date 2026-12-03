@@ -1,0 +1,346 @@
+[
+  {
+    "fold_index": 0,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F00(Load_0HP,Load_0HP,Load_0HP,Load_2HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_0HP",
+      "Class_1": "Load_0HP",
+      "Class_2": "Load_0HP",
+      "Class_3": "Load_2HP"
+    },
+    "train_conditions": [
+      "Load_0HP",
+      "Load_1HP",
+      "Load_2HP",
+      "Load_3HP"
+    ],
+    "split_signature": "4831a6a190e6ca6e",
+    "n_labeled_recordings": 18,
+    "n_unlabeled_recordings": 156,
+    "n_test_recordings": 58,
+    "n_labeled_windows": 210,
+    "n_unlabeled_windows": 1710,
+    "n_test_windows": 600,
+    "recording_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 6,
+        "labeled_dl": 1,
+        "unlabeled_du": 5,
+        "test": 2
+      },
+      "Class_1": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      },
+      "Class_2": {
+        "k_minus_1_pool": 54,
+        "labeled_dl": 5,
+        "unlabeled_du": 49,
+        "test": 18
+      },
+      "Class_3": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      }
+    },
+    "window_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 240,
+        "labeled_dl": 40,
+        "unlabeled_du": 200,
+        "test": 40
+      },
+      "Class_1": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      },
+      "Class_2": {
+        "k_minus_1_pool": 540,
+        "labeled_dl": 50,
+        "unlabeled_du": 490,
+        "test": 180
+      },
+      "Class_3": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      }
+    },
+    "rms_ref": 0.0673141733799739,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 40,
+    "latent16_pseudo_label_accuracy": 0.30701754385964913,
+    "latent16_pseudo_label_macro_f1": 0.32775219161376007,
+    "raw141_pseudo_label_accuracy": 0.4298245614035088,
+    "raw141_pseudo_label_macro_f1": 0.4652833726948737
+  },
+  {
+    "fold_index": 1,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F01(Load_1HP,Load_1HP,Load_1HP,Load_0HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_1HP",
+      "Class_1": "Load_1HP",
+      "Class_2": "Load_1HP",
+      "Class_3": "Load_0HP"
+    },
+    "train_conditions": [
+      "Load_0HP",
+      "Load_1HP",
+      "Load_2HP",
+      "Load_3HP"
+    ],
+    "split_signature": "7962c0afed8685f4",
+    "n_labeled_recordings": 18,
+    "n_unlabeled_recordings": 156,
+    "n_test_recordings": 58,
+    "n_labeled_windows": 210,
+    "n_unlabeled_windows": 1670,
+    "n_test_windows": 640,
+    "recording_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 6,
+        "labeled_dl": 1,
+        "unlabeled_du": 5,
+        "test": 2
+      },
+      "Class_1": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      },
+      "Class_2": {
+        "k_minus_1_pool": 54,
+        "labeled_dl": 5,
+        "unlabeled_du": 49,
+        "test": 18
+      },
+      "Class_3": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      }
+    },
+    "window_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 200,
+        "labeled_dl": 40,
+        "unlabeled_du": 160,
+        "test": 80
+      },
+      "Class_1": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      },
+      "Class_2": {
+        "k_minus_1_pool": 540,
+        "labeled_dl": 50,
+        "unlabeled_du": 490,
+        "test": 180
+      },
+      "Class_3": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      }
+    },
+    "rms_ref": 0.06466542203465275,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 40,
+    "latent16_pseudo_label_accuracy": 0.40119760479041916,
+    "latent16_pseudo_label_macro_f1": 0.3692416592416592,
+    "raw141_pseudo_label_accuracy": 0.45149700598802395,
+    "raw141_pseudo_label_macro_f1": 0.4765320508436368
+  },
+  {
+    "fold_index": 2,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F02(Load_2HP,Load_2HP,Load_2HP,Load_3HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_2HP",
+      "Class_1": "Load_2HP",
+      "Class_2": "Load_2HP",
+      "Class_3": "Load_3HP"
+    },
+    "train_conditions": [
+      "Load_0HP",
+      "Load_1HP",
+      "Load_2HP",
+      "Load_3HP"
+    ],
+    "split_signature": "420b8d8941a20a0f",
+    "n_labeled_recordings": 18,
+    "n_unlabeled_recordings": 156,
+    "n_test_recordings": 58,
+    "n_labeled_windows": 210,
+    "n_unlabeled_windows": 1670,
+    "n_test_windows": 640,
+    "recording_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 6,
+        "labeled_dl": 1,
+        "unlabeled_du": 5,
+        "test": 2
+      },
+      "Class_1": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      },
+      "Class_2": {
+        "k_minus_1_pool": 54,
+        "labeled_dl": 5,
+        "unlabeled_du": 49,
+        "test": 18
+      },
+      "Class_3": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      }
+    },
+    "window_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 200,
+        "labeled_dl": 40,
+        "unlabeled_du": 160,
+        "test": 80
+      },
+      "Class_1": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      },
+      "Class_2": {
+        "k_minus_1_pool": 540,
+        "labeled_dl": 50,
+        "unlabeled_du": 490,
+        "test": 180
+      },
+      "Class_3": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      }
+    },
+    "rms_ref": 0.0673141733799739,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 40,
+    "latent16_pseudo_label_accuracy": 0.3724550898203593,
+    "latent16_pseudo_label_macro_f1": 0.4000802971148899,
+    "raw141_pseudo_label_accuracy": 0.36706586826347304,
+    "raw141_pseudo_label_macro_f1": 0.4013845755693582
+  },
+  {
+    "fold_index": 3,
+    "round_index": 1,
+    "round_seed": 43,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "native_condition",
+    "test_condition": "R01_F03(Load_3HP,Load_3HP,Load_3HP,Load_1HP)",
+    "class_test_conditions": {
+      "Class_0": "Load_3HP",
+      "Class_1": "Load_3HP",
+      "Class_2": "Load_3HP",
+      "Class_3": "Load_1HP"
+    },
+    "train_conditions": [
+      "Load_0HP",
+      "Load_1HP",
+      "Load_2HP",
+      "Load_3HP"
+    ],
+    "split_signature": "02e7f6b2cd588d12",
+    "n_labeled_recordings": 18,
+    "n_unlabeled_recordings": 156,
+    "n_test_recordings": 58,
+    "n_labeled_windows": 210,
+    "n_unlabeled_windows": 1670,
+    "n_test_windows": 640,
+    "recording_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 6,
+        "labeled_dl": 1,
+        "unlabeled_du": 5,
+        "test": 2
+      },
+      "Class_1": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      },
+      "Class_2": {
+        "k_minus_1_pool": 54,
+        "labeled_dl": 5,
+        "unlabeled_du": 49,
+        "test": 18
+      },
+      "Class_3": {
+        "k_minus_1_pool": 57,
+        "labeled_dl": 6,
+        "unlabeled_du": 51,
+        "test": 19
+      }
+    },
+    "window_counts_by_class": {
+      "Class_0": {
+        "k_minus_1_pool": 200,
+        "labeled_dl": 40,
+        "unlabeled_du": 160,
+        "test": 80
+      },
+      "Class_1": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      },
+      "Class_2": {
+        "k_minus_1_pool": 540,
+        "labeled_dl": 50,
+        "unlabeled_du": 490,
+        "test": 180
+      },
+      "Class_3": {
+        "k_minus_1_pool": 570,
+        "labeled_dl": 60,
+        "unlabeled_du": 510,
+        "test": 190
+      }
+    },
+    "rms_ref": 0.06506339524800621,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 40,
+    "latent16_pseudo_label_accuracy": 0.3461077844311377,
+    "latent16_pseudo_label_macro_f1": 0.3751979972334823,
+    "raw141_pseudo_label_accuracy": 0.481437125748503,
+    "raw141_pseudo_label_macro_f1": 0.5199195868183868
+  }
+]

@@ -1,0 +1,446 @@
+[
+  {
+    "fold_index": 0,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "20Hz",
+    "class_test_conditions": {
+      "Class_Broken": "20Hz",
+      "Class_Missing": "20Hz",
+      "Class_Normal": "20Hz"
+    },
+    "train_conditions": [
+      "25Hz",
+      "30Hz",
+      "35Hz",
+      "40Hz",
+      "VS_0_40_0"
+    ],
+    "split_signature": "71c72c893b1b89c5",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 68,
+    "n_test_recordings": 15,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 24,
+        "labeled_dl": 2,
+        "unlabeled_du": 22,
+        "test": 5
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.10363664016584107,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.7971014492753623,
+    "latent16_pseudo_label_macro_f1": 0.796753551999584,
+    "raw141_pseudo_label_accuracy": 0.8666666666666667,
+    "raw141_pseudo_label_macro_f1": 0.8634859407137018
+  },
+  {
+    "fold_index": 1,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "25Hz",
+    "class_test_conditions": {
+      "Class_Broken": "25Hz",
+      "Class_Missing": "25Hz",
+      "Class_Normal": "25Hz"
+    },
+    "train_conditions": [
+      "20Hz",
+      "30Hz",
+      "35Hz",
+      "40Hz",
+      "VS_0_40_0"
+    ],
+    "split_signature": "62666c8845f30739",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 68,
+    "n_test_recordings": 15,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 24,
+        "labeled_dl": 2,
+        "unlabeled_du": 22,
+        "test": 5
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.12182018680037596,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.6927536231884058,
+    "latent16_pseudo_label_macro_f1": 0.7013549180221541,
+    "raw141_pseudo_label_accuracy": 0.836231884057971,
+    "raw141_pseudo_label_macro_f1": 0.8300811480253077
+  },
+  {
+    "fold_index": 2,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "30Hz",
+    "class_test_conditions": {
+      "Class_Broken": "30Hz",
+      "Class_Missing": "30Hz",
+      "Class_Normal": "30Hz"
+    },
+    "train_conditions": [
+      "20Hz",
+      "25Hz",
+      "35Hz",
+      "40Hz",
+      "VS_0_40_0"
+    ],
+    "split_signature": "498e2d998bb4d684",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 69,
+    "n_test_recordings": 14,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 4
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.1097530323337689,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.43333333333333335,
+    "latent16_pseudo_label_macro_f1": 0.42224963934658805,
+    "raw141_pseudo_label_accuracy": 0.5072463768115942,
+    "raw141_pseudo_label_macro_f1": 0.4922393418780111
+  },
+  {
+    "fold_index": 3,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "35Hz",
+    "class_test_conditions": {
+      "Class_Broken": "35Hz",
+      "Class_Missing": "35Hz",
+      "Class_Normal": "35Hz"
+    },
+    "train_conditions": [
+      "20Hz",
+      "25Hz",
+      "30Hz",
+      "40Hz",
+      "VS_0_40_0"
+    ],
+    "split_signature": "b297066dda56faea",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 68,
+    "n_test_recordings": 15,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 24,
+        "labeled_dl": 2,
+        "unlabeled_du": 22,
+        "test": 5
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.10487007326323057,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.7202898550724638,
+    "latent16_pseudo_label_macro_f1": 0.7109462203991646,
+    "raw141_pseudo_label_accuracy": 0.7942028985507247,
+    "raw141_pseudo_label_macro_f1": 0.7889056570994475
+  },
+  {
+    "fold_index": 4,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "40Hz",
+    "class_test_conditions": {
+      "Class_Broken": "40Hz",
+      "Class_Missing": "40Hz",
+      "Class_Normal": "40Hz"
+    },
+    "train_conditions": [
+      "20Hz",
+      "25Hz",
+      "30Hz",
+      "35Hz",
+      "VS_0_40_0"
+    ],
+    "split_signature": "85b1e43c18464213",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 68,
+    "n_test_recordings": 15,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 24,
+        "labeled_dl": 2,
+        "unlabeled_du": 22,
+        "test": 5
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.08719053831692156,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.7507246376811594,
+    "latent16_pseudo_label_macro_f1": 0.7587564470026464,
+    "raw141_pseudo_label_accuracy": 0.6797101449275362,
+    "raw141_pseudo_label_macro_f1": 0.6111558565565005
+  },
+  {
+    "fold_index": 5,
+    "round_index": 0,
+    "round_seed": 42,
+    "fold_strategy": "per_class_permuted",
+    "loco_grouping_mode": "by_speed",
+    "test_condition": "VS_0_40_0",
+    "class_test_conditions": {
+      "Class_Broken": "VS_0_40_0",
+      "Class_Missing": "VS_0_40_0",
+      "Class_Normal": "VS_0_40_0"
+    },
+    "train_conditions": [
+      "20Hz",
+      "25Hz",
+      "30Hz",
+      "35Hz",
+      "40Hz"
+    ],
+    "split_signature": "932fa916ea542bf7",
+    "n_labeled_recordings": 6,
+    "n_unlabeled_recordings": 68,
+    "n_test_recordings": 15,
+    "n_labeled_windows": 60,
+    "n_unlabeled_windows": 690,
+    "n_test_windows": 150,
+    "recording_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 25,
+        "labeled_dl": 2,
+        "unlabeled_du": 23,
+        "test": 5
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 24,
+        "labeled_dl": 2,
+        "unlabeled_du": 22,
+        "test": 5
+      }
+    },
+    "window_counts_by_class": {
+      "Class_Broken": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Missing": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      },
+      "Class_Normal": {
+        "k_minus_1_pool": 250,
+        "labeled_dl": 20,
+        "unlabeled_du": 230,
+        "test": 50
+      }
+    },
+    "rms_ref": 0.10787585977648764,
+    "rms_mode": "fold_labeled_10pct_normal_only",
+    "n_rms_normal_windows": 20,
+    "latent16_pseudo_label_accuracy": 0.8144927536231884,
+    "latent16_pseudo_label_macro_f1": 0.8176625415147251,
+    "raw141_pseudo_label_accuracy": 0.9231884057971015,
+    "raw141_pseudo_label_macro_f1": 0.9229958955359413
+  }
+]
