@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_VibData__PU__seed42",
+  "protocol": "TL_BASELINES",
+  "rms_norm_applied": false,
+  "target": "PU",
+  "seed": 42,
+  "models_macro_f1": {
+    "RandomForest_VibData": 0.8577940384411262,
+    "SVM_VibData": 0.8154295763999804,
+    "LightGBM_VibData": 0.8718620991033469,
+    "TabNet_Scratch_VibData": 0.8041036156256585
+  },
+  "elapsed_seconds": 690.969,
+  "timestamp_utc": "2026-12-03T23:42:22.181262+00:00"
+}

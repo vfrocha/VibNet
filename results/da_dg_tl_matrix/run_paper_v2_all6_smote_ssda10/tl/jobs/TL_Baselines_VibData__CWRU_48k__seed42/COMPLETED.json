@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_VibData__CWRU_48k__seed42",
+  "protocol": "TL_BASELINES",
+  "rms_norm_applied": false,
+  "target": "CWRU_48k",
+  "seed": 42,
+  "models_macro_f1": {
+    "RandomForest_VibData": 0.13653105401057067,
+    "SVM_VibData": 0.09155526445086848,
+    "LightGBM_VibData": 0.15231883993748874,
+    "TabNet_Scratch_VibData": 0.19908819927215463
+  },
+  "elapsed_seconds": 41.99,
+  "timestamp_utc": "2026-12-03T23:30:51.211358+00:00"
+}

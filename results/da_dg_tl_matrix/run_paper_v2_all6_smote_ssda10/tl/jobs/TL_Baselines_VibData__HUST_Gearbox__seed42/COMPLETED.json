@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_VibData__HUST_Gearbox__seed42",
+  "protocol": "TL_BASELINES",
+  "rms_norm_applied": false,
+  "target": "HUST_Gearbox",
+  "seed": 42,
+  "models_macro_f1": {
+    "RandomForest_VibData": 0.7919611124379043,
+    "SVM_VibData": 0.8082802663385159,
+    "LightGBM_VibData": 0.7655559831276926,
+    "TabNet_Scratch_VibData": 0.7519658974530651
+  },
+  "elapsed_seconds": 88.117,
+  "timestamp_utc": "2026-12-03T23:43:50.365587+00:00"
+}

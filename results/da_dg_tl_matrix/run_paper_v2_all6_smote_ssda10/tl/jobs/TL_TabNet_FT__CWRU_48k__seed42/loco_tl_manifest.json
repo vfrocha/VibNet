@@ -1,0 +1,71 @@
+[
+  {
+    "fold_index": 0,
+    "test_condition": "Sev_0.007",
+    "n_train_windows": 392,
+    "n_test_windows": 210,
+    "rms_ref": 0.270938793637761,
+    "rms_mode": "target_loco_train_all_own_windows_no_cwru12k",
+    "n_rms_reference_windows": 392,
+    "finetune_info": {
+      "n_train_before_trim": 392,
+      "n_train_after_trim": 392,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.8385459184646606,
+      "encoder_param_max_abs_diff": 1244.50244140625,
+      "head_param_max_abs_diff": 0.5517731308937073,
+      "head_out_features": 3
+    }
+  },
+  {
+    "fold_index": 1,
+    "test_condition": "Sev_0.014",
+    "n_train_windows": 408,
+    "n_test_windows": 194,
+    "rms_ref": 0.3749933070317226,
+    "rms_mode": "target_loco_train_all_own_windows_no_cwru12k",
+    "n_rms_reference_windows": 408,
+    "finetune_info": {
+      "n_train_before_trim": 408,
+      "n_train_after_trim": 408,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.02225523255765438,
+      "encoder_param_max_abs_diff": 1008.7164916992188,
+      "head_param_max_abs_diff": 0.39946264028549194,
+      "head_out_features": 3
+    }
+  },
+  {
+    "fold_index": 2,
+    "test_condition": "Sev_0.021",
+    "n_train_windows": 404,
+    "n_test_windows": 198,
+    "rms_ref": 0.25089076782224434,
+    "rms_mode": "target_loco_train_all_own_windows_no_cwru12k",
+    "n_rms_reference_windows": 404,
+    "finetune_info": {
+      "n_train_before_trim": 404,
+      "n_train_after_trim": 404,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.014757300727069378,
+      "encoder_param_max_abs_diff": 986.4283447265625,
+      "head_param_max_abs_diff": 0.3545932471752167,
+      "head_out_features": 3
+    }
+  }
+]

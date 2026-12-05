@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_VibData__UOEMD__seed42",
+  "protocol": "TL_BASELINES",
+  "rms_norm_applied": false,
+  "target": "UOEMD",
+  "seed": 42,
+  "models_macro_f1": {
+    "RandomForest_VibData": 0.866367853192265,
+    "SVM_VibData": 0.7663537206595451,
+    "LightGBM_VibData": 0.8491104113176661,
+    "TabNet_Scratch_VibData": 0.6405148391429338
+  },
+  "elapsed_seconds": 291.183,
+  "timestamp_utc": "2026-12-03T23:48:41.549715+00:00"
+}

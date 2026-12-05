@@ -1,0 +1,161 @@
+# Declarative configuration for the definitive TabVibNet paper_v2 protocol
+# (`configs/paper_v2_all6_smote.yaml`).
+# 1 round, seed=42, full_141 features, zero physical unit conversion,
+# detrend -> RMS order enforced, StandardScaler -> SMOTE order enforced.
+
+experiment_id: "paper_v2_all6_smote"
+seed: 42
+feature_dimension: 141
+physical_unit_conversion: false
+signal_preprocessing_order:
+  - "detrend_linear_per_window"
+  - "rms_normalization_from_detrended_reference"
+output_dir: "results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10"
+
+pretraining:
+  pool_name: "All6_SMOTE"
+  sources:
+    - "IMS"
+    - "HUST"
+    - "UORED"
+    - "MFPT"
+    - "Mechanical_Gear"
+    - "Electric_Motor"
+  excluded_sources:
+    UOC: "Excluded to enforce strict 1.0-second windows across 100% of the pipeline (UOC has 2,048 pts = 0.1024 s at 20 kHz)."
+  mfpt_root: "data/processed_tl/detrended"
+  healthy_class_by_source:
+    UORED: "Class_Normal"
+    HUST: "Class_Normal"
+    MFPT: "Class_23"
+    IMS: "Class_6"
+    Mechanical_Gear: "Class_Healthy"
+    Electric_Motor: "Class_Healthy"
+  cap_per_dataset: 1000
+  total_pretrain_windows: 6000
+  cap_justification: >-
+    O teto de 1.000 acompanha a escala do maior dataset nao-outlier do pool
+    (HUST Bearing ≈ 1.000), preservando 100% dos dados reais de 5 das 6 bases
+    enquanto limita o undersampling ao IMS e evita oversampling extremo (>300x).
+  scaler_scope: "real_source_train_windows_before_smote_excluding_val"
+  smote_policy: "intra_dataset_after_standard_scaler_train_only"
+  k_neighbors_rule: "min(5, min_class_count - 1)"
+  val_fraction_for_supervised_sources: 0.20
+
+dg:
+  sources:
+    - "HUST"
+    - "UORED"
+    - "MFPT"
+  targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+  num_classes: 8
+  classes:
+    0: "Healthy"
+    1: "Ball"
+    2: "Inner Race"
+    3: "Outer Race"
+    4: "Cage"
+    5: "Inner & Outer Race"
+    6: "Inner Race & Ball"
+    7: "Outer Race & Ball"
+  source_balancing: "smote_train_only_after_scaler"
+  training_mode: "full_fine_tuning"
+  target_rms_policy: "arithmetic_mean_raw_detrended_source_rms_no_unit_conversion"
+  block_pu: false
+  target_loco_grouping:
+    CWRU_12k: "native_condition"
+    CWRU_48k: "by_severity"
+    PU: "native_condition"
+
+da:
+  sources:
+    - "HUST"
+    - "UORED"
+    - "MFPT"
+  targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+  num_classes: 5
+  classes:
+    0: "Healthy"
+    1: "Ball"
+    2: "Inner Race"
+    3: "Outer Race"
+    4: "Inner & Outer Race"
+  source_balancing: "smote_train_only_after_scaler"
+  intermediate_training_mode: "full_fine_tuning"
+  split_unit: "recording_key_with_pu_sha256_dedup"
+  labeled_fraction_per_class: 0.10
+  unlabeled_fraction_per_class: 0.90
+  min_recordings_per_class: 1
+  rms_policy:
+    CWRU_12k: "fold_labeled_10pct_normal_only"
+    PU: "fold_labeled_10pct_normal_only"
+    CWRU_48k: "fold_labeled_10pct_own_fault_windows_no_cwru12k"
+  scaler_scope: "fold_train_100pct_10_plus_90_no_test"
+  centroid_distance_metric: "pure_euclidean_no_l2_norm"
+  latent_dim: 16
+  adaptation_mode: "pytorch_full_fine_tuning_preserving_5_class_head"
+  adaptation_hyperparameters:
+    optimizer: "Adam"
+    lr: 0.01
+    max_epochs: 40
+    lambda_sparse: 0.001
+    clip_value: 1.0
+    batch_size: 64
+    trim_single_remainder_sample: true
+    weights: "balanced_over_present_training_classes"
+  target_loco_grouping:
+    CWRU_12k: "native_condition"
+    CWRU_48k: "by_severity"
+    PU: "native_condition"
+
+tl:
+  targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+    - "HUST_Gearbox"
+    - "UOEMD"
+  tabnet_modes:
+    - "Full_Fine_Tuning"
+  rms_policy:
+    CWRU_12k: "target_loco_train_normal_only"
+    PU: "target_loco_train_normal_only"
+    HUST_Gearbox: "target_loco_train_normal_only"
+    UOEMD: "target_loco_train_normal_only"
+    CWRU_48k: "target_loco_train_all_own_windows_no_cwru12k"
+  baselines_vibdata_no_rms:
+    - "RandomForest"
+    - "SVM"
+    - "LightGBM"
+    - "TabNet_Scratch"
+  baselines_data_root: "data/processed"
+  baselines_scope: "tl_only"
+  target_loco_grouping:
+    CWRU_12k: "native_condition"
+    CWRU_48k: "by_severity"
+    PU: "native_condition"
+    HUST_Gearbox: "by_speed"
+    UOEMD: "native_condition"
+
+tabnet_hyperparameters:
+  n_d: 16
+  n_a: 16
+  n_steps: 4
+  gamma: 1.3
+  n_independent: 2
+  n_shared: 2
+  mask_type: "sparsemax"
+  lambda_sparse: 0.001
+  clip_value: 1.0
+  batch_size: 64
+  lr_pretrain: 0.02
+  pretrain_epochs: 30
+  lr_finetune: 0.01
+  finetune_max_epochs: 40
+  finetune_patience: 10

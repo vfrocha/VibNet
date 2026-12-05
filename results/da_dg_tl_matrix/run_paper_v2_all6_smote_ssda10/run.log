@@ -1,0 +1,569 @@
+[   INFO   ] MusicExtractorSVM: no classifier models were configured by default
+[Stage 1/5] Pretraining All6_SMOTE (6,000 windows)...
+      -> [Fusion] Iniciando extração DUPLA para 1000 amostras...
+         [Debug] Shape VibNet: (1000, 16)
+         [Debug] Shape SignAI: (1000, 125)
+      -> [Fusion] Shape final combinado: (1000, 141)
+      -> [Fusion] Iniciando extração DUPLA para 951 amostras...
+         [Debug] Shape VibNet: (951, 16)
+         [Debug] Shape SignAI: (951, 125)
+      -> [Fusion] Shape final combinado: (951, 141)
+      -> [Fusion] Iniciando extração DUPLA para 370 amostras...
+         [Debug] Shape VibNet: (370, 16)
+         [Debug] Shape SignAI: (370, 125)
+      -> [Fusion] Shape final combinado: (370, 141)
+      -> [Fusion] Iniciando extração DUPLA para 78 amostras...
+         [Debug] Shape VibNet: (78, 16)
+         [Debug] Shape SignAI: (78, 125)
+      -> [Fusion] Shape final combinado: (78, 141)
+      -> [Fusion] Iniciando extração DUPLA para 180 amostras...
+         [Debug] Shape VibNet: (180, 16)
+         [Debug] Shape SignAI: (180, 125)
+      -> [Fusion] Shape final combinado: (180, 141)
+      -> [Fusion] Iniciando extração DUPLA para 66 amostras...
+         [Debug] Shape VibNet: (66, 16)
+         [Debug] Shape SignAI: (66, 125)
+      -> [Fusion] Shape final combinado: (66, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/pretrain/tabnet_pretrainer_All6_SMOTE_seed42.zip
+[Stage 2/5] Evaluating DG 8-Classes Zero-Shot...
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:82: UserWarning: Device used : cuda
+  warnings.warn(f"Device used : {self.device}")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+
+Early stopping occurred at epoch 28 with best_epoch = 18 and best_val_0_accuracy = 0.88571
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/dg/dg_8class_model_seed42.zip
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+      -> [Fusion] Iniciando extração DUPLA para 6476 amostras...
+         [Debug] Shape VibNet: (6476, 16)
+         [Debug] Shape SignAI: (6476, 125)
+      -> [Fusion] Shape final combinado: (6476, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vfrocha/.local/lib/python3.10/site-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+[Stage 3/5] Evaluating DA SSDA 10/90 Pure Euclidean...
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:82: UserWarning: Device used : cuda
+  warnings.warn(f"Device used : {self.device}")
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:248: UserWarning: Loading weights from unsupervised pretraining
+  warnings.warn("Loading weights from unsupervised pretraining")
+Stop training because you reached max_epochs = 40 with best_epoch = 35 and best_val_0_accuracy = 0.93301
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/callbacks.py:172: UserWarning: Best weights from best epoch are automatically used!
+  warnings.warn(wrn_msg)
+Successfully saved model at /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/da/da_5class_intermediate_seed42.zip
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1710 amostras...
+         [Debug] Shape VibNet: (1710, 16)
+         [Debug] Shape SignAI: (1710, 125)
+      -> [Fusion] Shape final combinado: (1710, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+      -> [Fusion] Iniciando extração DUPLA para 190 amostras...
+         [Debug] Shape VibNet: (190, 16)
+         [Debug] Shape SignAI: (190, 125)
+      -> [Fusion] Shape final combinado: (190, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1690 amostras...
+         [Debug] Shape VibNet: (1690, 16)
+         [Debug] Shape SignAI: (1690, 125)
+      -> [Fusion] Shape final combinado: (1690, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 190 amostras...
+         [Debug] Shape VibNet: (190, 16)
+         [Debug] Shape SignAI: (190, 125)
+      -> [Fusion] Shape final combinado: (190, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1690 amostras...
+         [Debug] Shape VibNet: (1690, 16)
+         [Debug] Shape SignAI: (1690, 125)
+      -> [Fusion] Shape final combinado: (1690, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1670 amostras...
+         [Debug] Shape VibNet: (1670, 16)
+         [Debug] Shape SignAI: (1670, 125)
+      -> [Fusion] Shape final combinado: (1670, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 29 amostras...
+         [Debug] Shape VibNet: (29, 16)
+         [Debug] Shape SignAI: (29, 125)
+      -> [Fusion] Shape final combinado: (29, 141)
+      -> [Fusion] Iniciando extração DUPLA para 363 amostras...
+         [Debug] Shape VibNet: (363, 16)
+         [Debug] Shape SignAI: (363, 125)
+      -> [Fusion] Shape final combinado: (363, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+      -> [Fusion] Iniciando extração DUPLA para 52 amostras...
+         [Debug] Shape VibNet: (52, 16)
+         [Debug] Shape SignAI: (52, 125)
+      -> [Fusion] Shape final combinado: (52, 141)
+      -> [Fusion] Iniciando extração DUPLA para 356 amostras...
+         [Debug] Shape VibNet: (356, 16)
+         [Debug] Shape SignAI: (356, 125)
+      -> [Fusion] Shape final combinado: (356, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+      -> [Fusion] Iniciando extração DUPLA para 40 amostras...
+         [Debug] Shape VibNet: (40, 16)
+         [Debug] Shape SignAI: (40, 125)
+      -> [Fusion] Shape final combinado: (40, 141)
+      -> [Fusion] Iniciando extração DUPLA para 364 amostras...
+         [Debug] Shape VibNet: (364, 16)
+         [Debug] Shape SignAI: (364, 125)
+      -> [Fusion] Shape final combinado: (364, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+      -> [Fusion] Iniciando extração DUPLA para 483 amostras...
+         [Debug] Shape VibNet: (483, 16)
+         [Debug] Shape SignAI: (483, 125)
+      -> [Fusion] Shape final combinado: (483, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4364 amostras...
+         [Debug] Shape VibNet: (4364, 16)
+         [Debug] Shape SignAI: (4364, 125)
+      -> [Fusion] Shape final combinado: (4364, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+      -> [Fusion] Iniciando extração DUPLA para 491 amostras...
+         [Debug] Shape VibNet: (491, 16)
+         [Debug] Shape SignAI: (491, 125)
+      -> [Fusion] Shape final combinado: (491, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4373 amostras...
+         [Debug] Shape VibNet: (4373, 16)
+         [Debug] Shape SignAI: (4373, 125)
+      -> [Fusion] Shape final combinado: (4373, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+      -> [Fusion] Iniciando extração DUPLA para 487 amostras...
+         [Debug] Shape VibNet: (487, 16)
+         [Debug] Shape SignAI: (487, 125)
+      -> [Fusion] Shape final combinado: (487, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4368 amostras...
+         [Debug] Shape VibNet: (4368, 16)
+         [Debug] Shape SignAI: (4368, 125)
+      -> [Fusion] Shape final combinado: (4368, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+      -> [Fusion] Iniciando extração DUPLA para 487 amostras...
+         [Debug] Shape VibNet: (487, 16)
+         [Debug] Shape SignAI: (487, 125)
+      -> [Fusion] Shape final combinado: (487, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4375 amostras...
+         [Debug] Shape VibNet: (4375, 16)
+         [Debug] Shape SignAI: (4375, 125)
+      -> [Fusion] Shape final combinado: (4375, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+[Stage 4/5] Evaluating TL LOCO TabNet Full Fine-Tuning...
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:82: UserWarning: Device used : cuda
+  warnings.warn(f"Device used : {self.device}")
+      -> [Fusion] Iniciando extração DUPLA para 1920 amostras...
+         [Debug] Shape VibNet: (1920, 16)
+         [Debug] Shape SignAI: (1920, 125)
+      -> [Fusion] Shape final combinado: (1920, 141)
+      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
+         [Debug] Shape VibNet: (600, 16)
+         [Debug] Shape SignAI: (600, 125)
+      -> [Fusion] Shape final combinado: (600, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1880 amostras...
+         [Debug] Shape VibNet: (1880, 16)
+         [Debug] Shape SignAI: (1880, 125)
+      -> [Fusion] Shape final combinado: (1880, 141)
+      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
+         [Debug] Shape VibNet: (640, 16)
+         [Debug] Shape SignAI: (640, 125)
+      -> [Fusion] Shape final combinado: (640, 141)
+      -> [Fusion] Iniciando extração DUPLA para 392 amostras...
+         [Debug] Shape VibNet: (392, 16)
+         [Debug] Shape SignAI: (392, 125)
+      -> [Fusion] Shape final combinado: (392, 141)
+      -> [Fusion] Iniciando extração DUPLA para 210 amostras...
+         [Debug] Shape VibNet: (210, 16)
+         [Debug] Shape SignAI: (210, 125)
+      -> [Fusion] Shape final combinado: (210, 141)
+      -> [Fusion] Iniciando extração DUPLA para 408 amostras...
+         [Debug] Shape VibNet: (408, 16)
+         [Debug] Shape SignAI: (408, 125)
+      -> [Fusion] Shape final combinado: (408, 141)
+      -> [Fusion] Iniciando extração DUPLA para 194 amostras...
+         [Debug] Shape VibNet: (194, 16)
+         [Debug] Shape SignAI: (194, 125)
+      -> [Fusion] Shape final combinado: (194, 141)
+      -> [Fusion] Iniciando extração DUPLA para 404 amostras...
+         [Debug] Shape VibNet: (404, 16)
+         [Debug] Shape SignAI: (404, 125)
+      -> [Fusion] Shape final combinado: (404, 141)
+      -> [Fusion] Iniciando extração DUPLA para 198 amostras...
+         [Debug] Shape VibNet: (198, 16)
+         [Debug] Shape SignAI: (198, 125)
+      -> [Fusion] Shape final combinado: (198, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4847 amostras...
+         [Debug] Shape VibNet: (4847, 16)
+         [Debug] Shape SignAI: (4847, 125)
+      -> [Fusion] Shape final combinado: (4847, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1629 amostras...
+         [Debug] Shape VibNet: (1629, 16)
+         [Debug] Shape SignAI: (1629, 125)
+      -> [Fusion] Shape final combinado: (1629, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4864 amostras...
+         [Debug] Shape VibNet: (4864, 16)
+         [Debug] Shape SignAI: (4864, 125)
+      -> [Fusion] Shape final combinado: (4864, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1612 amostras...
+         [Debug] Shape VibNet: (1612, 16)
+         [Debug] Shape SignAI: (1612, 125)
+      -> [Fusion] Shape final combinado: (1612, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4855 amostras...
+         [Debug] Shape VibNet: (4855, 16)
+         [Debug] Shape SignAI: (4855, 125)
+      -> [Fusion] Shape final combinado: (4855, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1621 amostras...
+         [Debug] Shape VibNet: (1621, 16)
+         [Debug] Shape SignAI: (1621, 125)
+      -> [Fusion] Shape final combinado: (1621, 141)
+      -> [Fusion] Iniciando extração DUPLA para 4862 amostras...
+         [Debug] Shape VibNet: (4862, 16)
+         [Debug] Shape SignAI: (4862, 125)
+      -> [Fusion] Shape final combinado: (4862, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1614 amostras...
+         [Debug] Shape VibNet: (1614, 16)
+         [Debug] Shape SignAI: (1614, 125)
+      -> [Fusion] Shape final combinado: (1614, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 750 amostras...
+         [Debug] Shape VibNet: (750, 16)
+         [Debug] Shape SignAI: (750, 125)
+      -> [Fusion] Shape final combinado: (750, 141)
+      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
+         [Debug] Shape VibNet: (150, 16)
+         [Debug] Shape SignAI: (150, 125)
+      -> [Fusion] Shape final combinado: (150, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+      -> [Fusion] Iniciando extração DUPLA para 1200 amostras...
+         [Debug] Shape VibNet: (1200, 16)
+         [Debug] Shape SignAI: (1200, 125)
+      -> [Fusion] Shape final combinado: (1200, 141)
+      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
+         [Debug] Shape VibNet: (80, 16)
+         [Debug] Shape SignAI: (80, 125)
+      -> [Fusion] Shape final combinado: (80, 141)
+[Stage 5/5] Evaluating TL LOCO VibData Baselines...
+      -> [Fusion] Iniciando extração DUPLA para 2520 amostras...
+         [Debug] Shape VibNet: (2520, 16)
+         [Debug] Shape SignAI: (2520, 125)
+      -> [Fusion] Shape final combinado: (2520, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 602 amostras...
+         [Debug] Shape VibNet: (602, 16)
+         [Debug] Shape SignAI: (602, 125)
+      -> [Fusion] Shape final combinado: (602, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 6476 amostras...
+         [Debug] Shape VibNet: (6476, 16)
+         [Debug] Shape SignAI: (6476, 125)
+      -> [Fusion] Shape final combinado: (6476, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 900 amostras...
+         [Debug] Shape VibNet: (900, 16)
+         [Debug] Shape SignAI: (900, 125)
+      -> [Fusion] Shape final combinado: (900, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+      -> [Fusion] Iniciando extração DUPLA para 1280 amostras...
+         [Debug] Shape VibNet: (1280, 16)
+         [Debug] Shape SignAI: (1280, 125)
+      -> [Fusion] Shape final combinado: (1280, 141)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+/home/vfrocha/.local/lib/python3.10/site-packages/pytorch_tabnet/abstract_model.py:687: UserWarning: No early stopping will be performed, last training weights will be used.
+  warnings.warn(wrn_msg)
+Concluído! 31 linhas consolidadas em /home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/paper_v2_summary.csv

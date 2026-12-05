@@ -1,0 +1,14 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_TabNet_FT__UOEMD__seed42",
+  "protocol": "TL",
+  "model_name": "TabNet_TL_FullFineTuning",
+  "target": "UOEMD",
+  "seed": 42,
+  "macro_f1_mean": 0.6731792295587402,
+  "accuracy_mean": 0.71171875,
+  "balanced_accuracy_mean": 0.71171875,
+  "roc_auc_ovr_mean": 0.9536049107142857,
+  "elapsed_seconds": 1102.997,
+  "timestamp_utc": "2026-12-03T23:27:26.977440+00:00"
+}

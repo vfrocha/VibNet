@@ -1,0 +1,15 @@
+{
+  "status": "COMPLETED",
+  "job_id": "DA_SSDA10__PU__seed42",
+  "protocol": "DA",
+  "target": "PU",
+  "seed": 42,
+  "macro_f1_mean": 0.6733395453501905,
+  "accuracy_mean": 0.7281195454125347,
+  "balanced_accuracy_mean": 0.7185952810826247,
+  "roc_auc_ovr_mean": 0.8669199762977416,
+  "pseudo_label_accuracy_mean": 0.7250041450031021,
+  "pseudo_label_macro_f1_mean": 0.6807603411261548,
+  "elapsed_seconds": 1700.918,
+  "timestamp_utc": "2026-12-03T22:28:22.324323+00:00"
+}
