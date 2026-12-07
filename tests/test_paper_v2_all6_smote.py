@@ -23,15 +23,23 @@ from unittest.mock import patch
 
 import numpy as np
 import openpyxl
+import pandas as pd
 from pytorch_tabnet.tab_model import TabNetClassifier
 from scipy import signal as sp_signal
 from sklearn.preprocessing import StandardScaler
 import torch
 
+from scripts.export_paper_v2_baselines_comparison import (
+    export_paper_v2_baselines_comparison,
+)
 from scripts.export_paper_v2_report import export_paper_v2_report
 from src.experiments.run_paper_v2_all6_smote import (
     build_paper_v2_execution_plan,
     consolidate_paper_v2_summary,
+)
+from src.experiments.run_paper_v2_baselines_default import (
+    build_baselines_default_plan,
+    consolidate_baselines_default_summary,
 )
 from src.vibnet.data.registry import load_yaml_config
 from src.vibnet.evaluation.da_dg_tl_protocol import (
@@ -44,6 +52,7 @@ from src.vibnet.evaluation.paper_v2_protocol import (
     DG_8_CLASSES,
     PRETRAIN_POOL_SOURCES,
     PaperV2Context,
+    _fit_default_tabnet_scratch_classifier,
     apply_safe_intra_dataset_smote,
     compute_detrended_rms_ref,
     compute_pure_euclidean_centroid_pseudo_labels,
@@ -61,6 +70,7 @@ from src.vibnet.evaluation.paper_v2_protocol import (
     run_stage_pretrain,
     run_stage_tl,
     run_stage_tl_baselines,
+    run_stage_tl_baselines_default,
 )
 
 
@@ -600,6 +610,273 @@ class TestPaperV2All6SMOTEProtocol(unittest.TestCase):
             ws_raw = wb["Dados_Brutos"]
             self.assertIsNotNone(ws_raw.auto_filter.ref)
             self.assertEqual(ws_raw.freeze_panes, "A2")
+
+    def test_08_evaluate_fixed_head_zero_row_sum_and_raw_auc(self) -> None:
+        # Case A: 100% of predicted probability falls on absent class 5 (row_sums == 0.0)
+        y_true = np.array([0, 0, 1, 1, 2, 2], dtype=np.int64)
+        y_pred = np.full(6, 5, dtype=np.int64)
+        probs_zero = np.zeros((6, 8), dtype=np.float64)
+        probs_zero[:, 5] = 1.0
+
+        res_zero = evaluate_fixed_head_predictions(
+            y_true=y_true,
+            y_pred=y_pred,
+            y_proba=probs_zero,
+            num_head_classes=8,
+            class_names=DG_8_CLASSES,
+        )
+        self.assertTrue(res_zero["roc_auc_valid"])
+        self.assertEqual(res_zero["roc_auc_ovr"], 0.5)
+        self.assertTrue(res_zero["roc_auc_ovr_raw_valid"])
+        self.assertEqual(res_zero["roc_auc_ovr_raw"], 0.5)
+        self.assertEqual(res_zero["out_of_target_prediction_count"], 6)
+        self.assertAlmostEqual(res_zero["out_of_target_prediction_rate"], 1.0)
+        self.assertEqual(res_zero["macro_f1"], 0.0)
+        self.assertEqual(res_zero["balanced_accuracy"], 0.0)
+
+        # Case B: mixed probability mass on absent classes alters renormalized vs raw OvR AUC
+        rng = np.random.default_rng(42)
+        y_t2 = np.array([0] * 30 + [1] * 30 + [2] * 30, dtype=np.int64)
+        logits = rng.normal(0.0, 1.5, size=(90, 8))
+        for idx, c in enumerate(y_t2):
+            logits[idx, c] += 1.0
+        exp_l = np.exp(logits - np.max(logits, axis=1, keepdims=True))
+        probs2 = exp_l / np.sum(exp_l, axis=1, keepdims=True)
+        y_p2 = np.argmax(probs2, axis=1)
+
+        res_mix = evaluate_fixed_head_predictions(
+            y_true=y_t2,
+            y_pred=y_p2,
+            y_proba=probs2,
+            num_head_classes=8,
+            class_names=DG_8_CLASSES,
+        )
+        self.assertTrue(res_mix["roc_auc_valid"])
+        self.assertTrue(res_mix["roc_auc_ovr_raw_valid"])
+        self.assertTrue(np.isfinite(res_mix["roc_auc_ovr"]))
+        self.assertTrue(np.isfinite(res_mix["roc_auc_ovr_raw"]))
+        self.assertNotAlmostEqual(res_mix["roc_auc_ovr"], res_mix["roc_auc_ovr_raw"], places=5)
+
+    def test_09_consolidate_summary_populates_out_of_target_rate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            run_dir = Path(td)
+            dg_dir = run_dir / "dg" / "jobs" / "DG_8Classes__CWRU_12k__seed42"
+            da_dir = run_dir / "da" / "jobs" / "DA_SSDA10__CWRU_12k__seed42"
+            dg_dir.mkdir(parents=True)
+            da_dir.mkdir(parents=True)
+
+            (dg_dir / "metrics.json").write_text(
+                json.dumps(
+                    {
+                        "job_id": "DG_8Classes__CWRU_12k__seed42",
+                        "target": "CWRU_12k",
+                        "seed": 42,
+                        "rms_ref_arithmetic_mean": 2.4,
+                        "elapsed_seconds": 10.0,
+                        "summary": {
+                            "n_folds": 4,
+                            "macro_f1_mean": 0.0128,
+                            "macro_f1_std": 0.01,
+                            "accuracy_mean": 0.014,
+                            "accuracy_std": 0.01,
+                            "balanced_accuracy_mean": 0.024,
+                            "balanced_accuracy_std": 0.01,
+                            "roc_auc_ovr_mean": 0.634,
+                            "roc_auc_ovr_std": 0.02,
+                            "out_of_target_prediction_rate": 0.401587,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (da_dir / "metrics.json").write_text(
+                json.dumps(
+                    {
+                        "job_id": "DA_SSDA10__CWRU_12k__seed42",
+                        "target": "CWRU_12k",
+                        "seed": 42,
+                        "elapsed_seconds": 15.0,
+                        "pseudo_label_audit": {
+                            "accuracy_mean": 0.42,
+                            "macro_f1_mean": 0.45,
+                        },
+                        "summary": {
+                            "n_folds": 4,
+                            "macro_f1_mean": 0.4916,
+                            "macro_f1_std": 0.03,
+                            "accuracy_mean": 0.459,
+                            "accuracy_std": 0.04,
+                            "balanced_accuracy_mean": 0.541,
+                            "balanced_accuracy_std": 0.03,
+                            "roc_auc_ovr_mean": 0.732,
+                            "roc_auc_ovr_std": 0.05,
+                            "out_of_target_prediction_rate": 0.0,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            consolidate_paper_v2_summary(run_dir)
+            df = pd.read_csv(run_dir / "paper_v2_summary.csv")
+            dg_row = df[df["protocol"] == "DG_8Classes"].iloc[0]
+            da_row = df[df["protocol"] == "DA_SSDA_10_90"].iloc[0]
+            self.assertAlmostEqual(float(dg_row["out_of_target_rate_mean"]), 0.401587, places=6)
+            self.assertAlmostEqual(float(da_row["out_of_target_rate_mean"]), 0.0, places=6)
+
+    def test_10_tabnet_scratch_default_small_fold_392_and_remainder_trim(self) -> None:
+        rng = np.random.default_rng(42)
+        X_392 = rng.standard_normal((392, 141)).astype(np.float32)
+        y_392 = np.tile(np.arange(3, dtype=np.int64), 131)[:392]
+        clf, audit = _fit_default_tabnet_scratch_classifier(
+            X_train_scaled=X_392,
+            y_train=y_392,
+            seed=42,
+            max_epochs=3,
+        )
+        self.assertEqual(clf.n_d, 8)
+        self.assertEqual(clf.n_a, 8)
+        self.assertEqual(clf.n_steps, 3)
+        self.assertEqual(audit["batch_size"], 392)
+        self.assertEqual(audit["virtual_batch_size"], 128)
+        self.assertEqual(audit["n_epochs_recorded"], 3)
+        self.assertFalse(audit["trimmed_single_remainder"])
+        self.assertGreater(audit["last_train_loss"], 0.0)
+
+        # Remainder-1 case when N > 1024 (1025 % 1024 == 1)
+        X_1025 = rng.standard_normal((1025, 16)).astype(np.float32)
+        y_1025 = np.tile(np.arange(3, dtype=np.int64), 342)[:1025]
+        _, audit_trim = _fit_default_tabnet_scratch_classifier(
+            X_train_scaled=X_1025,
+            y_train=y_1025,
+            seed=42,
+            max_epochs=2,
+        )
+        self.assertEqual(audit_trim["batch_size"], 1024)
+        self.assertEqual(audit_trim["virtual_batch_size"], 128)
+        self.assertEqual(audit_trim["n_train_before_trim"], 1025)
+        self.assertEqual(audit_trim["n_train_after_trim"], 1024)
+        self.assertTrue(audit_trim["trimmed_single_remainder"])
+        self.assertGreater(audit_trim["last_train_loss"], 0.0)
+
+    def test_11_run_stage_tl_baselines_default_and_comparison_export(self) -> None:
+        cfg_real = load_yaml_config(PROJECT_ROOT / "configs" / "paper_v2_all6_smote.yaml")
+        rng = np.random.default_rng(123)
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            proc_root = tmp_root / "data" / "processed"
+            _write_synthetic_npy_dataset(
+                proc_root / "CWRU_12k",
+                {
+                    "Class_0": [("Load_0HP", 4, 15.0), ("Load_1HP", 4, 15.0)],
+                    "Class_1": [("Load_0HP", 4, 30.0), ("Load_1HP", 4, 30.0)],
+                    "Class_2": [("Load_0HP", 4, 45.0), ("Load_1HP", 4, 45.0)],
+                    "Class_3": [("Load_0HP", 4, 60.0), ("Load_1HP", 4, 60.0)],
+                },
+                rng,
+            )
+            _write_synthetic_npy_dataset(
+                proc_root / "CWRU_48k",
+                {
+                    "Class_1": [("Sev_0.007", 4, 30.0), ("Sev_0.014", 4, 30.0)],
+                    "Class_2": [("Sev_0.007", 4, 45.0), ("Sev_0.014", 4, 45.0)],
+                    "Class_3": [("Sev_0.007", 4, 60.0), ("Sev_0.014", 4, 60.0)],
+                },
+                rng,
+            )
+
+            default_dir = tmp_root / "run_baselines_default"
+            plan = build_baselines_default_plan(
+                config=cfg_real,
+                targets=["CWRU_12k", "CWRU_48k"],
+                run_dir=default_dir,
+            )
+            self.assertEqual(plan["total_planned_jobs"], 2)
+            self.assertEqual(plan["pending_jobs"], 2)
+
+            with patch(
+                "src.vibnet.evaluation.paper_v2_protocol._extract_141_features_checked",
+                side_effect=_make_fake_141_features,
+            ):
+                ctx = PaperV2Context(
+                    run_dir=default_dir,
+                    config=cfg_real,
+                    project_root=tmp_root,
+                )
+                out = run_stage_tl_baselines_default(
+                    ctx=ctx,
+                    targets=["CWRU_12k", "CWRU_48k"],
+                    max_loco_folds=1,
+                    tabnet_max_epochs=2,
+                )
+
+            self.assertEqual(len(out), 2)
+            for item in out:
+                self.assertEqual(item["protocol"], "TL_BASELINES_DEFAULT")
+                self.assertFalse(item["rms_norm_applied"])
+                self.assertEqual(
+                    set(item["models"].keys()),
+                    {
+                        "RandomForest_Default",
+                        "SVM_Default",
+                        "LightGBM_Default",
+                        "TabNet_Scratch_Default",
+                    },
+                )
+                self.assertGreater(item["tabnet_fit_audit"][0]["last_train_loss"], 0.0)
+
+            summary = consolidate_baselines_default_summary(default_dir)
+            self.assertEqual(summary["n_rows"], 8)
+
+            # Create synthetic official paper_v2_summary.csv for comparison export
+            official_dir = tmp_root / "official_run"
+            official_dir.mkdir(parents=True)
+            off_rows = []
+            for tgt in ("CWRU_12k", "CWRU_48k"):
+                for proto, mod in (
+                    ("TL_LOCO_BASELINE_VIBDATA", "RandomForest_VibData"),
+                    ("TL_LOCO_BASELINE_VIBDATA", "SVM_VibData"),
+                    ("TL_LOCO_BASELINE_VIBDATA", "LightGBM_VibData"),
+                    ("TL_LOCO_BASELINE_VIBDATA", "TabNet_Scratch_VibData"),
+                    ("TL_LOCO", "TabNet_TL_FullFineTuning"),
+                ):
+                    off_rows.append(
+                        {
+                            "job_id": f"{proto}__{tgt}__{mod}",
+                            "protocol": proto,
+                            "model": mod,
+                            "target": tgt,
+                            "seed": 42,
+                            "n_folds": 1,
+                            "macro_f1_mean": 0.75,
+                            "macro_f1_std": 0.02,
+                            "accuracy_mean": 0.76,
+                            "accuracy_std": 0.02,
+                            "balanced_accuracy_mean": 0.75,
+                            "balanced_accuracy_std": 0.02,
+                            "roc_auc_ovr_mean": 0.85,
+                            "roc_auc_ovr_std": 0.01,
+                            "elapsed_seconds": 1.0,
+                        }
+                    )
+            pd.DataFrame(off_rows).to_csv(official_dir / "paper_v2_summary.csv", index=False)
+
+            csv_cmp, xlsx_cmp = export_paper_v2_baselines_comparison(
+                official_dir=official_dir,
+                default_dir=default_dir,
+                output_dir=default_dir,
+            )
+            self.assertTrue(csv_cmp.is_file())
+            self.assertTrue(xlsx_cmp.is_file())
+            wb = openpyxl.load_workbook(xlsx_cmp)
+            self.assertEqual(
+                wb.sheetnames,
+                [
+                    "Comparativo_MacroF1",
+                    "Todas_Metricas",
+                    "Auditoria_Hiperparametros",
+                ],
+            )
 
 
 if __name__ == "__main__":

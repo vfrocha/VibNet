@@ -686,6 +686,8 @@ def evaluate_fixed_head_predictions(
 
     roc_auc_val: Optional[float] = None
     roc_auc_valid = False
+    roc_auc_raw_val: Optional[float] = None
+    roc_auc_raw_valid = False
     if y_proba is not None and len(target_present_ids) >= 2:
         p_arr = np.asarray(y_proba, dtype=np.float64)
         if p_arr.shape == (len(y_t), int(num_head_classes)):
@@ -712,6 +714,17 @@ def evaluate_fixed_head_predictions(
                     roc_auc_val = None
                     roc_auc_valid = False
 
+                try:
+                    raw_aucs = [
+                        float(roc_auc_score((y_t == c).astype(np.int64), p_arr[:, c]))
+                        for c in target_present_ids
+                    ]
+                    roc_auc_raw_val = float(np.mean(raw_aucs))
+                    roc_auc_raw_valid = True
+                except ValueError:
+                    roc_auc_raw_val = None
+                    roc_auc_raw_valid = False
+
     return {
         "accuracy": acc,
         "balanced_accuracy": bal_acc,
@@ -719,6 +732,8 @@ def evaluate_fixed_head_predictions(
         "macro_f1_including_phantom_classes": macro_f1_union,
         "roc_auc_ovr": roc_auc_val,
         "roc_auc_valid": bool(roc_auc_valid),
+        "roc_auc_ovr_raw": roc_auc_raw_val,
+        "roc_auc_ovr_raw_valid": bool(roc_auc_raw_valid),
         "target_present_classes": [class_names[c] for c in target_present_ids],
         "out_of_target_prediction_count": out_of_target_count,
         "out_of_target_prediction_rate": out_of_target_rate,
@@ -741,6 +756,14 @@ def _aggregate_eval_folds(fold_results: List[Dict[str, Any]]) -> Dict[str, Any]:
     agg["roc_auc_ovr_mean"] = float(np.mean(auc_vals)) if auc_vals else None
     agg["roc_auc_ovr_std"] = float(np.std(auc_vals, ddof=0)) if auc_vals else None
     agg["roc_auc_valid_folds"] = len(auc_vals)
+    auc_raw_vals = [
+        float(f["roc_auc_ovr_raw"])
+        for f in fold_results
+        if f.get("roc_auc_ovr_raw_valid") and f.get("roc_auc_ovr_raw") is not None
+    ]
+    agg["roc_auc_ovr_raw_mean"] = float(np.mean(auc_raw_vals)) if auc_raw_vals else None
+    agg["roc_auc_ovr_raw_std"] = float(np.std(auc_raw_vals, ddof=0)) if auc_raw_vals else None
+    agg["roc_auc_ovr_raw_valid_folds"] = len(auc_raw_vals)
     agg["out_of_target_prediction_count"] = sum(
         int(f.get("out_of_target_prediction_count", 0)) for f in fold_results
     )
@@ -1292,6 +1315,288 @@ def run_stage_dg(
     return results
 
 
+
+def _fit_default_tabnet_scratch_classifier(
+    X_train_scaled: np.ndarray,
+    y_train: np.ndarray,
+    seed: int = 42,
+    max_epochs: int = 100,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Fit `TabNetClassifier` (Scratch) using `pytorch-tabnet==4.1.0` library defaults
+    (`n_d=8`, `n_a=8`, `n_steps=3`, `gamma=1.3`, `lr=0.02`, `lambda_sparse=0.001`,
+    `scheduler_fn=None`, `max_epochs=100`, `weights=0`, `eval_set=None`), applying only
+    the minimal batch-size adjustments required on small LOCO folds so `drop_last=True`
+    and `batch_size=1024` never produce zero gradient updates.
+    """
+    from pytorch_tabnet.tab_model import TabNetClassifier
+
+    X_arr = np.asarray(X_train_scaled, dtype=np.float32)
+    y_arr = np.asarray(y_train, dtype=np.int64).reshape(-1)
+    bs = min(1024, max(2, len(X_arr)))
+    vbs = min(128, bs)
+    trimmed = False
+    if len(X_arr) > bs and (len(X_arr) % bs == 1):
+        X_t_list, y_t_list, trimmed = trim_single_remainder_sample(
+            X_arr.tolist(), y_arr.tolist(), batch_size=bs, seed=int(seed)
+        )
+        X_fit = np.asarray(X_t_list, dtype=np.float32)
+        y_fit = np.asarray(y_t_list, dtype=np.int64)
+    else:
+        X_fit = X_arr
+        y_fit = y_arr
+
+    clf = TabNetClassifier(seed=int(seed), verbose=0)
+    clf.fit(
+        X_train=X_fit,
+        y_train=y_fit,
+        max_epochs=int(max_epochs),
+        batch_size=int(bs),
+        virtual_batch_size=int(vbs),
+        drop_last=False,
+        weights=0,
+    )
+    raw_history = getattr(clf.history, "history", {})
+    loss_hist = list(raw_history.get("loss", [])) if isinstance(raw_history, dict) else []
+    audit = {
+        "batch_size": int(bs),
+        "virtual_batch_size": int(vbs),
+        "max_epochs": int(max_epochs),
+        "n_train_before_trim": int(len(X_arr)),
+        "n_train_after_trim": int(len(X_fit)),
+        "trimmed_single_remainder": bool(trimmed),
+        "n_epochs_recorded": int(len(loss_hist)),
+        "last_train_loss": float(loss_hist[-1]) if loss_hist else 0.0,
+    }
+    return clf, audit
+
+
+def run_stage_tl_baselines_default(
+    ctx: PaperV2Context,
+    targets: Optional[Sequence[str]] = None,
+    max_loco_folds: Optional[int] = None,
+    tabnet_max_epochs: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Additive TL baseline runner (`TL_BASELINES_DEFAULT`) using library default
+    hyperparameters for `RandomForestClassifier`, `SVC` (with `probability=True`),
+    `LGBMClassifier`, and `TabNetClassifier` (Scratch, with minimal fold-size guards),
+    evaluated on the exact same `data/processed` LOCO splits as `run_stage_tl_baselines`.
+    """
+    from lightgbm import LGBMClassifier
+
+    tl_cfg = ctx.config.get("tl", {})
+    grouping_map = dict(tl_cfg.get("target_loco_grouping", {}))
+    active_targets = list(targets) if targets else list(tl_cfg.get("targets", TL_ALL_TARGETS))
+    tl_dir = ctx.run_dir / "tl"
+    results: List[Dict[str, Any]] = []
+
+    hyperparameters_audit = {
+        "RandomForest_Default": {
+            "library": "scikit-learn",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "class_weight": None,
+                "criterion": "gini",
+                "max_depth": None,
+                "max_features": "sqrt",
+            },
+        },
+        "SVM_Default": {
+            "library": "scikit-learn",
+            "explicit": {"probability": True, "random_state": int(ctx.seed)},
+            "defaults": {"C": 1.0, "kernel": "rbf", "gamma": "scale", "class_weight": None},
+        },
+        "LightGBM_Default": {
+            "library": "lightgbm",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1, "verbosity": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "learning_rate": 0.1,
+                "num_leaves": 31,
+                "min_child_samples": 20,
+                "subsample": 1.0,
+                "colsample_bytree": 1.0,
+                "class_weight": None,
+            },
+        },
+        "TabNet_Scratch_Default": {
+            "library": "pytorch-tabnet",
+            "explicit_constructor": {"seed": int(ctx.seed), "verbose": 0},
+            "defaults_constructor": {
+                "n_d": 8,
+                "n_a": 8,
+                "n_steps": 3,
+                "gamma": 1.3,
+                "n_independent": 2,
+                "n_shared": 2,
+                "lambda_sparse": 0.001,
+                "mask_type": "sparsemax",
+                "lr": 0.02,
+                "scheduler_fn": None,
+            },
+            "minimal_fold_adjustments": {
+                "batch_size": "min(1024, max(2, len(X_train)))",
+                "virtual_batch_size": "min(128, batch_size)",
+                "drop_last": False,
+                "trim_single_remainder_sample": True,
+                "eval_set": None,
+                "weights": 0,
+                "max_epochs": int(tabnet_max_epochs),
+            },
+        },
+    }
+
+    for tgt in active_targets:
+        job_id = f"TL_Baselines_Default__{tgt}__seed{ctx.seed}"
+        job_dir = tl_dir / "jobs" / job_id
+        sentinel = job_dir / "COMPLETED.json"
+        if sentinel.is_file():
+            results.append(json.loads((job_dir / "metrics.json").read_text(encoding="utf-8")))
+            continue
+
+        t0 = time.time()
+        job_dir.mkdir(parents=True, exist_ok=True)
+        tgt_recs, tgt_waves = ctx.get_vibdata_target(tgt)
+        native_classes = sorted({r.raw_class for r in tgt_recs})
+        cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+        expected_ids = list(range(len(native_classes)))
+        y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+
+        # Standard vibdata preprocessing (NO VibNet RMS normalization!)
+        X_all_raw = _extract_141_features_checked(tgt_waves, tgt)
+
+        g_mode = str(
+            grouping_map.get(
+                tgt,
+                "by_severity"
+                if tgt == "CWRU_48k"
+                else ("by_speed" if tgt == "HUST_Gearbox" else "native_condition"),
+            )
+        )
+        folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
+        sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
+
+        model_names = (
+            "RandomForest_Default",
+            "SVM_Default",
+            "LightGBM_Default",
+            "TabNet_Scratch_Default",
+        )
+        per_model_folds: Dict[str, List[Dict[str, Any]]] = {m: [] for m in model_names}
+        tabnet_fit_audit: List[Dict[str, Any]] = []
+
+        for fold in sel_folds:
+            tr_idx = list(fold.train_indices)
+            te_idx = list(fold.test_indices)
+            y_tr = y_all[tr_idx]
+            y_te = y_all[te_idx]
+
+            fold_scaler = StandardScaler()
+            X_tr_scaled = fold_scaler.fit_transform(X_all_raw[tr_idx]).astype(np.float32)
+            X_te_scaled = fold_scaler.transform(X_all_raw[te_idx]).astype(np.float32)
+
+            # 1. RandomForest (defaults)
+            rf = RandomForestClassifier(random_state=ctx.seed, n_jobs=-1)
+            rf.fit(X_tr_scaled, y_tr)
+            rf_pred = np.asarray(rf.predict(X_te_scaled), dtype=np.int64)
+            rf_prob = np.asarray(rf.predict_proba(X_te_scaled), dtype=np.float64)
+            rf_fm = evaluate_fixed_head_predictions(
+                y_te, rf_pred, rf_prob, len(expected_ids), native_classes
+            )
+            rf_fm["test_condition"] = fold.test_condition
+            per_model_folds["RandomForest_Default"].append(rf_fm)
+
+            # 2. SVM (defaults + probability=True)
+            svm = SVC(probability=True, random_state=ctx.seed)
+            svm.fit(X_tr_scaled, y_tr)
+            svm_pred = np.asarray(svm.predict(X_te_scaled), dtype=np.int64)
+            svm_prob = np.asarray(svm.predict_proba(X_te_scaled), dtype=np.float64)
+            svm_fm = evaluate_fixed_head_predictions(
+                y_te, svm_pred, svm_prob, len(expected_ids), native_classes
+            )
+            svm_fm["test_condition"] = fold.test_condition
+            per_model_folds["SVM_Default"].append(svm_fm)
+
+            # 3. LightGBM (defaults)
+            lgbm = LGBMClassifier(random_state=ctx.seed, n_jobs=-1, verbosity=-1)
+            lgbm.fit(X_tr_scaled, y_tr)
+            lg_pred = np.asarray(lgbm.predict(X_te_scaled), dtype=np.int64)
+            lg_prob = np.asarray(lgbm.predict_proba(X_te_scaled), dtype=np.float64)
+            lg_fm = evaluate_fixed_head_predictions(
+                y_te, lg_pred, lg_prob, len(expected_ids), native_classes
+            )
+            lg_fm["test_condition"] = fold.test_condition
+            per_model_folds["LightGBM_Default"].append(lg_fm)
+
+            # 4. TabNet Scratch (defaults + minimal fold-size guards)
+            tn_clf, tn_audit = _fit_default_tabnet_scratch_classifier(
+                X_train_scaled=X_tr_scaled,
+                y_train=y_tr,
+                seed=ctx.seed,
+                max_epochs=int(tabnet_max_epochs),
+            )
+            tn_audit["fold_index"] = int(fold.fold_index)
+            tn_audit["test_condition"] = fold.test_condition
+            tabnet_fit_audit.append(tn_audit)
+            tn_pred = np.asarray(tn_clf.predict(X_te_scaled), dtype=np.int64)
+            tn_prob = np.asarray(tn_clf.predict_proba(X_te_scaled), dtype=np.float64)
+            tn_fm = evaluate_fixed_head_predictions(
+                y_te, tn_pred, tn_prob, len(expected_ids), native_classes
+            )
+            tn_fm["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_Scratch_Default"].append(tn_fm)
+
+        models_summary = {
+            m_name: {
+                "summary": _aggregate_eval_folds(folds_list),
+                "per_fold": folds_list,
+            }
+            for m_name, folds_list in per_model_folds.items()
+        }
+        elapsed = round(time.time() - t0, 3)
+        payload = {
+            "status": "COMPLETED",
+            "job_id": job_id,
+            "protocol": "TL_BASELINES_DEFAULT",
+            "baseline_preset": "library_defaults",
+            "rms_norm_applied": False,
+            "preprocessing_scope": "vibdata_default_only_no_vibnet_rms",
+            "target": tgt,
+            "target_native_classes": native_classes,
+            "loco_grouping_mode": g_mode,
+            "seed": ctx.seed,
+            "hyperparameters_audit": hyperparameters_audit,
+            "tabnet_fit_audit": tabnet_fit_audit,
+            "elapsed_seconds": elapsed,
+            "models": models_summary,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        atomic_write_json(job_dir / "metrics.json", payload)
+        atomic_write_json(
+            sentinel,
+            {
+                "status": "COMPLETED",
+                "job_id": job_id,
+                "protocol": "TL_BASELINES_DEFAULT",
+                "baseline_preset": "library_defaults",
+                "rms_norm_applied": False,
+                "target": tgt,
+                "seed": ctx.seed,
+                "models_macro_f1": {
+                    m_name: float(m_data["summary"]["macro_f1_mean"])
+                    for m_name, m_data in models_summary.items()
+                },
+                "elapsed_seconds": elapsed,
+                "timestamp_utc": payload["timestamp_utc"],
+            },
+        )
+        results.append(payload)
+
+    return results
+
+
 def run_stage_da(
     ctx: PaperV2Context,
     targets: Optional[Sequence[str]] = None,
@@ -1597,6 +1902,288 @@ def run_stage_da(
     return results
 
 
+
+def _fit_default_tabnet_scratch_classifier(
+    X_train_scaled: np.ndarray,
+    y_train: np.ndarray,
+    seed: int = 42,
+    max_epochs: int = 100,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Fit `TabNetClassifier` (Scratch) using `pytorch-tabnet==4.1.0` library defaults
+    (`n_d=8`, `n_a=8`, `n_steps=3`, `gamma=1.3`, `lr=0.02`, `lambda_sparse=0.001`,
+    `scheduler_fn=None`, `max_epochs=100`, `weights=0`, `eval_set=None`), applying only
+    the minimal batch-size adjustments required on small LOCO folds so `drop_last=True`
+    and `batch_size=1024` never produce zero gradient updates.
+    """
+    from pytorch_tabnet.tab_model import TabNetClassifier
+
+    X_arr = np.asarray(X_train_scaled, dtype=np.float32)
+    y_arr = np.asarray(y_train, dtype=np.int64).reshape(-1)
+    bs = min(1024, max(2, len(X_arr)))
+    vbs = min(128, bs)
+    trimmed = False
+    if len(X_arr) > bs and (len(X_arr) % bs == 1):
+        X_t_list, y_t_list, trimmed = trim_single_remainder_sample(
+            X_arr.tolist(), y_arr.tolist(), batch_size=bs, seed=int(seed)
+        )
+        X_fit = np.asarray(X_t_list, dtype=np.float32)
+        y_fit = np.asarray(y_t_list, dtype=np.int64)
+    else:
+        X_fit = X_arr
+        y_fit = y_arr
+
+    clf = TabNetClassifier(seed=int(seed), verbose=0)
+    clf.fit(
+        X_train=X_fit,
+        y_train=y_fit,
+        max_epochs=int(max_epochs),
+        batch_size=int(bs),
+        virtual_batch_size=int(vbs),
+        drop_last=False,
+        weights=0,
+    )
+    raw_history = getattr(clf.history, "history", {})
+    loss_hist = list(raw_history.get("loss", [])) if isinstance(raw_history, dict) else []
+    audit = {
+        "batch_size": int(bs),
+        "virtual_batch_size": int(vbs),
+        "max_epochs": int(max_epochs),
+        "n_train_before_trim": int(len(X_arr)),
+        "n_train_after_trim": int(len(X_fit)),
+        "trimmed_single_remainder": bool(trimmed),
+        "n_epochs_recorded": int(len(loss_hist)),
+        "last_train_loss": float(loss_hist[-1]) if loss_hist else 0.0,
+    }
+    return clf, audit
+
+
+def run_stage_tl_baselines_default(
+    ctx: PaperV2Context,
+    targets: Optional[Sequence[str]] = None,
+    max_loco_folds: Optional[int] = None,
+    tabnet_max_epochs: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Additive TL baseline runner (`TL_BASELINES_DEFAULT`) using library default
+    hyperparameters for `RandomForestClassifier`, `SVC` (with `probability=True`),
+    `LGBMClassifier`, and `TabNetClassifier` (Scratch, with minimal fold-size guards),
+    evaluated on the exact same `data/processed` LOCO splits as `run_stage_tl_baselines`.
+    """
+    from lightgbm import LGBMClassifier
+
+    tl_cfg = ctx.config.get("tl", {})
+    grouping_map = dict(tl_cfg.get("target_loco_grouping", {}))
+    active_targets = list(targets) if targets else list(tl_cfg.get("targets", TL_ALL_TARGETS))
+    tl_dir = ctx.run_dir / "tl"
+    results: List[Dict[str, Any]] = []
+
+    hyperparameters_audit = {
+        "RandomForest_Default": {
+            "library": "scikit-learn",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "class_weight": None,
+                "criterion": "gini",
+                "max_depth": None,
+                "max_features": "sqrt",
+            },
+        },
+        "SVM_Default": {
+            "library": "scikit-learn",
+            "explicit": {"probability": True, "random_state": int(ctx.seed)},
+            "defaults": {"C": 1.0, "kernel": "rbf", "gamma": "scale", "class_weight": None},
+        },
+        "LightGBM_Default": {
+            "library": "lightgbm",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1, "verbosity": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "learning_rate": 0.1,
+                "num_leaves": 31,
+                "min_child_samples": 20,
+                "subsample": 1.0,
+                "colsample_bytree": 1.0,
+                "class_weight": None,
+            },
+        },
+        "TabNet_Scratch_Default": {
+            "library": "pytorch-tabnet",
+            "explicit_constructor": {"seed": int(ctx.seed), "verbose": 0},
+            "defaults_constructor": {
+                "n_d": 8,
+                "n_a": 8,
+                "n_steps": 3,
+                "gamma": 1.3,
+                "n_independent": 2,
+                "n_shared": 2,
+                "lambda_sparse": 0.001,
+                "mask_type": "sparsemax",
+                "lr": 0.02,
+                "scheduler_fn": None,
+            },
+            "minimal_fold_adjustments": {
+                "batch_size": "min(1024, max(2, len(X_train)))",
+                "virtual_batch_size": "min(128, batch_size)",
+                "drop_last": False,
+                "trim_single_remainder_sample": True,
+                "eval_set": None,
+                "weights": 0,
+                "max_epochs": int(tabnet_max_epochs),
+            },
+        },
+    }
+
+    for tgt in active_targets:
+        job_id = f"TL_Baselines_Default__{tgt}__seed{ctx.seed}"
+        job_dir = tl_dir / "jobs" / job_id
+        sentinel = job_dir / "COMPLETED.json"
+        if sentinel.is_file():
+            results.append(json.loads((job_dir / "metrics.json").read_text(encoding="utf-8")))
+            continue
+
+        t0 = time.time()
+        job_dir.mkdir(parents=True, exist_ok=True)
+        tgt_recs, tgt_waves = ctx.get_vibdata_target(tgt)
+        native_classes = sorted({r.raw_class for r in tgt_recs})
+        cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+        expected_ids = list(range(len(native_classes)))
+        y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+
+        # Standard vibdata preprocessing (NO VibNet RMS normalization!)
+        X_all_raw = _extract_141_features_checked(tgt_waves, tgt)
+
+        g_mode = str(
+            grouping_map.get(
+                tgt,
+                "by_severity"
+                if tgt == "CWRU_48k"
+                else ("by_speed" if tgt == "HUST_Gearbox" else "native_condition"),
+            )
+        )
+        folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
+        sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
+
+        model_names = (
+            "RandomForest_Default",
+            "SVM_Default",
+            "LightGBM_Default",
+            "TabNet_Scratch_Default",
+        )
+        per_model_folds: Dict[str, List[Dict[str, Any]]] = {m: [] for m in model_names}
+        tabnet_fit_audit: List[Dict[str, Any]] = []
+
+        for fold in sel_folds:
+            tr_idx = list(fold.train_indices)
+            te_idx = list(fold.test_indices)
+            y_tr = y_all[tr_idx]
+            y_te = y_all[te_idx]
+
+            fold_scaler = StandardScaler()
+            X_tr_scaled = fold_scaler.fit_transform(X_all_raw[tr_idx]).astype(np.float32)
+            X_te_scaled = fold_scaler.transform(X_all_raw[te_idx]).astype(np.float32)
+
+            # 1. RandomForest (defaults)
+            rf = RandomForestClassifier(random_state=ctx.seed, n_jobs=-1)
+            rf.fit(X_tr_scaled, y_tr)
+            rf_pred = np.asarray(rf.predict(X_te_scaled), dtype=np.int64)
+            rf_prob = np.asarray(rf.predict_proba(X_te_scaled), dtype=np.float64)
+            rf_fm = evaluate_fixed_head_predictions(
+                y_te, rf_pred, rf_prob, len(expected_ids), native_classes
+            )
+            rf_fm["test_condition"] = fold.test_condition
+            per_model_folds["RandomForest_Default"].append(rf_fm)
+
+            # 2. SVM (defaults + probability=True)
+            svm = SVC(probability=True, random_state=ctx.seed)
+            svm.fit(X_tr_scaled, y_tr)
+            svm_pred = np.asarray(svm.predict(X_te_scaled), dtype=np.int64)
+            svm_prob = np.asarray(svm.predict_proba(X_te_scaled), dtype=np.float64)
+            svm_fm = evaluate_fixed_head_predictions(
+                y_te, svm_pred, svm_prob, len(expected_ids), native_classes
+            )
+            svm_fm["test_condition"] = fold.test_condition
+            per_model_folds["SVM_Default"].append(svm_fm)
+
+            # 3. LightGBM (defaults)
+            lgbm = LGBMClassifier(random_state=ctx.seed, n_jobs=-1, verbosity=-1)
+            lgbm.fit(X_tr_scaled, y_tr)
+            lg_pred = np.asarray(lgbm.predict(X_te_scaled), dtype=np.int64)
+            lg_prob = np.asarray(lgbm.predict_proba(X_te_scaled), dtype=np.float64)
+            lg_fm = evaluate_fixed_head_predictions(
+                y_te, lg_pred, lg_prob, len(expected_ids), native_classes
+            )
+            lg_fm["test_condition"] = fold.test_condition
+            per_model_folds["LightGBM_Default"].append(lg_fm)
+
+            # 4. TabNet Scratch (defaults + minimal fold-size guards)
+            tn_clf, tn_audit = _fit_default_tabnet_scratch_classifier(
+                X_train_scaled=X_tr_scaled,
+                y_train=y_tr,
+                seed=ctx.seed,
+                max_epochs=int(tabnet_max_epochs),
+            )
+            tn_audit["fold_index"] = int(fold.fold_index)
+            tn_audit["test_condition"] = fold.test_condition
+            tabnet_fit_audit.append(tn_audit)
+            tn_pred = np.asarray(tn_clf.predict(X_te_scaled), dtype=np.int64)
+            tn_prob = np.asarray(tn_clf.predict_proba(X_te_scaled), dtype=np.float64)
+            tn_fm = evaluate_fixed_head_predictions(
+                y_te, tn_pred, tn_prob, len(expected_ids), native_classes
+            )
+            tn_fm["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_Scratch_Default"].append(tn_fm)
+
+        models_summary = {
+            m_name: {
+                "summary": _aggregate_eval_folds(folds_list),
+                "per_fold": folds_list,
+            }
+            for m_name, folds_list in per_model_folds.items()
+        }
+        elapsed = round(time.time() - t0, 3)
+        payload = {
+            "status": "COMPLETED",
+            "job_id": job_id,
+            "protocol": "TL_BASELINES_DEFAULT",
+            "baseline_preset": "library_defaults",
+            "rms_norm_applied": False,
+            "preprocessing_scope": "vibdata_default_only_no_vibnet_rms",
+            "target": tgt,
+            "target_native_classes": native_classes,
+            "loco_grouping_mode": g_mode,
+            "seed": ctx.seed,
+            "hyperparameters_audit": hyperparameters_audit,
+            "tabnet_fit_audit": tabnet_fit_audit,
+            "elapsed_seconds": elapsed,
+            "models": models_summary,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        atomic_write_json(job_dir / "metrics.json", payload)
+        atomic_write_json(
+            sentinel,
+            {
+                "status": "COMPLETED",
+                "job_id": job_id,
+                "protocol": "TL_BASELINES_DEFAULT",
+                "baseline_preset": "library_defaults",
+                "rms_norm_applied": False,
+                "target": tgt,
+                "seed": ctx.seed,
+                "models_macro_f1": {
+                    m_name: float(m_data["summary"]["macro_f1_mean"])
+                    for m_name, m_data in models_summary.items()
+                },
+                "elapsed_seconds": elapsed,
+                "timestamp_utc": payload["timestamp_utc"],
+            },
+        )
+        results.append(payload)
+
+    return results
+
+
 def _build_native_tl_base_network_from_pretrainer(
     pretrainer: Any,
     num_classes: int,
@@ -1812,6 +2399,288 @@ def run_stage_tl(
     return results
 
 
+
+def _fit_default_tabnet_scratch_classifier(
+    X_train_scaled: np.ndarray,
+    y_train: np.ndarray,
+    seed: int = 42,
+    max_epochs: int = 100,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Fit `TabNetClassifier` (Scratch) using `pytorch-tabnet==4.1.0` library defaults
+    (`n_d=8`, `n_a=8`, `n_steps=3`, `gamma=1.3`, `lr=0.02`, `lambda_sparse=0.001`,
+    `scheduler_fn=None`, `max_epochs=100`, `weights=0`, `eval_set=None`), applying only
+    the minimal batch-size adjustments required on small LOCO folds so `drop_last=True`
+    and `batch_size=1024` never produce zero gradient updates.
+    """
+    from pytorch_tabnet.tab_model import TabNetClassifier
+
+    X_arr = np.asarray(X_train_scaled, dtype=np.float32)
+    y_arr = np.asarray(y_train, dtype=np.int64).reshape(-1)
+    bs = min(1024, max(2, len(X_arr)))
+    vbs = min(128, bs)
+    trimmed = False
+    if len(X_arr) > bs and (len(X_arr) % bs == 1):
+        X_t_list, y_t_list, trimmed = trim_single_remainder_sample(
+            X_arr.tolist(), y_arr.tolist(), batch_size=bs, seed=int(seed)
+        )
+        X_fit = np.asarray(X_t_list, dtype=np.float32)
+        y_fit = np.asarray(y_t_list, dtype=np.int64)
+    else:
+        X_fit = X_arr
+        y_fit = y_arr
+
+    clf = TabNetClassifier(seed=int(seed), verbose=0)
+    clf.fit(
+        X_train=X_fit,
+        y_train=y_fit,
+        max_epochs=int(max_epochs),
+        batch_size=int(bs),
+        virtual_batch_size=int(vbs),
+        drop_last=False,
+        weights=0,
+    )
+    raw_history = getattr(clf.history, "history", {})
+    loss_hist = list(raw_history.get("loss", [])) if isinstance(raw_history, dict) else []
+    audit = {
+        "batch_size": int(bs),
+        "virtual_batch_size": int(vbs),
+        "max_epochs": int(max_epochs),
+        "n_train_before_trim": int(len(X_arr)),
+        "n_train_after_trim": int(len(X_fit)),
+        "trimmed_single_remainder": bool(trimmed),
+        "n_epochs_recorded": int(len(loss_hist)),
+        "last_train_loss": float(loss_hist[-1]) if loss_hist else 0.0,
+    }
+    return clf, audit
+
+
+def run_stage_tl_baselines_default(
+    ctx: PaperV2Context,
+    targets: Optional[Sequence[str]] = None,
+    max_loco_folds: Optional[int] = None,
+    tabnet_max_epochs: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Additive TL baseline runner (`TL_BASELINES_DEFAULT`) using library default
+    hyperparameters for `RandomForestClassifier`, `SVC` (with `probability=True`),
+    `LGBMClassifier`, and `TabNetClassifier` (Scratch, with minimal fold-size guards),
+    evaluated on the exact same `data/processed` LOCO splits as `run_stage_tl_baselines`.
+    """
+    from lightgbm import LGBMClassifier
+
+    tl_cfg = ctx.config.get("tl", {})
+    grouping_map = dict(tl_cfg.get("target_loco_grouping", {}))
+    active_targets = list(targets) if targets else list(tl_cfg.get("targets", TL_ALL_TARGETS))
+    tl_dir = ctx.run_dir / "tl"
+    results: List[Dict[str, Any]] = []
+
+    hyperparameters_audit = {
+        "RandomForest_Default": {
+            "library": "scikit-learn",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "class_weight": None,
+                "criterion": "gini",
+                "max_depth": None,
+                "max_features": "sqrt",
+            },
+        },
+        "SVM_Default": {
+            "library": "scikit-learn",
+            "explicit": {"probability": True, "random_state": int(ctx.seed)},
+            "defaults": {"C": 1.0, "kernel": "rbf", "gamma": "scale", "class_weight": None},
+        },
+        "LightGBM_Default": {
+            "library": "lightgbm",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1, "verbosity": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "learning_rate": 0.1,
+                "num_leaves": 31,
+                "min_child_samples": 20,
+                "subsample": 1.0,
+                "colsample_bytree": 1.0,
+                "class_weight": None,
+            },
+        },
+        "TabNet_Scratch_Default": {
+            "library": "pytorch-tabnet",
+            "explicit_constructor": {"seed": int(ctx.seed), "verbose": 0},
+            "defaults_constructor": {
+                "n_d": 8,
+                "n_a": 8,
+                "n_steps": 3,
+                "gamma": 1.3,
+                "n_independent": 2,
+                "n_shared": 2,
+                "lambda_sparse": 0.001,
+                "mask_type": "sparsemax",
+                "lr": 0.02,
+                "scheduler_fn": None,
+            },
+            "minimal_fold_adjustments": {
+                "batch_size": "min(1024, max(2, len(X_train)))",
+                "virtual_batch_size": "min(128, batch_size)",
+                "drop_last": False,
+                "trim_single_remainder_sample": True,
+                "eval_set": None,
+                "weights": 0,
+                "max_epochs": int(tabnet_max_epochs),
+            },
+        },
+    }
+
+    for tgt in active_targets:
+        job_id = f"TL_Baselines_Default__{tgt}__seed{ctx.seed}"
+        job_dir = tl_dir / "jobs" / job_id
+        sentinel = job_dir / "COMPLETED.json"
+        if sentinel.is_file():
+            results.append(json.loads((job_dir / "metrics.json").read_text(encoding="utf-8")))
+            continue
+
+        t0 = time.time()
+        job_dir.mkdir(parents=True, exist_ok=True)
+        tgt_recs, tgt_waves = ctx.get_vibdata_target(tgt)
+        native_classes = sorted({r.raw_class for r in tgt_recs})
+        cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+        expected_ids = list(range(len(native_classes)))
+        y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+
+        # Standard vibdata preprocessing (NO VibNet RMS normalization!)
+        X_all_raw = _extract_141_features_checked(tgt_waves, tgt)
+
+        g_mode = str(
+            grouping_map.get(
+                tgt,
+                "by_severity"
+                if tgt == "CWRU_48k"
+                else ("by_speed" if tgt == "HUST_Gearbox" else "native_condition"),
+            )
+        )
+        folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
+        sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
+
+        model_names = (
+            "RandomForest_Default",
+            "SVM_Default",
+            "LightGBM_Default",
+            "TabNet_Scratch_Default",
+        )
+        per_model_folds: Dict[str, List[Dict[str, Any]]] = {m: [] for m in model_names}
+        tabnet_fit_audit: List[Dict[str, Any]] = []
+
+        for fold in sel_folds:
+            tr_idx = list(fold.train_indices)
+            te_idx = list(fold.test_indices)
+            y_tr = y_all[tr_idx]
+            y_te = y_all[te_idx]
+
+            fold_scaler = StandardScaler()
+            X_tr_scaled = fold_scaler.fit_transform(X_all_raw[tr_idx]).astype(np.float32)
+            X_te_scaled = fold_scaler.transform(X_all_raw[te_idx]).astype(np.float32)
+
+            # 1. RandomForest (defaults)
+            rf = RandomForestClassifier(random_state=ctx.seed, n_jobs=-1)
+            rf.fit(X_tr_scaled, y_tr)
+            rf_pred = np.asarray(rf.predict(X_te_scaled), dtype=np.int64)
+            rf_prob = np.asarray(rf.predict_proba(X_te_scaled), dtype=np.float64)
+            rf_fm = evaluate_fixed_head_predictions(
+                y_te, rf_pred, rf_prob, len(expected_ids), native_classes
+            )
+            rf_fm["test_condition"] = fold.test_condition
+            per_model_folds["RandomForest_Default"].append(rf_fm)
+
+            # 2. SVM (defaults + probability=True)
+            svm = SVC(probability=True, random_state=ctx.seed)
+            svm.fit(X_tr_scaled, y_tr)
+            svm_pred = np.asarray(svm.predict(X_te_scaled), dtype=np.int64)
+            svm_prob = np.asarray(svm.predict_proba(X_te_scaled), dtype=np.float64)
+            svm_fm = evaluate_fixed_head_predictions(
+                y_te, svm_pred, svm_prob, len(expected_ids), native_classes
+            )
+            svm_fm["test_condition"] = fold.test_condition
+            per_model_folds["SVM_Default"].append(svm_fm)
+
+            # 3. LightGBM (defaults)
+            lgbm = LGBMClassifier(random_state=ctx.seed, n_jobs=-1, verbosity=-1)
+            lgbm.fit(X_tr_scaled, y_tr)
+            lg_pred = np.asarray(lgbm.predict(X_te_scaled), dtype=np.int64)
+            lg_prob = np.asarray(lgbm.predict_proba(X_te_scaled), dtype=np.float64)
+            lg_fm = evaluate_fixed_head_predictions(
+                y_te, lg_pred, lg_prob, len(expected_ids), native_classes
+            )
+            lg_fm["test_condition"] = fold.test_condition
+            per_model_folds["LightGBM_Default"].append(lg_fm)
+
+            # 4. TabNet Scratch (defaults + minimal fold-size guards)
+            tn_clf, tn_audit = _fit_default_tabnet_scratch_classifier(
+                X_train_scaled=X_tr_scaled,
+                y_train=y_tr,
+                seed=ctx.seed,
+                max_epochs=int(tabnet_max_epochs),
+            )
+            tn_audit["fold_index"] = int(fold.fold_index)
+            tn_audit["test_condition"] = fold.test_condition
+            tabnet_fit_audit.append(tn_audit)
+            tn_pred = np.asarray(tn_clf.predict(X_te_scaled), dtype=np.int64)
+            tn_prob = np.asarray(tn_clf.predict_proba(X_te_scaled), dtype=np.float64)
+            tn_fm = evaluate_fixed_head_predictions(
+                y_te, tn_pred, tn_prob, len(expected_ids), native_classes
+            )
+            tn_fm["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_Scratch_Default"].append(tn_fm)
+
+        models_summary = {
+            m_name: {
+                "summary": _aggregate_eval_folds(folds_list),
+                "per_fold": folds_list,
+            }
+            for m_name, folds_list in per_model_folds.items()
+        }
+        elapsed = round(time.time() - t0, 3)
+        payload = {
+            "status": "COMPLETED",
+            "job_id": job_id,
+            "protocol": "TL_BASELINES_DEFAULT",
+            "baseline_preset": "library_defaults",
+            "rms_norm_applied": False,
+            "preprocessing_scope": "vibdata_default_only_no_vibnet_rms",
+            "target": tgt,
+            "target_native_classes": native_classes,
+            "loco_grouping_mode": g_mode,
+            "seed": ctx.seed,
+            "hyperparameters_audit": hyperparameters_audit,
+            "tabnet_fit_audit": tabnet_fit_audit,
+            "elapsed_seconds": elapsed,
+            "models": models_summary,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        atomic_write_json(job_dir / "metrics.json", payload)
+        atomic_write_json(
+            sentinel,
+            {
+                "status": "COMPLETED",
+                "job_id": job_id,
+                "protocol": "TL_BASELINES_DEFAULT",
+                "baseline_preset": "library_defaults",
+                "rms_norm_applied": False,
+                "target": tgt,
+                "seed": ctx.seed,
+                "models_macro_f1": {
+                    m_name: float(m_data["summary"]["macro_f1_mean"])
+                    for m_name, m_data in models_summary.items()
+                },
+                "elapsed_seconds": elapsed,
+                "timestamp_utc": payload["timestamp_utc"],
+            },
+        )
+        results.append(payload)
+
+    return results
+
+
 def run_stage_tl_baselines(
     ctx: PaperV2Context,
     targets: Optional[Sequence[str]] = None,
@@ -1986,6 +2855,287 @@ def run_stage_tl_baselines(
                 "status": "COMPLETED",
                 "job_id": job_id,
                 "protocol": "TL_BASELINES",
+                "rms_norm_applied": False,
+                "target": tgt,
+                "seed": ctx.seed,
+                "models_macro_f1": {
+                    m_name: float(m_data["summary"]["macro_f1_mean"])
+                    for m_name, m_data in models_summary.items()
+                },
+                "elapsed_seconds": elapsed,
+                "timestamp_utc": payload["timestamp_utc"],
+            },
+        )
+        results.append(payload)
+
+    return results
+
+
+def _fit_default_tabnet_scratch_classifier(
+    X_train_scaled: np.ndarray,
+    y_train: np.ndarray,
+    seed: int = 42,
+    max_epochs: int = 100,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Fit `TabNetClassifier` (Scratch) using `pytorch-tabnet==4.1.0` library defaults
+    (`n_d=8`, `n_a=8`, `n_steps=3`, `gamma=1.3`, `lr=0.02`, `lambda_sparse=0.001`,
+    `scheduler_fn=None`, `max_epochs=100`, `weights=0`, `eval_set=None`), applying only
+    the minimal batch-size adjustments required on small LOCO folds so `drop_last=True`
+    and `batch_size=1024` never produce zero gradient updates.
+    """
+    from pytorch_tabnet.tab_model import TabNetClassifier
+
+    X_arr = np.asarray(X_train_scaled, dtype=np.float32)
+    y_arr = np.asarray(y_train, dtype=np.int64).reshape(-1)
+    bs = min(1024, max(2, len(X_arr)))
+    vbs = min(128, bs)
+    trimmed = False
+    if len(X_arr) > bs and (len(X_arr) % bs == 1):
+        X_t_list, y_t_list, trimmed = trim_single_remainder_sample(
+            X_arr.tolist(), y_arr.tolist(), batch_size=bs, seed=int(seed)
+        )
+        X_fit = np.asarray(X_t_list, dtype=np.float32)
+        y_fit = np.asarray(y_t_list, dtype=np.int64)
+    else:
+        X_fit = X_arr
+        y_fit = y_arr
+
+    clf = TabNetClassifier(seed=int(seed), verbose=0)
+    clf.fit(
+        X_train=X_fit,
+        y_train=y_fit,
+        max_epochs=int(max_epochs),
+        batch_size=int(bs),
+        virtual_batch_size=int(vbs),
+        drop_last=False,
+        weights=0,
+    )
+    raw_history = getattr(clf.history, "history", {})
+    loss_hist = list(raw_history.get("loss", [])) if isinstance(raw_history, dict) else []
+    audit = {
+        "batch_size": int(bs),
+        "virtual_batch_size": int(vbs),
+        "max_epochs": int(max_epochs),
+        "n_train_before_trim": int(len(X_arr)),
+        "n_train_after_trim": int(len(X_fit)),
+        "trimmed_single_remainder": bool(trimmed),
+        "n_epochs_recorded": int(len(loss_hist)),
+        "last_train_loss": float(loss_hist[-1]) if loss_hist else 0.0,
+    }
+    return clf, audit
+
+
+def run_stage_tl_baselines_default(
+    ctx: PaperV2Context,
+    targets: Optional[Sequence[str]] = None,
+    max_loco_folds: Optional[int] = None,
+    tabnet_max_epochs: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Additive TL baseline runner (`TL_BASELINES_DEFAULT`) using library default
+    hyperparameters for `RandomForestClassifier`, `SVC` (with `probability=True`),
+    `LGBMClassifier`, and `TabNetClassifier` (Scratch, with minimal fold-size guards),
+    evaluated on the exact same `data/processed` LOCO splits as `run_stage_tl_baselines`.
+    """
+    from lightgbm import LGBMClassifier
+
+    tl_cfg = ctx.config.get("tl", {})
+    grouping_map = dict(tl_cfg.get("target_loco_grouping", {}))
+    active_targets = list(targets) if targets else list(tl_cfg.get("targets", TL_ALL_TARGETS))
+    tl_dir = ctx.run_dir / "tl"
+    results: List[Dict[str, Any]] = []
+
+    hyperparameters_audit = {
+        "RandomForest_Default": {
+            "library": "scikit-learn",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "class_weight": None,
+                "criterion": "gini",
+                "max_depth": None,
+                "max_features": "sqrt",
+            },
+        },
+        "SVM_Default": {
+            "library": "scikit-learn",
+            "explicit": {"probability": True, "random_state": int(ctx.seed)},
+            "defaults": {"C": 1.0, "kernel": "rbf", "gamma": "scale", "class_weight": None},
+        },
+        "LightGBM_Default": {
+            "library": "lightgbm",
+            "explicit": {"random_state": int(ctx.seed), "n_jobs": -1, "verbosity": -1},
+            "defaults": {
+                "n_estimators": 100,
+                "learning_rate": 0.1,
+                "num_leaves": 31,
+                "min_child_samples": 20,
+                "subsample": 1.0,
+                "colsample_bytree": 1.0,
+                "class_weight": None,
+            },
+        },
+        "TabNet_Scratch_Default": {
+            "library": "pytorch-tabnet",
+            "explicit_constructor": {"seed": int(ctx.seed), "verbose": 0},
+            "defaults_constructor": {
+                "n_d": 8,
+                "n_a": 8,
+                "n_steps": 3,
+                "gamma": 1.3,
+                "n_independent": 2,
+                "n_shared": 2,
+                "lambda_sparse": 0.001,
+                "mask_type": "sparsemax",
+                "lr": 0.02,
+                "scheduler_fn": None,
+            },
+            "minimal_fold_adjustments": {
+                "batch_size": "min(1024, max(2, len(X_train)))",
+                "virtual_batch_size": "min(128, batch_size)",
+                "drop_last": False,
+                "trim_single_remainder_sample": True,
+                "eval_set": None,
+                "weights": 0,
+                "max_epochs": int(tabnet_max_epochs),
+            },
+        },
+    }
+
+    for tgt in active_targets:
+        job_id = f"TL_Baselines_Default__{tgt}__seed{ctx.seed}"
+        job_dir = tl_dir / "jobs" / job_id
+        sentinel = job_dir / "COMPLETED.json"
+        if sentinel.is_file():
+            results.append(json.loads((job_dir / "metrics.json").read_text(encoding="utf-8")))
+            continue
+
+        t0 = time.time()
+        job_dir.mkdir(parents=True, exist_ok=True)
+        tgt_recs, tgt_waves = ctx.get_vibdata_target(tgt)
+        native_classes = sorted({r.raw_class for r in tgt_recs})
+        cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+        expected_ids = list(range(len(native_classes)))
+        y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+
+        # Standard vibdata preprocessing (NO VibNet RMS normalization!)
+        X_all_raw = _extract_141_features_checked(tgt_waves, tgt)
+
+        g_mode = str(
+            grouping_map.get(
+                tgt,
+                "by_severity"
+                if tgt == "CWRU_48k"
+                else ("by_speed" if tgt == "HUST_Gearbox" else "native_condition"),
+            )
+        )
+        folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
+        sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
+
+        model_names = (
+            "RandomForest_Default",
+            "SVM_Default",
+            "LightGBM_Default",
+            "TabNet_Scratch_Default",
+        )
+        per_model_folds: Dict[str, List[Dict[str, Any]]] = {m: [] for m in model_names}
+        tabnet_fit_audit: List[Dict[str, Any]] = []
+
+        for fold in sel_folds:
+            tr_idx = list(fold.train_indices)
+            te_idx = list(fold.test_indices)
+            y_tr = y_all[tr_idx]
+            y_te = y_all[te_idx]
+
+            fold_scaler = StandardScaler()
+            X_tr_scaled = fold_scaler.fit_transform(X_all_raw[tr_idx]).astype(np.float32)
+            X_te_scaled = fold_scaler.transform(X_all_raw[te_idx]).astype(np.float32)
+
+            # 1. RandomForest (defaults)
+            rf = RandomForestClassifier(random_state=ctx.seed, n_jobs=-1)
+            rf.fit(X_tr_scaled, y_tr)
+            rf_pred = np.asarray(rf.predict(X_te_scaled), dtype=np.int64)
+            rf_prob = np.asarray(rf.predict_proba(X_te_scaled), dtype=np.float64)
+            rf_fm = evaluate_fixed_head_predictions(
+                y_te, rf_pred, rf_prob, len(expected_ids), native_classes
+            )
+            rf_fm["test_condition"] = fold.test_condition
+            per_model_folds["RandomForest_Default"].append(rf_fm)
+
+            # 2. SVM (defaults + probability=True)
+            svm = SVC(probability=True, random_state=ctx.seed)
+            svm.fit(X_tr_scaled, y_tr)
+            svm_pred = np.asarray(svm.predict(X_te_scaled), dtype=np.int64)
+            svm_prob = np.asarray(svm.predict_proba(X_te_scaled), dtype=np.float64)
+            svm_fm = evaluate_fixed_head_predictions(
+                y_te, svm_pred, svm_prob, len(expected_ids), native_classes
+            )
+            svm_fm["test_condition"] = fold.test_condition
+            per_model_folds["SVM_Default"].append(svm_fm)
+
+            # 3. LightGBM (defaults)
+            lgbm = LGBMClassifier(random_state=ctx.seed, n_jobs=-1, verbosity=-1)
+            lgbm.fit(X_tr_scaled, y_tr)
+            lg_pred = np.asarray(lgbm.predict(X_te_scaled), dtype=np.int64)
+            lg_prob = np.asarray(lgbm.predict_proba(X_te_scaled), dtype=np.float64)
+            lg_fm = evaluate_fixed_head_predictions(
+                y_te, lg_pred, lg_prob, len(expected_ids), native_classes
+            )
+            lg_fm["test_condition"] = fold.test_condition
+            per_model_folds["LightGBM_Default"].append(lg_fm)
+
+            # 4. TabNet Scratch (defaults + minimal fold-size guards)
+            tn_clf, tn_audit = _fit_default_tabnet_scratch_classifier(
+                X_train_scaled=X_tr_scaled,
+                y_train=y_tr,
+                seed=ctx.seed,
+                max_epochs=int(tabnet_max_epochs),
+            )
+            tn_audit["fold_index"] = int(fold.fold_index)
+            tn_audit["test_condition"] = fold.test_condition
+            tabnet_fit_audit.append(tn_audit)
+            tn_pred = np.asarray(tn_clf.predict(X_te_scaled), dtype=np.int64)
+            tn_prob = np.asarray(tn_clf.predict_proba(X_te_scaled), dtype=np.float64)
+            tn_fm = evaluate_fixed_head_predictions(
+                y_te, tn_pred, tn_prob, len(expected_ids), native_classes
+            )
+            tn_fm["test_condition"] = fold.test_condition
+            per_model_folds["TabNet_Scratch_Default"].append(tn_fm)
+
+        models_summary = {
+            m_name: {
+                "summary": _aggregate_eval_folds(folds_list),
+                "per_fold": folds_list,
+            }
+            for m_name, folds_list in per_model_folds.items()
+        }
+        elapsed = round(time.time() - t0, 3)
+        payload = {
+            "status": "COMPLETED",
+            "job_id": job_id,
+            "protocol": "TL_BASELINES_DEFAULT",
+            "baseline_preset": "library_defaults",
+            "rms_norm_applied": False,
+            "preprocessing_scope": "vibdata_default_only_no_vibnet_rms",
+            "target": tgt,
+            "target_native_classes": native_classes,
+            "loco_grouping_mode": g_mode,
+            "seed": ctx.seed,
+            "hyperparameters_audit": hyperparameters_audit,
+            "tabnet_fit_audit": tabnet_fit_audit,
+            "elapsed_seconds": elapsed,
+            "models": models_summary,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        atomic_write_json(job_dir / "metrics.json", payload)
+        atomic_write_json(
+            sentinel,
+            {
+                "status": "COMPLETED",
+                "job_id": job_id,
+                "protocol": "TL_BASELINES_DEFAULT",
+                "baseline_preset": "library_defaults",
                 "rms_norm_applied": False,
                 "target": tgt,
                 "seed": ctx.seed,

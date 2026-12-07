@@ -231,7 +231,7 @@ def consolidate_paper_v2_summary(run_dir: Path) -> Dict[str, Any]:
                     "roc_auc_ovr_std": _safe_float(s.get("roc_auc_ovr_std")),
                     "pseudo_label_accuracy_mean": None,
                     "pseudo_label_macro_f1_mean": None,
-                    "out_of_target_rate_mean": _safe_float(s.get("out_of_target_rate_mean")),
+                    "out_of_target_rate_mean": _safe_float(s.get("out_of_target_prediction_rate")),
                     "rms_ref": _safe_float(data.get("rms_ref_arithmetic_mean")),
                     "elapsed_seconds": _safe_float(data.get("elapsed_seconds")),
                     "metrics_path": str(mpath),
@@ -263,7 +263,7 @@ def consolidate_paper_v2_summary(run_dir: Path) -> Dict[str, Any]:
                     "roc_auc_ovr_std": _safe_float(s.get("roc_auc_ovr_std")),
                     "pseudo_label_accuracy_mean": _safe_float(pl.get("accuracy_mean")),
                     "pseudo_label_macro_f1_mean": _safe_float(pl.get("macro_f1_mean")),
-                    "out_of_target_rate_mean": None,
+                    "out_of_target_rate_mean": _safe_float(s.get("out_of_target_prediction_rate")),
                     "rms_ref": None,
                     "elapsed_seconds": _safe_float(data.get("elapsed_seconds")),
                     "metrics_path": str(mpath),
@@ -414,6 +414,15 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Print execution plan and resume audit without creating files or training.",
     )
+    parser.add_argument(
+        "--consolidate-only",
+        action="store_true",
+        help=(
+            "Re-consolidate paper_v2_summary.csv and paper_v2_summary.json strictly from "
+            "existing metrics.json artifacts under --resume-dir without running any stage "
+            "or overwriting run_metadata_paper_v2.json."
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -434,6 +443,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         config.get("output_dir", "results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10")
     )
     run_dir = run_dir_raw if run_dir_raw.is_absolute() else (PROJECT_ROOT / run_dir_raw)
+
+    if args.consolidate_only:
+        summary = consolidate_paper_v2_summary(run_dir)
+        print(
+            f"Reconsolidado! {summary['n_rows']} linhas gravadas em "
+            f"{run_dir / 'paper_v2_summary.csv'}",
+            flush=True,
+        )
+        return 0
 
     plan = build_paper_v2_execution_plan(
         config=config,

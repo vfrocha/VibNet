@@ -1,6 +1,6 @@
 {
   "schema_version": "paper_v2_all6_smote_summary_1.0",
-  "generated_at_utc": "2026-12-03T23:48:41.785276+00:00",
+  "generated_at_utc": "2026-12-07T16:25:05.032394+00:00",
   "run_dir": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10",
   "pretrain": {
     "status": "COMPLETED",
@@ -152,7 +152,7 @@
       "roc_auc_ovr_std": 0.028660384252775152,
       "pseudo_label_accuracy_mean": null,
       "pseudo_label_macro_f1_mean": null,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.4015873015873016,
       "rms_ref": 2.404548145118858,
       "elapsed_seconds": 55.902,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/dg/jobs/DG_8Classes__CWRU_12k__seed42/metrics.json"
@@ -174,7 +174,7 @@
       "roc_auc_ovr_std": 0.08270816265644264,
       "pseudo_label_accuracy_mean": null,
       "pseudo_label_macro_f1_mean": null,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.9966777408637874,
       "rms_ref": 2.404548145118858,
       "elapsed_seconds": 28.519,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/dg/jobs/DG_8Classes__CWRU_48k__seed42/metrics.json"
@@ -196,7 +196,7 @@
       "roc_auc_ovr_std": 0.16592629416184781,
       "pseudo_label_accuracy_mean": null,
       "pseudo_label_macro_f1_mean": null,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.35731933292155654,
       "rms_ref": 2.404548145118858,
       "elapsed_seconds": 397.542,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/dg/jobs/DG_8Classes__PU__seed42/metrics.json"
@@ -218,7 +218,7 @@
       "roc_auc_ovr_std": 0.05887986557020018,
       "pseudo_label_accuracy_mean": 0.42028329927915375,
       "pseudo_label_macro_f1_mean": 0.45453496461151666,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.0,
       "rms_ref": null,
       "elapsed_seconds": 302.206,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/da/jobs/DA_SSDA10__CWRU_12k__seed42/metrics.json"
@@ -240,7 +240,7 @@
       "roc_auc_ovr_std": 0.09839295332901926,
       "pseudo_label_accuracy_mean": 0.4198775631359901,
       "pseudo_label_macro_f1_mean": 0.3889315806268012,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.0,
       "rms_ref": null,
       "elapsed_seconds": 100.828,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/da/jobs/DA_SSDA10__CWRU_48k__seed42/metrics.json"
@@ -262,7 +262,7 @@
       "roc_auc_ovr_std": 0.1287818103417161,
       "pseudo_label_accuracy_mean": 0.7250041450031021,
       "pseudo_label_macro_f1_mean": 0.6807603411261548,
-      "out_of_target_rate_mean": null,
+      "out_of_target_rate_mean": 0.0,
       "rms_ref": null,
       "elapsed_seconds": 1700.918,
       "metrics_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/da/jobs/DA_SSDA10__PU__seed42/metrics.json"
