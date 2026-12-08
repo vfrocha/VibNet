@@ -1,0 +1,24 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_NestedCV__UOEMD__seed42",
+  "protocol": "TL_BASELINES_NESTED_CV",
+  "baseline_preset": "nested_cv_macro_f1",
+  "rms_norm_applied": false,
+  "target": "UOEMD",
+  "seed": 42,
+  "completed_models": [
+    "RandomForest_Tuned",
+    "SVM_Tuned",
+    "LightGBM_Tuned",
+    "TabNet_Scratch_Tuned"
+  ],
+  "all_4_models_completed": true,
+  "models_macro_f1": {
+    "RandomForest_Tuned": 0.8688310975950895,
+    "SVM_Tuned": 0.7700186721508016,
+    "LightGBM_Tuned": 0.8506495809904716,
+    "TabNet_Scratch_Tuned": 0.6463669664168552
+  },
+  "elapsed_seconds": 5132.325,
+  "timestamp_utc": "2026-12-07T21:19:27.751559+00:00"
+}
