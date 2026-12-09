@@ -1,0 +1,146 @@
+# Declarative configuration for the VibNet-1D Time-Domain Experimental Benchmark
+# (`configs/time_domain/benchmark_1d.yaml`).
+# 100% paired with TabVibNet LOCO folds (33 total folds across 5 TL targets),
+# SSDA 10/90 recording splits, DG 8-class zero-shot evaluation, and canonical seeds.
+
+experiment_id: "vibnet_1d_time_benchmark"
+experiment_family: "time_domain"
+protocol: "LOCO"
+seeds:
+  - 42
+  - 123
+  - 2026
+
+output_dir: "results/time_domain/benchmark_1d"
+cache_dir: "results/time_domain/pretrain_cache"
+
+data:
+  target_len: 6144
+  supported_target_lengths:
+    - 2048
+    - 4096
+    - 6144
+  cwru48k_rms_policy: "external_cwru12k_train_normal"
+  cap_ims_pretrain: 1000
+  val_fraction_sources: 0.20
+  sources_pool:
+    - "UORED"
+    - "HUST"
+    - "MFPT"
+    - "IMS"
+    - "Mechanical_Gear"
+    - "Electric_Motor"
+  healthy_class_by_source:
+    UORED: "Class_Normal"
+    HUST: "Class_Normal"
+    MFPT: "Class_23"
+    IMS: "Class_6"
+    Mechanical_Gear: "Class_Healthy"
+    Electric_Motor: "Class_Healthy"
+  supervised_bearing_sources:
+    - "HUST"
+    - "UORED"
+    - "MFPT"
+  dg_da_targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+  tl_targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+    - "HUST_Gearbox"
+    - "UOEMD"
+  target_loco_grouping:
+    CWRU_12k: "native_condition"
+    CWRU_48k: "by_severity"
+    PU: "native_condition"
+    HUST_Gearbox: "by_speed"
+    UOEMD: "native_condition"
+
+training:
+  latent_dim: 256
+  batch_size: 64
+  pretrain_epochs: 30
+  finetune_epochs: 30
+  linear_probe_epochs: 25
+  scratch_epochs: 30
+  dg_epochs: 30
+  da_intermediate_epochs: 30
+  ssda_epochs: 30
+  lr_pretrain: 0.001
+  lr_finetune: 0.0005
+  lr_linear_probe: 0.001
+  lr_scratch: 0.001
+  weight_decay: 0.0001
+  dropout: 0.2
+  mae_block_size: 64
+  mae_mask_ratio: 0.5
+  contrastive_temperature: 0.2
+  ssda_labeled_fraction: 0.10
+  ssda_min_recordings_per_class: 1
+
+wave1:
+  description: "Wave 1: TL sweep (Scratch & Multi-Head LP/FT) across architectures, normalizations, and resamplings over 33 LOCO folds."
+  default_seeds:
+    - 42
+  architectures:
+    - "resnet18_1d"
+    - "wdcnn_resnet1d"
+    - "multiscale_resnet1d"
+    - "cnn1d_bigru"
+  norm_modes:
+    - "detrended_rms"
+    - "window_zscore"
+    - "dual_channel"
+  resample_modes:
+    - "poly"
+    - "uniform"
+  modes:
+    - "scratch"
+    - "multihead_lp"
+    - "multihead_ft"
+
+wave2:
+  description: "Wave 2: Full DG zero-shot, SSDA 10/90 (centroid pseudo-labels via .encode), and TL (LP/FT) comparing mae_1d, contrastive_1d, and multihead_sup."
+  default_seeds:
+    - 42
+  architectures:
+    - "resnet18_1d"
+    - "wdcnn_resnet1d"
+    - "multiscale_resnet1d"
+    - "cnn1d_bigru"
+  norm_mode: "dual_channel"
+  resample_mode: "poly"
+  pretrain_modes:
+    - "mae_1d"
+    - "contrastive_1d"
+    - "multihead_sup"
+  protocols:
+    - "dg"
+    - "ssda"
+    - "tl_lp"
+    - "tl_ft"
+
+wave3:
+  description: "Wave 3: Multi-seed (42, 123, 2026) execution exporting TabVibNet-compatible fold_level_results.csv for scripts/run_statistical_tests.py."
+  default_seeds:
+    - 42
+    - 123
+    - 2026
+  architectures:
+    - "resnet18_1d"
+    - "wdcnn_resnet1d"
+    - "multiscale_resnet1d"
+    - "cnn1d_bigru"
+  norm_mode: "dual_channel"
+  resample_mode: "poly"
+  pretrain_modes:
+    - "mae_1d"
+    - "contrastive_1d"
+    - "multihead_sup"
+  protocols:
+    - "dg"
+    - "ssda"
+    - "tl_lp"
+    - "tl_ft"
