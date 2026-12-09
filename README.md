@@ -115,7 +115,7 @@ python -m pip install -e .
 
 ### 3. External Storage Configuration (Optional)
 
-By default, data and outputs resolve under `<repo_root>/data/` and `<repo_root>/results/` (both git-ignored). You can override any directory via environment variables defined in [`src/config.py`](src/config.py):
+By default, data and outputs resolve under `<repo_root>/data/` and `<repo_root>/results/`. Both `data/*` and `results/*` are git-ignored by default, except for the lightweight official paper result tables (`.csv`, `.xlsx`, `.json`, `.md`) versioned under `results/da_dg_tl_matrix/run_paper_v2_*/` for reproducibility and data availability. You can override any directory via environment variables defined in [`src/config.py`](src/config.py):
 
 ```bash
 export VIBNET_RAW_DIR="/path/to/vibnet/raw"
@@ -206,6 +206,23 @@ python experiments/tabvibnet/run_contrastive_tl.py
 python experiments/tabvibnet/run_variants_and_balance.py --stage balance --dry-run
 python experiments/tabvibnet/run_variants_and_balance.py --stage balance
 ```
+
+---
+
+## Paper Result Tables
+
+For transparency and *Data Availability*, the lightweight official paper result tables, job manifests, and summary reports (`.csv`, `.xlsx`, `.json`, `.md`) are versioned in the repository (while heavy model checkpoints `.pt`/`.zip`/`.npz` and raw `.log` files remain git-ignored):
+
+- **TabVibNet Main Paper Protocol (`All6_SMOTE` — Pretraining, DG, SSDA, LOCO TL):**
+  - Summary tables: [`paper_v2_summary.csv`](results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/paper_v2_summary.csv) | [`paper_v2_summary.json`](results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/paper_v2_summary.json)
+  - Formatted workbook & Markdown summary: [`relatorio_paper_v2_all6_smote.xlsx`](results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/relatorio_paper_v2_all6_smote.xlsx) | [`resumo_paper_v2.md`](results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/resumo_paper_v2.md)
+  - Run provenance: [`run_metadata_paper_v2.json`](results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/run_metadata_paper_v2.json)
+- **Default-Hyperparameter LOCO Baselines (`RandomForest`, `SVM`, `LightGBM`, `TabNet Scratch`):**
+  - Summary tables: [`baselines_default_summary.csv`](results/da_dg_tl_matrix/run_paper_v2_baselines_default/baselines_default_summary.csv) | [`baselines_default_summary.json`](results/da_dg_tl_matrix/run_paper_v2_baselines_default/baselines_default_summary.json)
+  - Baseline vs. TL comparison: [`comparativo_baselines_fixos_vs_default_vs_tl.csv`](results/da_dg_tl_matrix/run_paper_v2_baselines_default/comparativo_baselines_fixos_vs_default_vs_tl.csv) | [`comparativo_baselines_fixos_vs_default_vs_tl.xlsx`](results/da_dg_tl_matrix/run_paper_v2_baselines_default/comparativo_baselines_fixos_vs_default_vs_tl.xlsx)
+  - Run provenance: [`run_metadata_baselines_default.json`](results/da_dg_tl_matrix/run_paper_v2_baselines_default/run_metadata_baselines_default.json)
+- **Consolidated TabVibNet Summary:**
+  - [`docs/results/tabvibnet_summary.md`](docs/results/tabvibnet_summary.md)
 
 ---
 

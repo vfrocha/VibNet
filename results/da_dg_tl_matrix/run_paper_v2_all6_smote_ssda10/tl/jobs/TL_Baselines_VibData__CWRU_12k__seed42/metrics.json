@@ -1,0 +1,384 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_VibData__CWRU_12k__seed42",
+  "protocol": "TL_BASELINES",
+  "rms_norm_applied": false,
+  "preprocessing_scope": "vibdata_default_only_no_vibnet_rms",
+  "target": "CWRU_12k",
+  "target_native_classes": [
+    "Class_0",
+    "Class_1",
+    "Class_2",
+    "Class_3"
+  ],
+  "loco_grouping_mode": "native_condition",
+  "seed": 42,
+  "elapsed_seconds": 162.242,
+  "models": {
+    "RandomForest_VibData": {
+      "summary": {
+        "n_folds": 4,
+        "accuracy_mean": 0.89234375,
+        "accuracy_std": 0.0720129450710947,
+        "balanced_accuracy_mean": 0.9094115497076023,
+        "balanced_accuracy_std": 0.06016726619380718,
+        "macro_f1_mean": 0.910209084083804,
+        "macro_f1_std": 0.05922905965777959,
+        "roc_auc_ovr_mean": 0.97996652757457,
+        "roc_auc_ovr_std": 0.016377891304482306,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 2520,
+        "out_of_target_prediction_rate": 0.0
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.835,
+          "balanced_accuracy": 0.8668859649122806,
+          "macro_f1": 0.8672148755719228,
+          "macro_f1_including_phantom_classes": 0.8672148755719228,
+          "roc_auc_ovr": 0.9613558922713288,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 600,
+          "test_condition": "Load_0HP"
+        },
+        {
+          "accuracy": 0.9234375,
+          "balanced_accuracy": 0.9332602339181286,
+          "macro_f1": 0.9330497616977267,
+          "macro_f1_including_phantom_classes": 0.9330497616977267,
+          "roc_auc_ovr": 0.9920897692601067,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_1HP"
+        },
+        {
+          "accuracy": 0.9953125,
+          "balanced_accuracy": 0.9959795321637427,
+          "macro_f1": 0.9959794592647995,
+          "macro_f1_including_phantom_classes": 0.9959794592647995,
+          "roc_auc_ovr": 0.9999220378845665,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_2HP"
+        },
+        {
+          "accuracy": 0.815625,
+          "balanced_accuracy": 0.8415204678362572,
+          "macro_f1": 0.8445922398007675,
+          "macro_f1_including_phantom_classes": 0.8445922398007675,
+          "roc_auc_ovr": 0.9664984108822782,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_3HP"
+        }
+      ]
+    },
+    "SVM_VibData": {
+      "summary": {
+        "n_folds": 4,
+        "accuracy_mean": 0.8805468750000001,
+        "accuracy_std": 0.07390488734208905,
+        "balanced_accuracy_mean": 0.9005482456140351,
+        "balanced_accuracy_std": 0.0574031164830543,
+        "macro_f1_mean": 0.8988916606340001,
+        "macro_f1_std": 0.05988747539814548,
+        "roc_auc_ovr_mean": 0.9602928775153095,
+        "roc_auc_ovr_std": 0.03509921829167996,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 2520,
+        "out_of_target_prediction_rate": 0.0
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.755,
+          "balanced_accuracy": 0.8038011695906433,
+          "macro_f1": 0.7975500296860266,
+          "macro_f1_including_phantom_classes": 0.7975500296860266,
+          "roc_auc_ovr": 0.9021148739056313,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 600,
+          "test_condition": "Load_0HP"
+        },
+        {
+          "accuracy": 0.915625,
+          "balanced_accuracy": 0.9263888888888889,
+          "macro_f1": 0.9260884358214058,
+          "macro_f1_including_phantom_classes": 0.9260884358214058,
+          "roc_auc_ovr": 0.9692925883549453,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_1HP"
+        },
+        {
+          "accuracy": 0.9453125,
+          "balanced_accuracy": 0.9538742690058479,
+          "macro_f1": 0.9531034916046293,
+          "macro_f1_including_phantom_classes": 0.9531034916046293,
+          "roc_auc_ovr": 0.9961268751589117,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_2HP"
+        },
+        {
+          "accuracy": 0.90625,
+          "balanced_accuracy": 0.9181286549707602,
+          "macro_f1": 0.9188246854239388,
+          "macro_f1_including_phantom_classes": 0.9188246854239388,
+          "roc_auc_ovr": 0.9736371726417493,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_3HP"
+        }
+      ]
+    },
+    "LightGBM_VibData": {
+      "summary": {
+        "n_folds": 4,
+        "accuracy_mean": 0.9109635416666667,
+        "accuracy_std": 0.05770050032391581,
+        "balanced_accuracy_mean": 0.9254751461988304,
+        "balanced_accuracy_std": 0.04588304487200974,
+        "macro_f1_mean": 0.9257661234859372,
+        "macro_f1_std": 0.0458979533211355,
+        "roc_auc_ovr_mean": 0.9813498272771153,
+        "roc_auc_ovr_std": 0.017058463537091305,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 2520,
+        "out_of_target_prediction_rate": 0.0
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.8266666666666667,
+          "balanced_accuracy": 0.8609649122807017,
+          "macro_f1": 0.861132719553082,
+          "macro_f1_including_phantom_classes": 0.861132719553082,
+          "roc_auc_ovr": 0.9566799790804926,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 600,
+          "test_condition": "Load_0HP"
+        },
+        {
+          "accuracy": 0.9359375,
+          "balanced_accuracy": 0.9443713450292398,
+          "macro_f1": 0.944461368780017,
+          "macro_f1_including_phantom_classes": 0.944461368780017,
+          "roc_auc_ovr": 0.9955554919908466,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_1HP"
+        },
+        {
+          "accuracy": 0.984375,
+          "balanced_accuracy": 0.9861111111111112,
+          "macro_f1": 0.9864468864468865,
+          "macro_f1_including_phantom_classes": 0.9864468864468865,
+          "roc_auc_ovr": 0.9988051106025935,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_2HP"
+        },
+        {
+          "accuracy": 0.896875,
+          "balanced_accuracy": 0.910453216374269,
+          "macro_f1": 0.9110235191637631,
+          "macro_f1_including_phantom_classes": 0.9110235191637631,
+          "roc_auc_ovr": 0.9743587274345282,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_3HP"
+        }
+      ]
+    },
+    "TabNet_Scratch_VibData": {
+      "summary": {
+        "n_folds": 4,
+        "accuracy_mean": 0.798828125,
+        "accuracy_std": 0.06573070913239014,
+        "balanced_accuracy_mean": 0.8319078947368421,
+        "balanced_accuracy_std": 0.05059970086396758,
+        "macro_f1_mean": 0.8311943004263287,
+        "macro_f1_std": 0.05030640314198532,
+        "roc_auc_ovr_mean": 0.9439434916936208,
+        "roc_auc_ovr_std": 0.030897494492204088,
+        "roc_auc_valid_folds": 4,
+        "out_of_target_prediction_count": 0,
+        "n_test_samples": 2520,
+        "out_of_target_prediction_rate": 0.0
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.7,
+          "balanced_accuracy": 0.7595029239766081,
+          "macro_f1": 0.7585350127493122,
+          "macro_f1_including_phantom_classes": 0.7585350127493122,
+          "roc_auc_ovr": 0.8970082345090369,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 600,
+          "test_condition": "Load_0HP"
+        },
+        {
+          "accuracy": 0.834375,
+          "balanced_accuracy": 0.8567982456140352,
+          "macro_f1": 0.8561937609219645,
+          "macro_f1_including_phantom_classes": 0.8561937609219645,
+          "roc_auc_ovr": 0.9574976798881261,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_1HP"
+        },
+        {
+          "accuracy": 0.8765625,
+          "balanced_accuracy": 0.8959795321637427,
+          "macro_f1": 0.8942852768786633,
+          "macro_f1_including_phantom_classes": 0.8942852768786633,
+          "roc_auc_ovr": 0.9815485952199339,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_2HP"
+        },
+        {
+          "accuracy": 0.784375,
+          "balanced_accuracy": 0.8153508771929825,
+          "macro_f1": 0.8157631511553747,
+          "macro_f1_including_phantom_classes": 0.8157631511553747,
+          "roc_auc_ovr": 0.9397194571573863,
+          "roc_auc_valid": true,
+          "target_present_classes": [
+            "Class_0",
+            "Class_1",
+            "Class_2",
+            "Class_3"
+          ],
+          "out_of_target_prediction_count": 0,
+          "out_of_target_prediction_rate": 0.0,
+          "n_test_samples": 640,
+          "test_condition": "Load_3HP"
+        }
+      ]
+    }
+  },
+  "timestamp_utc": "2026-12-03T23:30:09.221007+00:00"
+}

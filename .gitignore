@@ -1,11 +1,38 @@
 # Datasets and raw/processed signals (never commit)
 data/*
 
-# Experiment outputs, logs, and saved checkpoints
+# Experiment outputs, logs, and saved checkpoints (ignored by default)
 results/*
+!results/da_dg_tl_matrix/
+results/da_dg_tl_matrix/*
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/
+
+# Allow only official paper tables/metrics (.csv, .xlsx, .json, .md) in the two official runs
+results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**/
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**/*.csv
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**/*.xlsx
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**/*.json
+!results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/**/*.md
+
+results/da_dg_tl_matrix/run_paper_v2_baselines_default/**
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.csv
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.xlsx
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.json
+!results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.md
+
+# Ensure curated documentation results remain tracked
+!docs/results/
+!docs/results/**/*.csv
+!docs/results/**/*.xlsx
+!docs/results/**/*.json
+!docs/results/**/*.md
+
 weights/*
 
-# Heavy numerical arrays, model weights, and job logs
+# Heavy numerical arrays, model weights, checkpoints, and job logs (never track)
 *.npy
 *.npz
 *.pth
@@ -13,6 +40,7 @@ weights/*
 *.h5
 *.out
 *.log
+results/**/*.zip
 
 # Virtual environments
 .venv/

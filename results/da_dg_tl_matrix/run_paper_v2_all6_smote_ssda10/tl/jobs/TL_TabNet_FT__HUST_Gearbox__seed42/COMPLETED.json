@@ -1,0 +1,14 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_TabNet_FT__HUST_Gearbox__seed42",
+  "protocol": "TL",
+  "model_name": "TabNet_TL_FullFineTuning",
+  "target": "HUST_Gearbox",
+  "seed": 42,
+  "macro_f1_mean": 0.760884531431274,
+  "accuracy_mean": 0.7866666666666667,
+  "balanced_accuracy_mean": 0.7866666666666666,
+  "roc_auc_ovr_mean": 0.9402444444444445,
+  "elapsed_seconds": 234.375,
+  "timestamp_utc": "2026-12-03T23:09:03.980378+00:00"
+}

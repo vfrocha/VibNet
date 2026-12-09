@@ -1,0 +1,13 @@
+{
+  "status": "COMPLETED",
+  "job_id": "DG_8Classes__CWRU_48k__seed42",
+  "protocol": "DG",
+  "target": "CWRU_48k",
+  "seed": 42,
+  "macro_f1_mean": 0.0030864197530864196,
+  "accuracy_mean": 0.001718213058419244,
+  "balanced_accuracy_mean": 0.001587301587301587,
+  "roc_auc_ovr_mean": 0.497594114421017,
+  "elapsed_seconds": 28.519,
+  "timestamp_utc": "2026-12-03T21:46:24.640799+00:00"
+}

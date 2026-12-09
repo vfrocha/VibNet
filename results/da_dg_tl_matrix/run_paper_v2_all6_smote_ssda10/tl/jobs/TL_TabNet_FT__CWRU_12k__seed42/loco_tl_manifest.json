@@ -1,0 +1,94 @@
+[
+  {
+    "fold_index": 0,
+    "test_condition": "Load_0HP",
+    "n_train_windows": 1920,
+    "n_test_windows": 600,
+    "rms_ref": 0.0667453532622136,
+    "rms_mode": "target_loco_train_normal_only",
+    "n_rms_reference_windows": 240,
+    "finetune_info": {
+      "n_train_before_trim": 1920,
+      "n_train_after_trim": 1920,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.1418522596359253,
+      "encoder_param_max_abs_diff": 847.7782592773438,
+      "head_param_max_abs_diff": 0.6229928731918335,
+      "head_out_features": 4
+    }
+  },
+  {
+    "fold_index": 1,
+    "test_condition": "Load_1HP",
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06874756116250141,
+    "rms_mode": "target_loco_train_normal_only",
+    "n_rms_reference_windows": 200,
+    "finetune_info": {
+      "n_train_before_trim": 1880,
+      "n_train_after_trim": 1880,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.6168634295463562,
+      "encoder_param_max_abs_diff": 854.0374755859375,
+      "head_param_max_abs_diff": 0.538989782333374,
+      "head_out_features": 4
+    }
+  },
+  {
+    "fold_index": 2,
+    "test_condition": "Load_2HP",
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06958437064848438,
+    "rms_mode": "target_loco_train_normal_only",
+    "n_rms_reference_windows": 200,
+    "finetune_info": {
+      "n_train_before_trim": 1880,
+      "n_train_after_trim": 1880,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.027797220274806023,
+      "encoder_param_max_abs_diff": 1245.98193359375,
+      "head_param_max_abs_diff": 0.7629384398460388,
+      "head_out_features": 4
+    }
+  },
+  {
+    "fold_index": 3,
+    "test_condition": "Load_3HP",
+    "n_train_windows": 1880,
+    "n_test_windows": 640,
+    "rms_ref": 0.06724286893865018,
+    "rms_mode": "target_loco_train_normal_only",
+    "n_rms_reference_windows": 200,
+    "finetune_info": {
+      "n_train_before_trim": 1880,
+      "n_train_after_trim": 1880,
+      "trimmed_single_remainder": false,
+      "batch_size": 64,
+      "max_epochs": 40,
+      "lr": 0.01,
+      "lambda_sparse": 0.001,
+      "clip_value": 1.0,
+      "last_batch_loss": 0.441129595041275,
+      "encoder_param_max_abs_diff": 765.4208374023438,
+      "head_param_max_abs_diff": 0.6001536846160889,
+      "head_out_features": 4
+    }
+  }
+]

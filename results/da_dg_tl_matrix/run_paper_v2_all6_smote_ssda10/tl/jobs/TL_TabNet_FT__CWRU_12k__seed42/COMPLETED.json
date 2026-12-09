@@ -1,0 +1,14 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_TabNet_FT__CWRU_12k__seed42",
+  "protocol": "TL",
+  "model_name": "TabNet_TL_FullFineTuning",
+  "target": "CWRU_12k",
+  "seed": 42,
+  "macro_f1_mean": 0.8573616094954671,
+  "accuracy_mean": 0.8315104166666666,
+  "balanced_accuracy_mean": 0.8592470760233919,
+  "roc_auc_ovr_mean": 0.9480615523708972,
+  "elapsed_seconds": 302.868,
+  "timestamp_utc": "2026-12-03T22:33:25.270978+00:00"
+}

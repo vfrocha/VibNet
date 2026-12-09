@@ -1,0 +1,226 @@
+{
+  "status": "COMPLETED",
+  "job_id": "DA_SSDA10__PU__seed42",
+  "protocol": "DA",
+  "da_mode": "ssda_10_90_pure_euclidean_ft",
+  "source_pool": "All6_SMOTE",
+  "supervised_sources": [
+    "HUST",
+    "MFPT",
+    "UORED"
+  ],
+  "target": "PU",
+  "loco_grouping_mode": "native_condition",
+  "seed": 42,
+  "num_classes": 5,
+  "classes": [
+    "Healthy",
+    "Ball",
+    "Inner Race",
+    "Outer Race",
+    "Inner & Outer Race"
+  ],
+  "source_smote_audit": {
+    "applied": true,
+    "k_neighbors": 5,
+    "counts_before": {
+      "0": 260,
+      "1": 160,
+      "2": 138,
+      "3": 153,
+      "4": 120
+    },
+    "counts_after": {
+      "0": 260,
+      "1": 260,
+      "2": 260,
+      "3": 260,
+      "4": 260
+    },
+    "n_before": 831,
+    "n_after": 1300
+  },
+  "shared_pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/pretrain/tabnet_pretrainer_All6_SMOTE_seed42.zip",
+  "da_intermediate_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/da/da_5class_intermediate_seed42.zip",
+  "pseudo_label_audit": {
+    "metric_name": "pure_euclidean_no_l2_norm",
+    "n_folds": 4,
+    "accuracy_mean": 0.7250041450031021,
+    "accuracy_std": 0.06187913207534893,
+    "macro_f1_mean": 0.6807603411261548,
+    "macro_f1_std": 0.04230414711945321,
+    "per_fold": [
+      {
+        "n_unlabeled_samples": 4364,
+        "pseudo_label_accuracy": 0.785288725939505,
+        "pseudo_label_macro_f1": 0.7138109381129628,
+        "pseudo_label_balanced_accuracy": 0.6724698392814398,
+        "true_counts_by_class": {
+          "0": 1295,
+          "3": 2572,
+          "4": 497
+        },
+        "pseudo_counts_by_class": {
+          "0": 1282,
+          "3": 2887,
+          "4": 195
+        },
+        "fold_index": 0,
+        "test_condition": "C1_1500rpm_0.7Nm_1000N"
+      },
+      {
+        "n_unlabeled_samples": 4373,
+        "pseudo_label_accuracy": 0.770866681911731,
+        "pseudo_label_macro_f1": 0.7148340140522423,
+        "pseudo_label_balanced_accuracy": 0.6953103479419269,
+        "true_counts_by_class": {
+          "0": 1295,
+          "3": 2565,
+          "4": 513
+        },
+        "pseudo_counts_by_class": {
+          "0": 1765,
+          "3": 2400,
+          "4": 208
+        },
+        "fold_index": 1,
+        "test_condition": "C2_900rpm_0.7Nm_1000N"
+      },
+      {
+        "n_unlabeled_samples": 4368,
+        "pseudo_label_accuracy": 0.627518315018315,
+        "pseudo_label_macro_f1": 0.6107813659684392,
+        "pseudo_label_balanced_accuracy": 0.689683350139059,
+        "true_counts_by_class": {
+          "0": 1294,
+          "3": 2573,
+          "4": 501
+        },
+        "pseudo_counts_by_class": {
+          "0": 1957,
+          "3": 1573,
+          "4": 838
+        },
+        "fold_index": 2,
+        "test_condition": "C3_1500rpm_0.1Nm_1000N"
+      },
+      {
+        "n_unlabeled_samples": 4375,
+        "pseudo_label_accuracy": 0.7163428571428572,
+        "pseudo_label_macro_f1": 0.6836150463709746,
+        "pseudo_label_balanced_accuracy": 0.743193816014624,
+        "true_counts_by_class": {
+          "0": 1296,
+          "3": 2570,
+          "4": 509
+        },
+        "pseudo_counts_by_class": {
+          "0": 1693,
+          "3": 1882,
+          "4": 800
+        },
+        "fold_index": 3,
+        "test_condition": "C4_1500rpm_0.7Nm_400N"
+      }
+    ]
+  },
+  "elapsed_seconds": 1700.918,
+  "summary": {
+    "n_folds": 4,
+    "accuracy_mean": 0.7281195454125347,
+    "accuracy_std": 0.11812714495656579,
+    "balanced_accuracy_mean": 0.7185952810826247,
+    "balanced_accuracy_std": 0.1650335511486142,
+    "macro_f1_mean": 0.6733395453501905,
+    "macro_f1_std": 0.16469866569058753,
+    "roc_auc_ovr_mean": 0.8669199762977416,
+    "roc_auc_ovr_std": 0.1287818103417161,
+    "roc_auc_valid_folds": 4,
+    "out_of_target_prediction_count": 0,
+    "n_test_samples": 6476,
+    "out_of_target_prediction_rate": 0.0
+  },
+  "per_fold": [
+    {
+      "accuracy": 0.892572130141191,
+      "balanced_accuracy": 0.8744076896199537,
+      "macro_f1": 0.8725323691866443,
+      "macro_f1_including_phantom_classes": 0.8725323691866443,
+      "roc_auc_ovr": 0.9793438745948907,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Outer Race",
+        "Inner & Outer Race"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 1629,
+      "fold_index": 0,
+      "test_condition": "C1_1500rpm_0.7Nm_1000N",
+      "pseudo_label_accuracy": 0.785288725939505,
+      "pseudo_label_macro_f1": 0.7138109381129628
+    },
+    {
+      "accuracy": 0.5601736972704715,
+      "balanced_accuracy": 0.44109127873296244,
+      "macro_f1": 0.4151472110118403,
+      "macro_f1_including_phantom_classes": 0.4151472110118403,
+      "roc_auc_ovr": 0.6481627233565308,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Outer Race",
+        "Inner & Outer Race"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 1612,
+      "fold_index": 1,
+      "test_condition": "C2_900rpm_0.7Nm_1000N",
+      "pseudo_label_accuracy": 0.770866681911731,
+      "pseudo_label_macro_f1": 0.7148340140522423
+    },
+    {
+      "accuracy": 0.7131400370141888,
+      "balanced_accuracy": 0.7681740454976884,
+      "macro_f1": 0.6883295069726781,
+      "macro_f1_including_phantom_classes": 0.6883295069726781,
+      "roc_auc_ovr": 0.910294847812966,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Outer Race",
+        "Inner & Outer Race"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 1621,
+      "fold_index": 2,
+      "test_condition": "C3_1500rpm_0.1Nm_1000N",
+      "pseudo_label_accuracy": 0.627518315018315,
+      "pseudo_label_macro_f1": 0.6107813659684392
+    },
+    {
+      "accuracy": 0.7465923172242875,
+      "balanced_accuracy": 0.7907081104798946,
+      "macro_f1": 0.7173490942295992,
+      "macro_f1_including_phantom_classes": 0.7173490942295992,
+      "roc_auc_ovr": 0.9298784594265791,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Outer Race",
+        "Inner & Outer Race"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 1614,
+      "fold_index": 3,
+      "test_condition": "C4_1500rpm_0.7Nm_400N",
+      "pseudo_label_accuracy": 0.7163428571428572,
+      "pseudo_label_macro_f1": 0.6836150463709746
+    }
+  ],
+  "timestamp_utc": "2026-12-03T22:28:22.324323+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_Baselines_Default__CWRU_12k__seed42",
+  "protocol": "TL_BASELINES_DEFAULT",
+  "baseline_preset": "library_defaults",
+  "rms_norm_applied": false,
+  "target": "CWRU_12k",
+  "seed": 42,
+  "models_macro_f1": {
+    "RandomForest_Default": 0.9088861357418122,
+    "SVM_Default": 0.8678727984641683,
+    "LightGBM_Default": 0.9034302289759276,
+    "TabNet_Scratch_Default": 0.8567356721283894
+  },
+  "elapsed_seconds": 102.728,
+  "timestamp_utc": "2026-12-07T16:31:52.326484+00:00"
+}

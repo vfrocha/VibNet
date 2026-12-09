@@ -1,0 +1,90 @@
+{
+  "status": "COMPLETED",
+  "job_id": "TL_TabNet_FT__CWRU_48k__seed42",
+  "protocol": "TL",
+  "model_name": "TabNet_TL_FullFineTuning",
+  "source_pool": "All6_SMOTE",
+  "target": "CWRU_48k",
+  "target_native_classes": [
+    "Class_1",
+    "Class_2",
+    "Class_3"
+  ],
+  "loco_grouping_mode": "by_severity",
+  "seed": 42,
+  "base_model_path": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/tl/base_models/tl_base_CWRU_48k_seed42.pt",
+  "shared_pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/pretrain/tabnet_pretrainer_All6_SMOTE_seed42.zip",
+  "elapsed_seconds": 115.169,
+  "summary": {
+    "n_folds": 3,
+    "accuracy_mean": 0.11194120884842534,
+    "accuracy_std": 0.06810279988506719,
+    "balanced_accuracy_mean": 0.10654761904761904,
+    "balanced_accuracy_std": 0.06329893743160121,
+    "macro_f1_mean": 0.08526441300693899,
+    "macro_f1_std": 0.047198492612866134,
+    "roc_auc_ovr_mean": 0.27544015935554184,
+    "roc_auc_ovr_std": 0.02742146550408487,
+    "roc_auc_valid_folds": 3,
+    "out_of_target_prediction_count": 0,
+    "n_test_samples": 602,
+    "out_of_target_prediction_rate": 0.0
+  },
+  "per_fold": [
+    {
+      "accuracy": 0.01904761904761905,
+      "balanced_accuracy": 0.019047619047619046,
+      "macro_f1": 0.018518518518518517,
+      "macro_f1_including_phantom_classes": 0.018518518518518517,
+      "roc_auc_ovr": 0.2753401360544217,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Class_1",
+        "Class_2",
+        "Class_3"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 210,
+      "fold_index": 0,
+      "test_condition": "Sev_0.007"
+    },
+    {
+      "accuracy": 0.18041237113402062,
+      "balanced_accuracy": 0.16666666666666666,
+      "macro_f1": 0.1181028192371476,
+      "macro_f1_including_phantom_classes": 0.1181028192371476,
+      "roc_auc_ovr": 0.30907435853672416,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Class_1",
+        "Class_2",
+        "Class_3"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 194,
+      "fold_index": 1,
+      "test_condition": "Sev_0.014"
+    },
+    {
+      "accuracy": 0.13636363636363635,
+      "balanced_accuracy": 0.13392857142857142,
+      "macro_f1": 0.11917190126515083,
+      "macro_f1_including_phantom_classes": 0.11917190126515083,
+      "roc_auc_ovr": 0.24190598347547976,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Class_1",
+        "Class_2",
+        "Class_3"
+      ],
+      "out_of_target_prediction_count": 0,
+      "out_of_target_prediction_rate": 0.0,
+      "n_test_samples": 198,
+      "fold_index": 2,
+      "test_condition": "Sev_0.021"
+    }
+  ],
+  "timestamp_utc": "2026-12-03T22:35:20.440275+00:00"
+}

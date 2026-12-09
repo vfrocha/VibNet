@@ -1,0 +1,155 @@
+{
+  "status": "COMPLETED",
+  "job_id": "DG_8Classes__CWRU_12k__seed42",
+  "protocol": "DG",
+  "source_pool": "All6_SMOTE",
+  "supervised_sources": [
+    "HUST",
+    "MFPT",
+    "UORED"
+  ],
+  "target": "CWRU_12k",
+  "loco_grouping_mode": "native_condition",
+  "seed": 42,
+  "num_classes": 8,
+  "classes": [
+    "Healthy",
+    "Ball",
+    "Inner Race",
+    "Outer Race",
+    "Cage",
+    "Inner & Outer Race",
+    "Inner Race & Ball",
+    "Outer Race & Ball"
+  ],
+  "physical_unit_conversion": false,
+  "rms_ref_arithmetic_mean": 2.404548145118858,
+  "source_rms_refs_used": {
+    "HUST": 0.18219368904632213,
+    "UORED": 6.263681537661624,
+    "MFPT": 0.7677692086486276
+  },
+  "source_smote_audit": {
+    "applied": true,
+    "k_neighbors": 5,
+    "counts_before": {
+      "0": 272,
+      "1": 160,
+      "2": 138,
+      "3": 153,
+      "4": 70,
+      "5": 120,
+      "6": 100,
+      "7": 106
+    },
+    "counts_after": {
+      "0": 272,
+      "1": 272,
+      "2": 272,
+      "3": 272,
+      "4": 272,
+      "5": 272,
+      "6": 272,
+      "7": 272
+    },
+    "n_before": 1119,
+    "n_after": 2176
+  },
+  "shared_pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/pretrain/tabnet_pretrainer_All6_SMOTE_seed42.zip",
+  "dg_model_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_paper_v2_all6_smote_ssda10/dg/dg_8class_model_seed42.zip",
+  "elapsed_seconds": 55.902,
+  "summary": {
+    "n_folds": 4,
+    "accuracy_mean": 0.014114583333333335,
+    "accuracy_std": 0.018914426606539428,
+    "balanced_accuracy_mean": 0.02405427631578947,
+    "balanced_accuracy_std": 0.037105200277277345,
+    "macro_f1_mean": 0.012816752458139121,
+    "macro_f1_std": 0.01366075434541766,
+    "roc_auc_ovr_mean": 0.6339914172468193,
+    "roc_auc_ovr_std": 0.028660384252775152,
+    "roc_auc_valid_folds": 4,
+    "out_of_target_prediction_count": 1012,
+    "n_test_samples": 2520,
+    "out_of_target_prediction_rate": 0.4015873015873016
+  },
+  "per_fold": [
+    {
+      "accuracy": 0.0033333333333333335,
+      "balanced_accuracy": 0.002631578947368421,
+      "macro_f1": 0.004761904761904762,
+      "macro_f1_including_phantom_classes": 0.003174603174603175,
+      "roc_auc_ovr": 0.5852044188851193,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Ball",
+        "Inner Race",
+        "Outer Race"
+      ],
+      "out_of_target_prediction_count": 205,
+      "out_of_target_prediction_rate": 0.3416666666666667,
+      "n_test_samples": 600,
+      "fold_index": 0,
+      "test_condition": "Load_0HP"
+    },
+    {
+      "accuracy": 0.046875,
+      "balanced_accuracy": 0.08832236842105264,
+      "macro_f1": 0.03647695587994096,
+      "macro_f1_including_phantom_classes": 0.024317970586627307,
+      "roc_auc_ovr": 0.647504512243017,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Ball",
+        "Inner Race",
+        "Outer Race"
+      ],
+      "out_of_target_prediction_count": 246,
+      "out_of_target_prediction_rate": 0.384375,
+      "n_test_samples": 640,
+      "fold_index": 1,
+      "test_condition": "Load_1HP"
+    },
+    {
+      "accuracy": 0.003125,
+      "balanced_accuracy": 0.002631578947368421,
+      "macro_f1": 0.0049261083743842365,
+      "macro_f1_including_phantom_classes": 0.003284072249589491,
+      "roc_auc_ovr": 0.6445300794445352,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Ball",
+        "Inner Race",
+        "Outer Race"
+      ],
+      "out_of_target_prediction_count": 269,
+      "out_of_target_prediction_rate": 0.4203125,
+      "n_test_samples": 640,
+      "fold_index": 2,
+      "test_condition": "Load_2HP"
+    },
+    {
+      "accuracy": 0.003125,
+      "balanced_accuracy": 0.002631578947368421,
+      "macro_f1": 0.00510204081632653,
+      "macro_f1_including_phantom_classes": 0.004081632653061224,
+      "roc_auc_ovr": 0.6587266584146054,
+      "roc_auc_valid": true,
+      "target_present_classes": [
+        "Healthy",
+        "Ball",
+        "Inner Race",
+        "Outer Race"
+      ],
+      "out_of_target_prediction_count": 292,
+      "out_of_target_prediction_rate": 0.45625,
+      "n_test_samples": 640,
+      "fold_index": 3,
+      "test_condition": "Load_3HP"
+    }
+  ],
+  "timestamp_utc": "2026-12-03T21:45:56.121811+00:00"
+}

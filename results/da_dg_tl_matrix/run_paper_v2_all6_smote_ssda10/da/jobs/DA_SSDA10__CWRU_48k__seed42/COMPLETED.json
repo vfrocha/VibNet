@@ -1,0 +1,15 @@
+{
+  "status": "COMPLETED",
+  "job_id": "DA_SSDA10__CWRU_48k__seed42",
+  "protocol": "DA",
+  "target": "CWRU_48k",
+  "seed": 42,
+  "macro_f1_mean": 0.31551546112851825,
+  "accuracy_mean": 0.38863896698948247,
+  "balanced_accuracy_mean": 0.3968768371546149,
+  "roc_auc_ovr_mean": 0.4628680820963049,
+  "pseudo_label_accuracy_mean": 0.4198775631359901,
+  "pseudo_label_macro_f1_mean": 0.3889315806268012,
+  "elapsed_seconds": 100.828,
+  "timestamp_utc": "2026-12-03T22:00:01.405628+00:00"
+}
