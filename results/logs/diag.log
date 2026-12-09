@@ -1,1270 +1,0 @@
-nohup: ignoring input
-[   INFO   ] MusicExtractorSVM: no classifier models were configured by default
-================================================================================
-EXPERIMENTOS DE DETECÇÃO DE ANOMALIAS (ONE-CLASS CLASSIFICATION)
-================================================================================
-Regra: O modelo será treinado EXCLUSIVAMENTE com a classe Normal (0).
-
-############################################################
- DATASET: CWRU_12k | Fs: 12000Hz
-############################################################
-
-   --- Dobra de Teste: Load_0HP ---
-Carregando CWRU_12k | Condição: Load_0HP | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 12000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1920 [00:00<?, ?it/s]Treino:  55%|█████▌    | 1065/1920 [00:00<00:00, 10641.89it/s]Treino: 100%|██████████| 1920/1920 [00:00<00:00, 10761.15it/s]
-Teste:   0%|          | 0/600 [00:00<?, ?it/s]Teste: 100%|██████████| 600/600 [00:00<00:00, 10700.39it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 240 amostras
-      -> Teste (Saudável + Falhas): 600 amostras
-      -> [Fusion] Iniciando extração DUPLA para 240 amostras...
-         [Debug] Shape VibNet: (240, 16)
-         [Debug] Shape SignAI: (240, 125)
-      -> [Fusion] Shape final combinado: (240, 141)
-      -> [Fusion] Iniciando extração DUPLA para 600 amostras...
-         [Debug] Shape VibNet: (600, 16)
-         [Debug] Shape SignAI: (600, 125)
-      -> [Fusion] Shape final combinado: (600, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9655
-         [One-Class SVM] F1 (Anomaly): 0.9655
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9655
-         [AE (Percentil 99)] F1 (Anomaly): 0.9655
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9655
-
-   --- Dobra de Teste: Load_1HP ---
-Carregando CWRU_12k | Condição: Load_1HP | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 12000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1880 [00:00<?, ?it/s]Treino:  58%|█████▊    | 1093/1880 [00:00<00:00, 10922.09it/s]Treino: 100%|██████████| 1880/1880 [00:00<00:00, 10934.75it/s]
-Teste:   0%|          | 0/640 [00:00<?, ?it/s]Teste: 100%|██████████| 640/640 [00:00<00:00, 10805.93it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 200 amostras
-      -> Teste (Saudável + Falhas): 640 amostras
-      -> [Fusion] Iniciando extração DUPLA para 200 amostras...
-         [Debug] Shape VibNet: (200, 16)
-         [Debug] Shape SignAI: (200, 125)
-      -> [Fusion] Shape final combinado: (200, 141)
-      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
-         [Debug] Shape VibNet: (640, 16)
-         [Debug] Shape SignAI: (640, 125)
-      -> [Fusion] Shape final combinado: (640, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9333
-         [AE (Percentil 99)] F1 (Anomaly): 0.9589
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9333
-
-   --- Dobra de Teste: Load_2HP ---
-Carregando CWRU_12k | Condição: Load_2HP | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 12000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1880 [00:00<?, ?it/s]Treino:  73%|███████▎  | 1367/1880 [00:00<00:00, 13659.36it/s]Treino: 100%|██████████| 1880/1880 [00:00<00:00, 13664.43it/s]
-Teste:   0%|          | 0/640 [00:00<?, ?it/s]Teste: 100%|██████████| 640/640 [00:00<00:00, 12404.02it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 200 amostras
-      -> Teste (Saudável + Falhas): 640 amostras
-      -> [Fusion] Iniciando extração DUPLA para 200 amostras...
-         [Debug] Shape VibNet: (200, 16)
-         [Debug] Shape SignAI: (200, 125)
-      -> [Fusion] Shape final combinado: (200, 141)
-      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
-         [Debug] Shape VibNet: (640, 16)
-         [Debug] Shape SignAI: (640, 125)
-      -> [Fusion] Shape final combinado: (640, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9782
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9973
-         [AE (Percentil 99)] F1 (Anomaly): 0.9973
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9947
-
-   --- Dobra de Teste: Load_3HP ---
-Carregando CWRU_12k | Condição: Load_3HP | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 12000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1880 [00:00<?, ?it/s]Treino:  72%|███████▏  | 1357/1880 [00:00<00:00, 13569.56it/s]Treino: 100%|██████████| 1880/1880 [00:00<00:00, 13533.15it/s]
-Teste:   0%|          | 0/640 [00:00<?, ?it/s]Teste: 100%|██████████| 640/640 [00:00<00:00, 13071.97it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 200 amostras
-      -> Teste (Saudável + Falhas): 640 amostras
-      -> [Fusion] Iniciando extração DUPLA para 200 amostras...
-         [Debug] Shape VibNet: (200, 16)
-         [Debug] Shape SignAI: (200, 125)
-      -> [Fusion] Shape final combinado: (200, 141)
-      -> [Fusion] Iniciando extração DUPLA para 640 amostras...
-         [Debug] Shape VibNet: (640, 16)
-         [Debug] Shape SignAI: (640, 125)
-      -> [Fusion] Shape final combinado: (640, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9938
-         [One-Class SVM] F1 (Anomaly): 0.9333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9444
-         [AE (Percentil 99)] F1 (Anomaly): 0.9564
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9380
-
-############################################################
- DATASET: HUST_Gearbox | Fs: 25600Hz
-############################################################
-
-   --- Dobra de Teste: Cond_20_0 ---
-Carregando HUST_Gearbox | Condição: Cond_20_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino:   1%|          | 6/870 [00:00<00:14, 59.82it/s]Treino:   2%|▏         | 17/870 [00:00<00:10, 84.58it/s]Treino:   3%|▎         | 26/870 [00:00<00:10, 80.30it/s]Treino:   4%|▍         | 35/870 [00:00<00:12, 68.14it/s]Treino:   5%|▌         | 46/870 [00:00<00:10, 77.94it/s]Treino:   6%|▋         | 55/870 [00:00<00:12, 62.73it/s]Treino:   7%|▋         | 62/870 [00:00<00:12, 63.58it/s]Treino:   8%|▊         | 69/870 [00:01<00:12, 62.21it/s]Treino:   9%|▉         | 78/870 [00:01<00:11, 68.19it/s]Treino:  10%|█         | 88/870 [00:01<00:10, 74.83it/s]Treino:  11%|█▏        | 99/870 [00:01<00:09, 84.01it/s]Treino:  12%|█▏        | 108/870 [00:01<00:09, 83.75it/s]Treino:  14%|█▎        | 118/870 [00:01<00:08, 85.22it/s]Treino:  15%|█▍        | 129/870 [00:01<00:08, 86.74it/s]Treino:  16%|█▌        | 138/870 [00:01<00:09, 77.93it/s]Treino:  17%|█▋        | 146/870 [00:01<00:09, 76.23it/s]Treino:  18%|█▊        | 156/870 [00:02<00:08, 82.34it/s]Treino:  20%|█▉        | 171/870 [00:02<00:07, 93.61it/s]Treino:  21%|██        | 181/870 [00:02<00:08, 81.60it/s]Treino:  22%|██▏       | 190/870 [00:02<00:08, 80.04it/s]Treino:  23%|██▎       | 199/870 [00:02<00:08, 81.83it/s]Treino:  24%|██▍       | 208/870 [00:02<00:08, 80.98it/s]Treino:  25%|██▌       | 218/870 [00:02<00:07, 84.22it/s]Treino:  26%|██▌       | 227/870 [00:02<00:07, 83.76it/s]Treino:  27%|██▋       | 239/870 [00:02<00:06, 93.30it/s]Treino:  29%|██▉       | 251/870 [00:03<00:06, 100.56it/s]Treino:  30%|███       | 262/870 [00:03<00:08, 69.76it/s] Treino:  31%|███▏      | 272/870 [00:03<00:07, 75.29it/s]Treino:  33%|███▎      | 283/870 [00:03<00:07, 82.23it/s]Treino:  34%|███▎      | 293/870 [00:03<00:06, 84.07it/s]Treino:  35%|███▍      | 303/870 [00:03<00:07, 79.84it/s]Treino:  36%|███▌      | 312/870 [00:03<00:07, 71.72it/s]Treino:  37%|███▋      | 323/870 [00:04<00:06, 78.65it/s]Treino:  38%|███▊      | 334/870 [00:04<00:06, 85.02it/s]Treino:  40%|███▉      | 345/870 [00:04<00:05, 91.10it/s]Treino:  41%|████      | 355/870 [00:04<00:05, 90.02it/s]Treino:  42%|████▏     | 365/870 [00:04<00:07, 71.28it/s]Treino:  43%|████▎     | 373/870 [00:04<00:07, 63.20it/s]Treino:  44%|████▍     | 381/870 [00:04<00:07, 65.10it/s]Treino:  45%|████▍     | 389/870 [00:05<00:07, 65.73it/s]Treino:  46%|████▌     | 397/870 [00:05<00:06, 68.86it/s]Treino:  47%|████▋     | 408/870 [00:05<00:05, 79.11it/s]Treino:  48%|████▊     | 417/870 [00:05<00:05, 75.73it/s]Treino:  49%|████▉     | 426/870 [00:05<00:05, 79.33it/s]Treino:  50%|█████     | 435/870 [00:05<00:05, 74.29it/s]Treino:  51%|█████     | 443/870 [00:05<00:06, 64.63it/s]Treino:  52%|█████▏    | 450/870 [00:05<00:06, 64.97it/s]Treino:  53%|█████▎    | 461/870 [00:05<00:05, 75.82it/s]Treino:  54%|█████▍    | 471/870 [00:06<00:04, 79.94it/s]Treino:  55%|█████▌    | 480/870 [00:06<00:04, 80.71it/s]Treino:  56%|█████▋    | 490/870 [00:06<00:04, 85.46it/s]Treino:  57%|█████▋    | 499/870 [00:06<00:05, 71.69it/s]Treino:  59%|█████▊    | 509/870 [00:06<00:04, 77.67it/s]Treino:  60%|█████▉    | 519/870 [00:06<00:04, 83.14it/s]Treino:  61%|██████    | 528/870 [00:06<00:04, 83.92it/s]Treino:  62%|██████▏   | 539/870 [00:06<00:03, 90.80it/s]Treino:  63%|██████▎   | 549/870 [00:07<00:03, 85.06it/s]Treino:  64%|██████▍   | 561/870 [00:07<00:03, 89.95it/s]Treino:  66%|██████▌   | 571/870 [00:07<00:03, 84.25it/s]Treino:  67%|██████▋   | 581/870 [00:07<00:03, 82.34it/s]Treino:  68%|██████▊   | 590/870 [00:07<00:04, 69.89it/s]Treino:  69%|██████▉   | 601/870 [00:07<00:03, 77.50it/s]Treino:  70%|███████   | 610/870 [00:07<00:03, 72.95it/s]Treino:  71%|███████   | 618/870 [00:07<00:03, 69.34it/s]Treino:  72%|███████▏  | 628/870 [00:08<00:03, 76.66it/s]Treino:  73%|███████▎  | 637/870 [00:08<00:02, 79.37it/s]Treino:  74%|███████▍  | 648/870 [00:08<00:02, 85.60it/s]Treino:  76%|███████▌  | 660/870 [00:08<00:02, 89.49it/s]Treino:  77%|███████▋  | 673/870 [00:08<00:02, 97.72it/s]Treino:  79%|███████▊  | 683/870 [00:08<00:02, 80.10it/s]Treino:  80%|███████▉  | 695/870 [00:08<00:01, 87.82it/s]Treino:  81%|████████  | 705/870 [00:08<00:01, 85.07it/s]Treino:  82%|████████▏ | 714/870 [00:09<00:01, 81.14it/s]Treino:  83%|████████▎ | 723/870 [00:09<00:01, 78.75it/s]Treino:  84%|████████▍ | 732/870 [00:09<00:01, 74.58it/s]Treino:  85%|████████▌ | 741/870 [00:09<00:01, 77.66it/s]Treino:  87%|████████▋ | 753/870 [00:09<00:01, 88.24it/s]Treino:  88%|████████▊ | 764/870 [00:09<00:01, 93.89it/s]Treino:  89%|████████▉ | 774/870 [00:09<00:01, 83.54it/s]Treino:  90%|█████████ | 783/870 [00:09<00:01, 83.74it/s]Treino:  92%|█████████▏| 797/870 [00:10<00:00, 96.30it/s]Treino:  93%|█████████▎| 807/870 [00:10<00:00, 93.45it/s]Treino:  94%|█████████▍| 817/870 [00:10<00:00, 92.35it/s]Treino:  95%|█████████▌| 827/870 [00:10<00:00, 91.72it/s]Treino:  97%|█████████▋| 840/870 [00:10<00:00, 101.90it/s]Treino:  98%|█████████▊| 851/870 [00:10<00:00, 89.90it/s] Treino:  99%|█████████▉| 862/870 [00:10<00:00, 88.78it/s]Treino: 100%|██████████| 870/870 [00:10<00:00, 79.62it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste:  30%|███       | 9/30 [00:00<00:00, 86.82it/s]Teste:  70%|███████   | 21/30 [00:00<00:00, 105.78it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 134.92it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.5405
-
-   --- Dobra de Teste: Cond_20_1 ---
-Carregando HUST_Gearbox | Condição: Cond_20_1 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10597.00it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 7224.50it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9189
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_20_2 ---
-Carregando HUST_Gearbox | Condição: Cond_20_2 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 9256.60it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 8397.01it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.6667
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_20_3 ---
-Carregando HUST_Gearbox | Condição: Cond_20_3 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 9327.30it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 8829.49it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.5714
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_20_4 ---
-Carregando HUST_Gearbox | Condição: Cond_20_4 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 11213.54it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9802.07it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8085
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9189
-
-   --- Dobra de Teste: Cond_25_0 ---
-Carregando HUST_Gearbox | Condição: Cond_25_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 11111.04it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 10125.46it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_25_1 ---
-Carregando HUST_Gearbox | Condição: Cond_25_1 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10769.99it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9925.00it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_25_2 ---
-Carregando HUST_Gearbox | Condição: Cond_25_2 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10771.48it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9477.94it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8889
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.7097
-
-   --- Dobra de Teste: Cond_25_3 ---
-Carregando HUST_Gearbox | Condição: Cond_25_3 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10713.29it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9808.94it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.6667
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_25_4 ---
-Carregando HUST_Gearbox | Condição: Cond_25_4 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10778.58it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9969.82it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.6667
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.6667
-
-   --- Dobra de Teste: Cond_30_0 ---
-Carregando HUST_Gearbox | Condição: Cond_30_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10772.28it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9818.89it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Cond_30_1 ---
-Carregando HUST_Gearbox | Condição: Cond_30_1 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10768.40it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9832.70it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9744
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9744
-
-   --- Dobra de Teste: Cond_30_2 ---
-Carregando HUST_Gearbox | Condição: Cond_30_2 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10805.13it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9965.87it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9189
-
-   --- Dobra de Teste: Cond_30_3 ---
-Carregando HUST_Gearbox | Condição: Cond_30_3 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10813.20it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9872.82it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Cond_30_4 ---
-Carregando HUST_Gearbox | Condição: Cond_30_4 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10766.46it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9727.05it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.7660
-
-   --- Dobra de Teste: Cond_35_0 ---
-Carregando HUST_Gearbox | Condição: Cond_35_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10818.75it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9935.97it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8649
-
-   --- Dobra de Teste: Cond_35_1 ---
-Carregando HUST_Gearbox | Condição: Cond_35_1 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10771.74it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9796.72it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9744
-
-   --- Dobra de Teste: Cond_35_2 ---
-Carregando HUST_Gearbox | Condição: Cond_35_2 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10444.76it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9672.47it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Cond_35_3 ---
-Carregando HUST_Gearbox | Condição: Cond_35_3 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10267.08it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9718.04it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9744
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.7879
-
-   --- Dobra de Teste: Cond_35_4 ---
-Carregando HUST_Gearbox | Condição: Cond_35_4 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10243.19it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9508.02it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.5714
-         [One-Class SVM] F1 (Anomaly): 0.6364
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.5000
-         [AE (Percentil 99)] F1 (Anomaly): 0.5128
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.7234
-
-   --- Dobra de Teste: Cond_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10200.58it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9043.35it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9500
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9500
-
-   --- Dobra de Teste: Cond_40_1 ---
-Carregando HUST_Gearbox | Condição: Cond_40_1 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10488.89it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9777.69it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9756
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9756
-
-   --- Dobra de Teste: Cond_40_2 ---
-Carregando HUST_Gearbox | Condição: Cond_40_2 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10729.49it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9943.82it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6452
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8333
-
-   --- Dobra de Teste: Cond_40_3 ---
-Carregando HUST_Gearbox | Condição: Cond_40_3 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10443.57it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9236.52it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.9756
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.6667
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Cond_40_4 ---
-Carregando HUST_Gearbox | Condição: Cond_40_4 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10547.19it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9461.55it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8163
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.5882
-         [AE (Percentil 99)] F1 (Anomaly): 0.6061
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8333
-
-   --- Dobra de Teste: Cond_L0_VS_0_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_L0_VS_0_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10482.87it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9474.37it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6207
-         [One-Class SVM] F1 (Anomaly): 0.8889
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9474
-         [AE (Percentil 99)] F1 (Anomaly): 0.5714
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9302
-
-   --- Dobra de Teste: Cond_L1_VS_0_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_L1_VS_0_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10470.33it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9531.06it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.4615
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.7879
-         [AE (Percentil 99)] F1 (Anomaly): 0.6667
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9524
-
-   --- Dobra de Teste: Cond_L2_VS_0_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_L2_VS_0_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 9066.60it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 8179.22it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.5714
-         [One-Class SVM] F1 (Anomaly): 0.8889
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9474
-         [AE (Percentil 99)] F1 (Anomaly): 0.7097
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8889
-
-   --- Dobra de Teste: Cond_L3_VS_0_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_L3_VS_0_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10466.03it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 8850.61it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.7879
-         [One-Class SVM] F1 (Anomaly): 0.8696
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9302
-         [AE (Percentil 99)] F1 (Anomaly): 0.9048
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8511
-
-   --- Dobra de Teste: Cond_L4_VS_0_40_0 ---
-Carregando HUST_Gearbox | Condição: Cond_L4_VS_0_40_0 | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 25600 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/870 [00:00<?, ?it/s]Treino: 100%|██████████| 870/870 [00:00<00:00, 10168.94it/s]
-Teste:   0%|          | 0/30 [00:00<?, ?it/s]Teste: 100%|██████████| 30/30 [00:00<00:00, 9317.91it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 290 amostras
-      -> Teste (Saudável + Falhas): 30 amostras
-      -> [Fusion] Iniciando extração DUPLA para 290 amostras...
-         [Debug] Shape VibNet: (290, 16)
-         [Debug] Shape SignAI: (290, 125)
-      -> [Fusion] Shape final combinado: (290, 141)
-      -> [Fusion] Iniciando extração DUPLA para 30 amostras...
-         [Debug] Shape VibNet: (30, 16)
-         [Debug] Shape SignAI: (30, 125)
-      -> [Fusion] Shape final combinado: (30, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6667
-         [One-Class SVM] F1 (Anomaly): 0.8163
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9744
-         [AE (Percentil 99)] F1 (Anomaly): 0.8571
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.8000
-
-############################################################
- DATASET: UOEMD | Fs: 42000Hz
-############################################################
-
-   --- Dobra de Teste: Load_Loaded_Speed_15Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_15Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:   9%|▉         | 108/1200 [00:00<00:01, 1067.94it/s]Treino:  18%|█▊        | 215/1200 [00:01<00:06, 140.95it/s] Treino:  22%|██▏       | 265/1200 [00:01<00:08, 114.33it/s]Treino:  25%|██▍       | 296/1200 [00:02<00:08, 107.42it/s]Treino:  26%|██▋       | 318/1200 [00:02<00:08, 100.83it/s]Treino:  28%|██▊       | 335/1200 [00:02<00:09, 91.14it/s] Treino:  29%|██▉       | 349/1200 [00:03<00:09, 91.05it/s]Treino:  30%|███       | 361/1200 [00:03<00:09, 92.44it/s]Treino:  31%|███       | 373/1200 [00:03<00:09, 87.92it/s]Treino:  32%|███▏      | 383/1200 [00:03<00:09, 89.01it/s]Treino:  33%|███▎      | 393/1200 [00:03<00:09, 82.17it/s]Treino:  34%|███▎      | 402/1200 [00:03<00:10, 79.70it/s]Treino:  34%|███▍      | 411/1200 [00:03<00:09, 80.70it/s]Treino:  35%|███▌      | 420/1200 [00:03<00:10, 75.60it/s]Treino:  36%|███▌      | 430/1200 [00:04<00:09, 79.42it/s]Treino:  37%|███▋      | 439/1200 [00:04<00:09, 79.52it/s]Treino:  37%|███▋      | 449/1200 [00:04<00:09, 81.72it/s]Treino:  38%|███▊      | 459/1200 [00:04<00:08, 83.02it/s]Treino:  39%|███▉      | 468/1200 [00:04<00:09, 77.74it/s]Treino:  40%|███▉      | 476/1200 [00:04<00:12, 56.44it/s]Treino:  40%|████      | 483/1200 [00:04<00:12, 56.73it/s]Treino:  41%|████▏     | 495/1200 [00:05<00:10, 70.11it/s]Treino:  42%|████▏     | 503/1200 [00:05<00:10, 66.29it/s]Treino:  43%|████▎     | 511/1200 [00:05<00:10, 65.93it/s]Treino:  44%|████▎     | 523/1200 [00:05<00:08, 76.01it/s]Treino:  44%|████▍     | 531/1200 [00:05<00:09, 71.38it/s]Treino:  45%|████▍     | 539/1200 [00:05<00:09, 71.07it/s]Treino:  46%|████▌     | 552/1200 [00:05<00:07, 82.41it/s]Treino:  47%|████▋     | 563/1200 [00:05<00:07, 89.49it/s]Treino:  48%|████▊     | 573/1200 [00:06<00:07, 83.32it/s]Treino:  49%|████▊     | 584/1200 [00:06<00:07, 87.44it/s]Treino:  49%|████▉     | 593/1200 [00:06<00:07, 81.19it/s]Treino:  50%|█████     | 604/1200 [00:06<00:06, 87.31it/s]Treino:  51%|█████     | 613/1200 [00:06<00:06, 87.32it/s]Treino:  52%|█████▏    | 622/1200 [00:06<00:06, 86.40it/s]Treino:  53%|█████▎    | 631/1200 [00:06<00:06, 86.44it/s]Treino:  54%|█████▎    | 643/1200 [00:06<00:06, 92.15it/s]Treino:  54%|█████▍    | 653/1200 [00:06<00:05, 91.94it/s]Treino:  55%|█████▌    | 663/1200 [00:07<00:06, 86.63it/s]Treino:  56%|█████▌    | 672/1200 [00:07<00:06, 86.43it/s]Treino:  57%|█████▋    | 682/1200 [00:07<00:05, 87.18it/s]Treino:  58%|█████▊    | 696/1200 [00:07<00:04, 101.15it/s]Treino:  59%|█████▉    | 707/1200 [00:07<00:05, 90.85it/s] Treino:  60%|█████▉    | 718/1200 [00:07<00:05, 92.13it/s]Treino:  61%|██████    | 728/1200 [00:07<00:05, 79.57it/s]Treino:  61%|██████▏   | 737/1200 [00:07<00:05, 79.19it/s]Treino:  62%|██████▏   | 746/1200 [00:08<00:05, 79.28it/s]Treino:  63%|██████▎   | 755/1200 [00:08<00:05, 79.70it/s]Treino:  64%|██████▍   | 773/1200 [00:08<00:04, 101.08it/s]Treino:  65%|██████▌   | 784/1200 [00:08<00:04, 88.73it/s] Treino:  66%|██████▌   | 794/1200 [00:08<00:04, 88.68it/s]Treino:  67%|██████▋   | 804/1200 [00:08<00:04, 80.52it/s]Treino:  68%|██████▊   | 813/1200 [00:08<00:05, 72.26it/s]Treino:  68%|██████▊   | 822/1200 [00:08<00:05, 75.49it/s]Treino:  69%|██████▉   | 830/1200 [00:09<00:05, 73.29it/s]Treino:  70%|██████▉   | 838/1200 [00:09<00:04, 72.80it/s]Treino:  70%|███████   | 846/1200 [00:09<00:04, 71.25it/s]Treino:  71%|███████▏  | 857/1200 [00:09<00:04, 80.70it/s]Treino:  72%|███████▏  | 866/1200 [00:09<00:04, 68.36it/s]Treino:  73%|███████▎  | 876/1200 [00:09<00:04, 74.16it/s]Treino:  74%|███████▍  | 886/1200 [00:09<00:03, 79.06it/s]Treino:  75%|███████▍  | 898/1200 [00:09<00:03, 88.83it/s]Treino:  76%|███████▌  | 908/1200 [00:10<00:03, 83.89it/s]Treino:  77%|███████▋  | 919/1200 [00:10<00:03, 89.85it/s]Treino:  78%|███████▊  | 930/1200 [00:10<00:02, 93.04it/s]Treino:  78%|███████▊  | 942/1200 [00:10<00:02, 99.78it/s]Treino:  79%|███████▉  | 953/1200 [00:10<00:02, 99.25it/s]Treino:  80%|████████  | 964/1200 [00:10<00:02, 81.81it/s]Treino:  81%|████████  | 973/1200 [00:10<00:02, 82.44it/s]Treino:  82%|████████▏ | 982/1200 [00:10<00:02, 82.92it/s]Treino:  83%|████████▎ | 1001/1200 [00:10<00:01, 107.01it/s]Treino:  84%|████████▍ | 1013/1200 [00:11<00:01, 95.60it/s] Treino:  85%|████████▌ | 1023/1200 [00:11<00:01, 89.69it/s]Treino:  86%|████████▌ | 1033/1200 [00:11<00:01, 91.21it/s]Treino:  87%|████████▋ | 1043/1200 [00:11<00:01, 80.64it/s]Treino:  88%|████████▊ | 1053/1200 [00:11<00:01, 84.65it/s]Treino:  89%|████████▉ | 1066/1200 [00:11<00:01, 93.68it/s]Treino:  90%|████████▉ | 1076/1200 [00:11<00:01, 87.48it/s]Treino:  90%|█████████ | 1086/1200 [00:12<00:01, 81.75it/s]Treino:  92%|█████████▏| 1100/1200 [00:12<00:01, 95.77it/s]Treino:  93%|█████████▎| 1111/1200 [00:12<00:00, 92.66it/s]Treino:  93%|█████████▎| 1121/1200 [00:12<00:00, 87.04it/s]Treino:  94%|█████████▍| 1130/1200 [00:12<00:00, 86.51it/s]Treino:  95%|█████████▍| 1139/1200 [00:12<00:00, 75.55it/s]Treino:  96%|█████████▌| 1151/1200 [00:12<00:00, 85.27it/s]Treino:  97%|█████████▋| 1160/1200 [00:12<00:00, 71.21it/s]Treino:  97%|█████████▋| 1168/1200 [00:13<00:00, 69.46it/s]Treino:  98%|█████████▊| 1176/1200 [00:13<00:00, 71.66it/s]Treino:  99%|█████████▊| 1184/1200 [00:13<00:00, 72.94it/s]Treino:  99%|█████████▉| 1192/1200 [00:13<00:00, 66.76it/s]Treino: 100%|██████████| 1200/1200 [00:13<00:00, 70.05it/s]Treino: 100%|██████████| 1200/1200 [00:13<00:00, 88.69it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste:  12%|█▎        | 10/80 [00:00<00:00, 96.24it/s]Teste:  25%|██▌       | 20/80 [00:00<00:00, 92.44it/s]Teste:  38%|███▊      | 30/80 [00:00<00:00, 77.47it/s]Teste:  48%|████▊     | 38/80 [00:00<00:00, 69.79it/s]Teste:  60%|██████    | 48/80 [00:00<00:00, 76.48it/s]Teste:  70%|███████   | 56/80 [00:00<00:00, 74.53it/s]Teste:  84%|████████▍ | 67/80 [00:00<00:00, 82.91it/s]Teste:  95%|█████████▌| 76/80 [00:00<00:00, 83.56it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 82.67it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.4270
-         [One-Class SVM] F1 (Anomaly): 0.9333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9313
-         [AE (Percentil 99)] F1 (Anomaly): 0.7500
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_Loaded_Speed_30Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_30Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  62%|██████▏   | 744/1200 [00:00<00:00, 7435.34it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 6687.81it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 5627.29it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 1.0000
-         [AE (Percentil 99)] F1 (Anomaly): 0.9474
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_Loaded_Speed_45Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_45Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  62%|██████▏   | 748/1200 [00:00<00:00, 7474.70it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 6627.84it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 5458.14it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9333
-         [AE (Percentil 99)] F1 (Anomaly): 0.9929
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9333
-
-   --- Dobra de Teste: Load_Loaded_Speed_60Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_60Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  71%|███████   | 851/1200 [00:00<00:00, 8505.87it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8466.51it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8248.39it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9929
-         [One-Class SVM] F1 (Anomaly): 0.9929
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 1.0000
-         [AE (Percentil 99)] F1 (Anomaly): 1.0000
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_Loaded_Speed_Dec_45_to_15Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_Dec_45_to_15Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▎  | 870/1200 [00:00<00:00, 8696.23it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8682.44it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8399.74it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9147
-         [One-Class SVM] F1 (Anomaly): 0.9655
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9857
-         [AE (Percentil 99)] F1 (Anomaly): 0.9630
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9452
-
-   --- Dobra de Teste: Load_Loaded_Speed_Dec_60_to_30Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_Dec_60_to_30Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 878/1200 [00:00<00:00, 8771.91it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8742.25it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8396.79it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9928
-         [One-Class SVM] F1 (Anomaly): 0.9589
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9859
-         [AE (Percentil 99)] F1 (Anomaly): 1.0000
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9722
-
-   --- Dobra de Teste: Load_Loaded_Speed_Inc_15_to_45Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_Inc_15_to_45Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 878/1200 [00:00<00:00, 8774.40it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8739.59it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8346.87it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9559
-         [One-Class SVM] F1 (Anomaly): 0.9790
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9929
-         [AE (Percentil 99)] F1 (Anomaly): 0.9928
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9790
-
-   --- Dobra de Teste: Load_Loaded_Speed_Inc_30_to_60Hz ---
-Carregando UOEMD | Condição: Load_Loaded_Speed_Inc_30_to_60Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 880/1200 [00:00<00:00, 8792.34it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8765.27it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8397.01it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9859
-         [One-Class SVM] F1 (Anomaly): 0.9524
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9859
-         [AE (Percentil 99)] F1 (Anomaly): 1.0000
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9790
-
-   --- Dobra de Teste: Load_No_Load_Speed_15Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_15Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▎  | 870/1200 [00:00<00:00, 8696.77it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8634.98it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8191.00it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.6078
-         [One-Class SVM] F1 (Anomaly): 0.9333
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9023
-         [AE (Percentil 99)] F1 (Anomaly): 0.7434
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9459
-
-   --- Dobra de Teste: Load_No_Load_Speed_30Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_30Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▏  | 865/1200 [00:00<00:00, 8648.59it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8615.32it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8349.99it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9313
-         [One-Class SVM] F1 (Anomaly): 1.0000
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9706
-         [AE (Percentil 99)] F1 (Anomaly): 0.9394
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_No_Load_Speed_45Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_45Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▏  | 867/1200 [00:00<00:00, 8664.31it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8658.79it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8446.25it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9524
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 1.0000
-         [AE (Percentil 99)] F1 (Anomaly): 1.0000
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_No_Load_Speed_60Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_60Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 880/1200 [00:00<00:00, 8794.47it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8761.77it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8317.29it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9929
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 1.0000
-         [AE (Percentil 99)] F1 (Anomaly): 1.0000
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_No_Load_Speed_Dec_45_to_15Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_Dec_45_to_15Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▏  | 865/1200 [00:00<00:00, 8649.25it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8663.44it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8221.10it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.8640
-         [One-Class SVM] F1 (Anomaly): 0.9655
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9645
-         [AE (Percentil 99)] F1 (Anomaly): 0.9552
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9655
-
-   --- Dobra de Teste: Load_No_Load_Speed_Dec_60_to_30Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_Dec_60_to_30Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  72%|███████▏  | 868/1200 [00:00<00:00, 8670.64it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8667.83it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8454.55it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.9706
-         [One-Class SVM] F1 (Anomaly): 0.9722
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9781
-         [AE (Percentil 99)] F1 (Anomaly): 0.9781
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 1.0000
-
-   --- Dobra de Teste: Load_No_Load_Speed_Inc_15_to_45Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_Inc_15_to_45Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 873/1200 [00:00<00:00, 8722.44it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8633.99it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8423.57it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 0.8992
-         [One-Class SVM] F1 (Anomaly): 0.9524
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9583
-         [AE (Percentil 99)] F1 (Anomaly): 0.9577
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9524
-
-   --- Dobra de Teste: Load_No_Load_Speed_Inc_30_to_60Hz ---
-Carregando UOEMD | Condição: Load_No_Load_Speed_Inc_30_to_60Hz | Tarefa: DETECTION
-  -> [DEBUG Dataloader] Tamanho de janela de 1s esperado: 42000 pontos
--> Lendo arquivos .npy...
-Treino:   0%|          | 0/1200 [00:00<?, ?it/s]Treino:  73%|███████▎  | 876/1200 [00:00<00:00, 8750.95it/s]Treino: 100%|██████████| 1200/1200 [00:00<00:00, 8725.86it/s]
-Teste:   0%|          | 0/80 [00:00<?, ?it/s]Teste: 100%|██████████| 80/80 [00:00<00:00, 8402.68it/s]
-  -> [DEBUG Dataloader] Classes FINAIS no Treino: ['Fault' 'Normal']
-      -> Treinamento (Apenas Saudável): 150 amostras
-      -> Teste (Saudável + Falhas): 80 amostras
-      -> [Fusion] Iniciando extração DUPLA para 150 amostras...
-         [Debug] Shape VibNet: (150, 16)
-         [Debug] Shape SignAI: (150, 125)
-      -> [Fusion] Shape final combinado: (150, 141)
-      -> [Fusion] Iniciando extração DUPLA para 80 amostras...
-         [Debug] Shape VibNet: (80, 16)
-         [Debug] Shape SignAI: (80, 125)
-      -> [Fusion] Shape final combinado: (80, 141)
-      -> Avaliando Isolation Forest e One-Class SVM...
-         [Isolation Forest] F1 (Anomaly): 1.0000
-         [One-Class SVM] F1 (Anomaly): 0.9524
-      -> Avaliando MLP Autoencoder com limiares estatísticos...
-         [AE (Média + 2σ)] F1 (Anomaly): 0.9929
-         [AE (Percentil 99)] F1 (Anomaly): 0.9929
-         [AE (Mediana + 3*MAD)] F1 (Anomaly): 0.9929
-
-[SUCESSO] Resultados de Anomalia exportados para: /home/vfrocha/VibNet-1D/results/anomaly_results_20260812_084311.csv

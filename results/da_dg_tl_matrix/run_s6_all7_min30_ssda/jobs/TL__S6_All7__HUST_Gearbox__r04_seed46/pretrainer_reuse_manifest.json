@@ -1,5 +1,0 @@
-{
-  "cached_pretrainer_zip": "/home/vfrocha/VibNet-1D/results/da_dg_tl_matrix/run_s5_all6_unified_loco/shared_pretrainers/SELF_RMS_TRAIN_S6_All7_seed42/tabnet_pretrainer_S6_All7_seed42.zip",
-  "pretrain_seed": 42,
-  "source_config": "S6_All7"
-}

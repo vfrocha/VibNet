@@ -1,3 +1,0 @@
-2026-11-11 10:25:49,142 [INFO] [CWRU_12k] Loaded 2520 windows across 4 conditions (fs=12000 Hz). Extracting 141 features...
-2026-11-11 10:26:58,315 [INFO]   [CWRU_12k | Fold 0:Load_0HP | Seed 42 | Bal=none | RandomForest - ClassicalBaseline] InnerCV_F1=1.0000 | Test_F1=0.8565 | BalAcc=0.8562 | Acc=0.8217 (18.51s)
-2026-11-11 10:27:00,972 [INFO]   [CWRU_12k | Fold 0:Load_0HP | Seed 42 | Bal=none | SVM - ClassicalBaseline] InnerCV_F1=0.9776 | Test_F1=0.7900 | BalAcc=0.7970 | Acc=0.7467 (2.65s)
