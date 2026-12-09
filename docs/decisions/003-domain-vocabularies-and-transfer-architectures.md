@@ -10,7 +10,7 @@
 
 ## 1. Problema Científico
 
-Os 10 datasets do **VibNet-1D** possuem diferentes componentes mecânicos (rolamentos, engrenagens, motores) e diferentes taxonomias de falha:
+Os 10 datasets do **VibNet** possuem diferentes componentes mecânicos (rolamentos, engrenagens, motores) e diferentes taxonomias de falha:
 - `CWRU_12k`: 4 classes (`Class_0` a `Class_3`); `CWRU_48k`: 3 classes (`Class_1` a `Class_3`).
 - `HUST`: 7 classes incluindo falhas compostas (`IO`, `IB`, `OB`).
 - `PU`: 6 classes distinguindo danos artificiais (`KA0`, `KI0`) e reais/múltiplos (`KA1-3`, `KI1-2`, `KB2`).

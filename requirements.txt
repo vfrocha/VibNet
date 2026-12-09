@@ -1,5 +1,5 @@
 # =============================================================================
-# VibNet-1D — Dependências Principais
+# VibNet — Dependências Principais
 # =============================================================================
 
 # Computação científica e processamento de sinais

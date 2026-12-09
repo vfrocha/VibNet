@@ -7,7 +7,7 @@ Experiment ID : `baseline_loco_v2`
 Task          : `diagnosis`
 
 Establishes a rigorous, reproducible, and directly comparable target-only reference
-for Transfer Learning (TL) experiments in `VibNet-1D` (`scripts/exp_tl_cross_dataset_mlp_tabnet.py`).
+for Transfer Learning (TL) experiments in `VibNet` (`scripts/exp_tl_cross_dataset_mlp_tabnet.py`).
 
 Scientific Protocol & Leakage Prevention (`ADR-002`):
   1. Target-only training: Models are trained strictly from scratch on the target

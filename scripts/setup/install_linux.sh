@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# VibNet-1D — Instalador Reproduzível Principal para Linux (`install_linux.sh`)
+# VibNet — Instalador Reproduzível Principal para Linux (`install_linux.sh`)
 # ==============================================================================
 # Uso padrão (instala ambiente + baixa e prepara todos os datasets disponíveis):
 #   bash scripts/setup/install_linux.sh
@@ -138,7 +138,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 echo "========================================================================"
-echo " INSTALADOR REPRODUZÍVEL DO VIBNET-1D (Linux)"
+echo " INSTALADOR REPRODUZÍVEL DO VIBNET (Linux)"
 echo "========================================================================"
 echo "Raiz do repositório : ${PROJECT_ROOT}"
 echo "Ambiente virtual    : ${VENV_DIR}"

@@ -1,4 +1,4 @@
-# Declarative configuration for the VibNet-1D Domain Adaptation (DA),
+# Declarative configuration for the VibNet Domain Adaptation (DA),
 # Domain Generalization (DG), and Transfer Learning (TL) experimental matrix
 # (`configs/da_dg_tl_matrix.yaml`).
 

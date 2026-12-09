@@ -1,6 +1,6 @@
-# Guia de Reprodutibilidade e Rastreabilidade Experimental — VibNet-1D
+# Guia de Reprodutibilidade e Rastreabilidade Experimental — VibNet
 
-Este documento especifica o protocolo de rastreabilidade de execuções experimentais do **VibNet-1D**, audita o nível de cobertura dos runners existentes e documenta os comandos exatos para regenerar relatórios, validar datasets e reproduzir cada experimento da etapa **TabVibNet**.
+Este documento especifica o protocolo de rastreabilidade de execuções experimentais do **VibNet**, audita o nível de cobertura dos runners existentes e documenta os comandos exatos para regenerar relatórios, validar datasets e reproduzir cada experimento da etapa **TabVibNet**.
 
 ---
 

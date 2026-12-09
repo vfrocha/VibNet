@@ -4,7 +4,7 @@
  Feature Catalog, Hierarchical Source Balancing, MFPT Isolation Remediation, and
  TabNet/Classical DA, DG & TL Protocol Engine (`src.vibnet.evaluation.da_dg_tl_protocol`).
 
-Implements the revised methodological decisions for the VibNet-1D Domain Adaptation (DA),
+Implements the revised methodological decisions for the VibNet Domain Adaptation (DA),
 Domain Generalization (DG), and Transfer Learning (TL) experimental matrix:
   1. Source configurations (`UOC` excluded):
      - `S1`: `["UORED"]` -> available classes: `("Normal", "Ball")` (2 outputs)

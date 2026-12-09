@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vibnet1d"
+name = "vibnet"
 version = "0.1.0"
-description = "Diagnóstico de falhas em máquinas rotativas com sinais de vibração 1D, aprendizado profundo e transferência de domínio."
+description = "Cross-dataset and cross-condition rotating machinery fault diagnosis from vibration signals using transfer learning and deep learning."
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [

@@ -1,7 +1,7 @@
 # ADR 004: Plano de Arquitetura Modular (`src/vibnet/`) para Separação entre `TabVibNet` (Tabular) e `VibNet-1D` (Domínio do Tempo)
 
 - **Status**: Proposto / Planejado (Fase 4 — Aguardando aprovação antes de mover módulos existentes)
-- **Contexto**: Preparação do repositório `vfrocha/VibNet-1D` para a etapa de classificação diretamente a partir do sinal no domínio do tempo, preservando 100% da reprodutibilidade da etapa **TabVibNet**.
+- **Contexto**: Preparação do repositório `vfrocha/VibNet` para a etapa de classificação diretamente a partir do sinal no domínio do tempo, preservando 100% da reprodutibilidade da etapa **TabVibNet**.
 
 ---
 
@@ -28,7 +28,7 @@ A auditoria não destrutiva da árvore atual do repositório identificou os segu
 A estrutura alvo separa claramente os componentes comuns reutilizáveis (`data`, `preprocessing`, `evaluation`) das duas famílias de modelagem (`tabular` para o **TabVibNet** e `signal` para o futuro **VibNet-1D** no domínio do tempo):
 
 ```text
-VibNet-1D/
+VibNet/
 ├── configs/
 │   ├── datasets.yaml                      # Fonte única de verdade: fs, unidade física, classe normal, papel (source/target)
 │   ├── tabvibnet/

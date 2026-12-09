@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orquestrador de processamento e validação dos datasets do VibNet-1D (`scripts/setup/prepare_datasets.py`).
+"""Orquestrador de processamento e validação dos datasets do VibNet (`scripts/setup/prepare_datasets.py`).
 
 Reutiliza estritamente os pipelines oficiais já existentes no repositório:
   - `src.data.make_dataset` (`PIPELINES`, `Detrend`, `SimpleSplit`, `get_names`, `harmonize_mfpt_sample_rate`)
@@ -898,7 +898,7 @@ def prepare_datasets(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Prepara e valida os datasets selecionados do VibNet-1D."
+        description="Prepara e valida os datasets selecionados do VibNet."
     )
     parser.add_argument(
         "--datasets",
@@ -967,7 +967,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     print("=" * 72)
-    print(" RESUMO DO PROCESSAMENTO DE DATASETS — VIBNET-1D")
+    print(" RESUMO DO PROCESSAMENTO DE DATASETS — VIBNET")
     print("=" * 72)
     for key, entry in sorted(manifest["entries"].items()):
         if entry.get("dataset") in selected:

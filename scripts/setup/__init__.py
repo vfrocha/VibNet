@@ -1,2 +1,2 @@
-"""Módulos de instalação, download, preparação e validação de ambiente do VibNet-1D."""
+"""Módulos de instalação, download, preparação e validação de ambiente do VibNet."""
 

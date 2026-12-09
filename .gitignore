@@ -1,20 +1,31 @@
-# Pastas de Dados na raiz (NUNCA commitar)
-/data/
+# Datasets and raw/processed signals (never commit)
+data/*
 
-# Modelos Salvos (Pesos das redes neurais são pesados)
-/results/models/
+# Experiment outputs, logs, and saved checkpoints
+results/*
+weights/*
 
-# Ambientes Virtuais
+# Heavy numerical arrays, model weights, and job logs
+*.npy
+*.npz
+*.pth
+*.pt
+*.h5
+*.out
+*.log
+
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Arquivos de cache do Python e Jupyter
+# Python and Jupyter caches
 __pycache__/
+*.py[cod]
 *.pyc
 .ipynb_checkpoints/
 
-# Variáveis de ambiente e artefatos de build/sistema
+# Environment variables, build artifacts, and OS metadata
 .env
 *.egg-info/
 build/

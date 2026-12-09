@@ -1,2 +1,2 @@
-"""Módulo de runners experimentais do VibNet-1D."""
+"""Módulo de runners experimentais do VibNet."""
 

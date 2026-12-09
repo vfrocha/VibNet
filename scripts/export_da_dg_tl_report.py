@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reusable Report Exporter for the VibNet-1D DA / DG / TL Experimental Matrix
+Reusable Report Exporter for the VibNet DA / DG / TL Experimental Matrix
 (`scripts/export_da_dg_tl_report.py`).
 
 Reads `matrix_summary.csv`, `matrix_summary.json`, and per-job `metrics.json` files
@@ -1210,7 +1210,7 @@ def write_markdown_summary(
 ) -> None:
     """Write a compact meeting-ready Markdown summary."""
     lines: List[str] = []
-    lines.append("# Resumo de Reunião — Matriz Experimental DA / DG / TL (VibNet-1D)")
+    lines.append("# Resumo de Reunião — Matriz Experimental DA / DG / TL (VibNet)")
     lines.append("")
     lines.append(f"**Diretório de execução:** `{audit['run_dir']}`")
     lines.append("")
@@ -1533,7 +1533,7 @@ def export_report(run_dir: Path, output_xlsx: Path, output_md: Path) -> Dict[str
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Audita e exporta o relatório Excel e Markdown da matriz DA/DG/TL do VibNet-1D."
+        description="Audita e exporta o relatório Excel e Markdown da matriz DA/DG/TL do VibNet."
     )
     parser.add_argument(
         "--run-dir",

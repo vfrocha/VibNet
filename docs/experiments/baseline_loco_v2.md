@@ -10,7 +10,7 @@
 
 ## 1. Objetivo do `baseline_loco_v2`
 
-O experimento **`baseline_loco_v2`** estabelece uma referência supervisionada rigorosa, reprodutível, livre de vazamento (*leakage-free*) e **diretamente pareada** para avaliar os ganhos reais de Transferência de Aprendizado (*Transfer Learning* — TL) nos experimentos atuais (`scripts/exp_tl_cross_dataset_mlp_tabnet.py`) e futuros do repositório **VibNet-1D**.
+O experimento **`baseline_loco_v2`** estabelece uma referência supervisionada rigorosa, reprodutível, livre de vazamento (*leakage-free*) e **diretamente pareada** para avaliar os ganhos reais de Transferência de Aprendizado (*Transfer Learning* — TL) nos experimentos atuais (`scripts/exp_tl_cross_dataset_mlp_tabnet.py`) e futuros do repositório **VibNet**.
 
 Todos os modelos do `baseline_loco_v2` são treinados **exclusivamente nos dados das $K - 1$ condições operacionais de treinamento do próprio dataset alvo**, sem qualquer amostra de domínios fonte e sem pesos pré-treinados.
 

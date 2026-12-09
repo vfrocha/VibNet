@@ -1,4 +1,4 @@
-# Fonte única de verdade para os 10 datasets do VibNet-1D (TabVibNet e Domínio do Tempo)
+# Fonte única de verdade para os 10 datasets do VibNet (TabVibNet e Domínio do Tempo VibNet-1D)
 datasets:
   CWRU_12k:
     component: bearing

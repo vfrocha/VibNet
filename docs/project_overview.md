@@ -1,8 +1,8 @@
-# Visão Geral do Projeto — VibNet-1D e Etapa TabVibNet
+# Visão Geral do Projeto — VibNet (`TabVibNet` e `VibNet-1D`)
 
 ## 1. Contexto e Objetivo Científico
 
-O **VibNet-1D** é um projeto de pesquisa voltado ao diagnóstico inteligente de falhas em máquinas rotativas (rolamentos, engrenagens e motores elétricos) a partir de sinais de vibração, combinando aprendizado de máquina clássico, aprendizado profundo tabular e **transferência de aprendizado (*Transfer Learning* — TL)** entre diferentes bancadas experimentais (*cross-dataset*) e condições operacionais variáveis.
+O **VibNet** é um projeto de pesquisa voltado ao diagnóstico inteligente de falhas em máquinas rotativas (rolamentos, engrenagens e motores elétricos) a partir de sinais de vibração, combinando aprendizado de máquina clássico, aprendizado profundo tabular e **transferência de aprendizado (*Transfer Learning* — TL)** entre diferentes bancadas experimentais (*cross-dataset*) e condições operacionais variáveis.
 
 O desenvolvimento do projeto está estruturado em duas grandes etapas:
 
@@ -64,7 +64,7 @@ A auditoria identificou três gerações de scripts e resultados no repositório
 ## 4. Mapa Atual do Repositório
 
 ```text
-VibNet-1D/
+VibNet/
 ├── AGENTS.md                        # Diretrizes científicas e operacionais do repositório
 ├── README.md                        # Visão geral inicial do projeto
 ├── README_contrastive_mlp.md        # Documentação específica do experimento SupCon MLP

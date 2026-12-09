@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# VibNet-1D — Instalador de Ambiente Virtual e Dependências Python (Linux)
+# VibNet — Instalador de Ambiente Virtual e Dependências Python (Linux)
 # ==============================================================================
 # Cria/atualiza o ambiente virtual isolado (.venv), seleciona automaticamente a
 # versão compatível do PyTorch (CUDA vs CPU) sem tocar nos drivers NVIDIA do
-# sistema, instala os grupos de dependências e o pacote vibnet1d em modo editável.
+# sistema, instala os grupos de dependências e o pacote vibnet em modo editável.
 # ==============================================================================
 
 set -euo pipefail
@@ -122,7 +122,7 @@ else
 fi
 
 echo "========================================================================"
-echo " [4/4] Instalando grupos de dependências e pacote VibNet-1D (-e .)"
+echo " [4/4] Instalando grupos de dependências e pacote VibNet (-e .)"
 echo "========================================================================"
 
 PIP_FLAGS=()

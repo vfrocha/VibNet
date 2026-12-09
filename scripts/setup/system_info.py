@@ -404,7 +404,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     print("=" * 72)
-    print(" DIAGNÓSTICO DE SISTEMA E HARDWARE — VIBNET-1D")
+    print(" DIAGNÓSTICO DE SISTEMA E HARDWARE — VIBNET")
     print("=" * 72)
     os_info = info["os"]
     py_info = info["python"]

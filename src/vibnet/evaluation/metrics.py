@@ -1,5 +1,5 @@
 """
-Standardized classification metrics and selection score for VibNet-1D
+Standardized classification metrics and selection score for VibNet
 (`src.vibnet.evaluation.metrics`).
 
 Implements the scientific protocol requirements:

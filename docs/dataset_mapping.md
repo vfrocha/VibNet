@@ -2,7 +2,7 @@
 
 # Compendium of Vibration Datasets for Intelligent Fault Diagnosis
 
-This document describes the physical and structural properties of the vibration datasets used in the _Transfer Learning_ experiments of the **VibNet-1D** architecture.
+This document describes the physical and structural properties of the vibration datasets used in the _Transfer Learning_ experiments of the **VibNet** architecture.
 
 ## 1. Methodological Premises
 

@@ -371,7 +371,7 @@ def write_csv_file(path: Path, fieldnames: List[str], rows: List[Dict[str, Any]]
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Audit VibNet-1D experimental results and generate reproducible summaries."
+        description="Audit VibNet experimental results and generate reproducible summaries."
     )
     ap.add_argument("--results-dir", type=Path, default=Path("results"))
     ap.add_argument("--output-dir", type=Path, default=Path("reports/reproducibility_audit"))
@@ -740,7 +740,7 @@ def main() -> None:
     unrec_files = [r for r in csv_files if r["unrecognized_columns"]]
 
     report = [
-        "# VibNet-1D — Relatório Automatizado de Auditoria de Resultados Experimentais",
+        "# VibNet — Relatório Automatizado de Auditoria de Resultados Experimentais",
         "",
         "## 1. Visão Geral do Inventário",
         f"- **Diretório auditado**: `{root.name}/`",

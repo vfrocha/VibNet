@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Validation and unit tests for scripts/audit_experimental_results.py.
-Validates the generated audit outputs against a sample of original CSVs in results/
-and tests edge cases (shifted columns, non-OK status, unrecognized columns).
+Uses exclusively synthetic fixtures inside tempfile.TemporaryDirectory so tests
+never depend on local results/ or reports/ directories.
 Compatible with pure Python standard library.
 """
 import csv
+import json
 import statistics
 import subprocess
 import sys
@@ -15,8 +16,6 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 AUDIT_SCRIPT = PROJECT_ROOT / "scripts" / "audit_experimental_results.py"
-RESULTS_DIR = PROJECT_ROOT / "results"
-REPORT_DIR = PROJECT_ROOT / "reports" / "reproducibility_audit"
 
 
 def load_csv_dicts(path: Path):
@@ -25,126 +24,163 @@ def load_csv_dicts(path: Path):
 
 
 class TestAuditExperimentalResultsValidation(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        # Ensure the audit report is freshly generated before running validation checks
-        proc = subprocess.run(
-            [sys.executable, str(AUDIT_SCRIPT), "--results-dir", str(RESULTS_DIR), "--output-dir", str(REPORT_DIR)],
+    def _run_audit(self, res_dir: Path, out_dir: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [
+                sys.executable,
+                str(AUDIT_SCRIPT),
+                "--results-dir",
+                str(res_dir),
+                "--output-dir",
+                str(out_dir),
+            ],
             cwd=str(PROJECT_ROOT),
             capture_output=True,
             text=True,
             check=True,
         )
-        cls.cli_output = proc.stdout
-        cls.inventory = load_csv_dicts(REPORT_DIR / "results_inventory.csv")
-        cls.summary = load_csv_dicts(REPORT_DIR / "metrics_summary.csv")
-        cls.anomalies = load_csv_dicts(REPORT_DIR / "anomalies_and_warnings.csv")
 
     def test_inventory_completeness_and_zero_errors(self):
-        self.assertEqual(len(self.inventory), 220)
-        csv_items = [r for r in self.inventory if r["type"] == ".csv"]
-        self.assertEqual(len(csv_items), 108)
-        errors = [r for r in self.inventory if r["status"] == "error"]
-        self.assertEqual(len(errors), 0, f"Unexpected read errors: {errors}")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            res_dir = tmp_path / "results"
+            out_dir = tmp_path / "audit_out"
 
-        granularities = {r["granularity"] for r in csv_items}
-        self.assertEqual(granularities, {"fold_level", "summary", "dataset_audit"})
+            (res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth").mkdir(parents=True)
+            (res_dir / "dataset_validation_tl").mkdir(parents=True)
 
-    def test_sample_validation_against_original_csvs(self):
-        """Validate metrics_summary.csv against direct calculation on original CSVs."""
-        # 1. Check tl_four_variants detrended_rms MLP
-        orig_fv = load_csv_dicts(RESULTS_DIR / "tl_four_variants/run_20261005_163159/results.csv")
-        fv_vals = [
-            float(r["Macro F1"])
-            for r in orig_fv
-            if r["Target Dataset"] == "CWRU_48k"
-            and r["Model"] == "MLP"
-            and r["Variant"] == "detrended_rms"
-        ]
-        self.assertEqual(len(fv_vals), 12)
-        fv_sum = [
-            r for r in self.summary
-            if r["relative_path"] == "tl_four_variants/run_20261005_163159/results.csv"
-            and r["dataset"] == "CWRU_48k"
-            and r["model"] == "MLP"
-            and r["strategy"] == "detrended_rms"
-            and r["metric"] == "macro_f1"
-        ]
-        self.assertEqual(len(fv_sum), 1)
-        self.assertEqual(int(fv_sum[0]["count"]), 12)
-        self.assertAlmostEqual(float(fv_sum[0]["mean"]), statistics.mean(fv_vals), places=7)
-        self.assertAlmostEqual(float(fv_sum[0]["std"]), statistics.stdev(fv_vals), places=7)
-        self.assertAlmostEqual(float(fv_sum[0]["mean"]), 0.92020318, places=6)
+            (res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth" / "results.csv").write_text(
+                "Target,Model,Source_Combo,Test Condition,Seed,Macro F1,Fold_Status\n"
+                "CWRU_48k,MLP,UORED,Load_0HP,42,0.92,OK\n",
+                encoding="utf-8",
+            )
+            (res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth" / "summary.csv").write_text(
+                "Target,Model,Source_Combo,Macro_F1_Mean,Macro_F1_Std\n"
+                "CWRU_48k,MLP,UORED,0.92,0.0\n",
+                encoding="utf-8",
+            )
+            (res_dir / "dataset_validation_tl" / "validation_summary.csv").write_text(
+                "Dataset,Check,Expected,Actual,Status\n"
+                "CWRU_48k,rms_ref,1.0,1.0,OK\n",
+                encoding="utf-8",
+            )
+            (res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth" / "config.json").write_text(
+                json.dumps({"seed": 42}),
+                encoding="utf-8",
+            )
 
-        # 2. Check tl_balance_strategies smote detrended_rms MLP
-        orig_bs = load_csv_dicts(RESULTS_DIR / "tl_balance_strategies/run_20261012_150540/results.csv")
-        bs_vals = [
-            float(r["Macro F1"])
-            for r in orig_bs
-            if r["Target Dataset"] == "CWRU_48k"
-            and r["Model"] == "MLP"
-            and r["Variant"] == "detrended_rms"
-        ]
-        self.assertEqual(len(bs_vals), 12)
-        bs_sum = [
-            r for r in self.summary
-            if r["relative_path"] == "tl_balance_strategies/run_20261012_150540/results.csv"
-            and r["dataset"] == "CWRU_48k"
-            and r["model"] == "MLP"
-            and r["metric"] == "macro_f1"
-        ]
-        self.assertEqual(len(bs_sum), 1)
-        self.assertAlmostEqual(float(bs_sum[0]["mean"]), statistics.mean(bs_vals), places=7)
-        self.assertAlmostEqual(float(bs_sum[0]["mean"]), 0.93888498, places=6)
+            self._run_audit(res_dir, out_dir)
+            inventory = load_csv_dicts(out_dir / "results_inventory.csv")
+            self.assertEqual(len(inventory), 4)
 
-        # 3. Check tl_cross_dataset_mlp_tabnet UORED|Mechanical_Gear|Electric_Motor -> CWRU_48k MLP (36 fold evaluations)
-        orig_cd = load_csv_dicts(RESULTS_DIR / "tl_cross_dataset_mlp_tabnet/run_20261028_173310/results.csv")
-        cd_vals = [
-            float(r["Macro F1"])
-            for r in orig_cd
-            if r["Target"] == "CWRU_48k"
-            and r["Model"] == "MLP"
-            and r["Source_Combo"] == "UORED|Mechanical_Gear|Electric_Motor"
-            and r["Fold_Status"] == "OK"
-        ]
-        self.assertEqual(len(cd_vals), 36)
-        cd_sum = [
-            r for r in self.summary
-            if r["relative_path"] == "tl_cross_dataset_mlp_tabnet/run_20261028_173310/results.csv"
-            and r["dataset"] == "CWRU_48k"
-            and r["model"] == "MLP"
-            and r["sources"] == "UORED|Mechanical_Gear|Electric_Motor"
-            and r["metric"] == "macro_f1"
-        ]
-        self.assertEqual(len(cd_sum), 1)
-        self.assertEqual(int(cd_sum[0]["count"]), 36)
-        self.assertEqual(int(cd_sum[0]["n_seeds"]), 3)
-        self.assertEqual(int(cd_sum[0]["n_folds"]), 12)
-        self.assertAlmostEqual(float(cd_sum[0]["mean"]), statistics.mean(cd_vals), places=7)
-        self.assertAlmostEqual(float(cd_sum[0]["mean"]), 0.92318622, places=6)
+            csv_items = [r for r in inventory if r["type"] == ".csv"]
+            self.assertEqual(len(csv_items), 3)
+            errors = [r for r in inventory if r["status"] == "error"]
+            self.assertEqual(errors, [])
 
-    def test_anomaly_detection_shifted_columns_and_tabnet_errors(self):
-        shifted = [a for a in self.anomalies if a["anomaly_type"] == "SHIFTED_COLUMN_CORRUPTION"]
-        self.assertEqual(len(shifted), 100)
+            granularities = {r["granularity"] for r in csv_items}
+            self.assertEqual(granularities, {"fold_level", "summary", "dataset_audit"})
+            self.assertTrue((out_dir / "EXPERIMENTAL_RESULTS_REPORT.md").is_file())
 
-        non_ok = [a for a in self.anomalies if a["anomaly_type"] == "NON_OK_STATUS"]
-        self.assertEqual(len(non_ok), 60)
-        for a in non_ok:
-            self.assertEqual(a["dataset"], "PU")
-            self.assertEqual(a["model"], "TabNet")
-            self.assertEqual(a["fold"], "C4_1500rpm_0.7Nm_400N")
+    def test_summary_statistics_from_synthetic_multiseed_fold_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            res_dir = tmp_path / "results"
+            out_dir = tmp_path / "audit_out"
+            run_dir = res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth"
+            run_dir.mkdir(parents=True)
 
-        # Verify that shifted MLP (Scratch) rows in baseline_loco_results_20261003_052352.csv
-        # are marked invalid and not averaged as valid macro_f1
-        corrupted_mlp = [
-            r for r in self.summary
-            if r["relative_path"] == "baseline_loco_results_20261003_052352.csv"
-            and r["model"] == "MLP (Scratch)"
-            and r["metric"] == "macro_f1"
-        ]
-        for r in corrupted_mlp:
-            self.assertEqual(int(r["count"]), 0)
-            self.assertGreater(int(r["invalid_count"]), 0)
+            rows = [
+                ("CWRU_48k", "MLP", "UORED|HUST", "Fold_1", "42", "0.90", "OK"),
+                ("CWRU_48k", "MLP", "UORED|HUST", "Fold_2", "42", "0.94", "OK"),
+                ("CWRU_48k", "MLP", "UORED|HUST", "Fold_1", "123", "0.91", "OK"),
+                ("CWRU_48k", "MLP", "UORED|HUST", "Fold_2", "123", "0.95", "OK"),
+            ]
+            lines = ["Target,Model,Source_Combo,Test Condition,Seed,Macro F1,Fold_Status"]
+            lines.extend(",".join(r) for r in rows)
+            (run_dir / "results.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            self._run_audit(res_dir, out_dir)
+            summary = load_csv_dicts(out_dir / "metrics_summary.csv")
+            vals = [float(r[5]) for r in rows]
+
+            matched = [
+                r
+                for r in summary
+                if r["relative_path"] == "tl_cross_dataset_mlp_tabnet/run_synth/results.csv"
+                and r["dataset"] == "CWRU_48k"
+                and r["model"] == "MLP"
+                and r["sources"] == "UORED|HUST"
+                and r["metric"] == "macro_f1"
+            ]
+            self.assertEqual(len(matched), 1)
+            self.assertEqual(int(matched[0]["count"]), 4)
+            self.assertEqual(int(matched[0]["n_seeds"]), 2)
+            self.assertEqual(int(matched[0]["n_folds"]), 2)
+            self.assertAlmostEqual(float(matched[0]["mean"]), statistics.mean(vals), places=7)
+            self.assertAlmostEqual(float(matched[0]["std"]), statistics.stdev(vals), places=7)
+
+    def test_anomaly_detection_shifted_columns_and_non_ok_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            res_dir = tmp_path / "results"
+            out_dir = tmp_path / "audit_out"
+            res_dir.mkdir(parents=True)
+
+            # Synthetic shifted-column corruption (4-tuple unpacked into 5 columns)
+            (res_dir / "baseline_loco_results_synth.csv").write_text(
+                "Dataset,Model,Test Condition,Seed,Accuracy,Bal Acc,Macro F1,ROC-AUC,Status\n"
+                "CWRU_12k,MLP (Scratch),Load_0HP,42,0.85,0.84,0.86,PureMLPBaseline(64),OK\n"
+                "CWRU_12k,RandomForest,Load_0HP,42,0.92,0.91,0.91,0.98,OK\n",
+                encoding="utf-8",
+            )
+
+            # Synthetic non-OK fold execution error
+            tl_dir = res_dir / "tl_cross_dataset_mlp_tabnet" / "run_synth"
+            tl_dir.mkdir(parents=True)
+            (tl_dir / "results.csv").write_text(
+                "Target,Model,Source_Combo,Test Condition,Seed,Macro F1,Fold_Status,Error_Message\n"
+                "PU,TabNet,UORED,C4_1500rpm_0.7Nm_400N,42,0.0,ERROR_MODEL_EXECUTION,BatchNorm1d 1-sample\n"
+                "PU,TabNet,UORED,C1_1500rpm_0.7Nm_1000N,42,0.55,OK,\n",
+                encoding="utf-8",
+            )
+
+            self._run_audit(res_dir, out_dir)
+            anomalies = load_csv_dicts(out_dir / "anomalies_and_warnings.csv")
+            summary = load_csv_dicts(out_dir / "metrics_summary.csv")
+
+            shifted = [a for a in anomalies if a["anomaly_type"] == "SHIFTED_COLUMN_CORRUPTION"]
+            self.assertEqual(len(shifted), 1)
+            self.assertEqual(shifted[0]["model"], "MLP (Scratch)")
+
+            non_ok = [a for a in anomalies if a["anomaly_type"] == "NON_OK_STATUS"]
+            self.assertEqual(len(non_ok), 1)
+            self.assertEqual(non_ok[0]["dataset"], "PU")
+            self.assertEqual(non_ok[0]["model"], "TabNet")
+            self.assertEqual(non_ok[0]["fold"], "C4_1500rpm_0.7Nm_400N")
+
+            corrupted_mlp = [
+                r
+                for r in summary
+                if r["relative_path"] == "baseline_loco_results_synth.csv"
+                and r["model"] == "MLP (Scratch)"
+                and r["metric"] == "macro_f1"
+            ]
+            self.assertEqual(len(corrupted_mlp), 1)
+            self.assertEqual(int(corrupted_mlp[0]["count"]), 0)
+            self.assertGreater(int(corrupted_mlp[0]["invalid_count"]), 0)
+
+            tabnet_pu = [
+                r
+                for r in summary
+                if r["relative_path"] == "tl_cross_dataset_mlp_tabnet/run_synth/results.csv"
+                and r["model"] == "TabNet"
+                and r["metric"] == "macro_f1"
+            ]
+            self.assertEqual(len(tabnet_pu), 1)
+            self.assertEqual(int(tabnet_pu[0]["count"]), 1)
+            self.assertEqual(int(tabnet_pu[0]["invalid_count"]), 1)
+            self.assertAlmostEqual(float(tabnet_pu[0]["mean"]), 0.55, places=6)
 
     def test_synthetic_edge_cases_in_tempdir(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,26 +190,27 @@ class TestAuditExperimentalResultsValidation(unittest.TestCase):
             res_dir.mkdir()
             sample_csv = res_dir / "custom_exp.csv"
             sample_csv.write_text(
-                "Dataset,Model,Test Condition,Seed,Custom_Unknown_Col,Macro F1,Status\n"
-                "CWRU_48k,MLP,Fold_1,42,foo,0.95,OK\n"
-                "CWRU_48k,MLP,Fold_2,42,bar,0.85,ERROR_FIT\n",
+                "Dataset,Model,Test Condition,Seed,Custom_Unknown_Col,Macro F1,ROC-AUC,Status\n"
+                "CWRU_48k,MLP,Fold_1,42,foo,0.95,NaN,OK\n"
+                "CWRU_48k,MLP,Fold_2,42,bar,0.85,0.90,ERROR_FIT\n",
                 encoding="utf-8",
             )
-            subprocess.run(
-                [sys.executable, str(AUDIT_SCRIPT), "--results-dir", str(res_dir), "--output-dir", str(out_dir)],
-                cwd=str(PROJECT_ROOT),
-                check=True,
-                capture_output=True,
-            )
+            self._run_audit(res_dir, out_dir)
             inv = load_csv_dicts(out_dir / "results_inventory.csv")
             self.assertEqual(len(inv), 1)
             self.assertEqual(inv[0]["unrecognized_columns"], "Custom_Unknown_Col")
 
+            anomalies = load_csv_dicts(out_dir / "anomalies_and_warnings.csv")
+            types = {a["anomaly_type"] for a in anomalies}
+            self.assertIn("ROC_AUC_NAN_MISSING_CLASS", types)
+            self.assertIn("NON_OK_STATUS", types)
+
             summ = load_csv_dicts(out_dir / "metrics_summary.csv")
-            self.assertEqual(len(summ), 1)
-            self.assertEqual(int(summ[0]["count"]), 1)
-            self.assertEqual(int(summ[0]["invalid_count"]), 1)
-            self.assertAlmostEqual(float(summ[0]["mean"]), 0.95, places=6)
+            f1_summ = [r for r in summ if r["metric"] == "macro_f1"]
+            self.assertEqual(len(f1_summ), 1)
+            self.assertEqual(int(f1_summ[0]["count"]), 1)
+            self.assertEqual(int(f1_summ[0]["invalid_count"]), 1)
+            self.assertAlmostEqual(float(f1_summ[0]["mean"]), 0.95, places=6)
 
 
 if __name__ == "__main__":

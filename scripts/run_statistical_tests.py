@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Paired Statistical Significance Analysis for VibNet-1D Multi-Round LOCO / SSDA / TL / DG.
+Paired Statistical Significance Analysis for VibNet Multi-Round LOCO / SSDA / TL / DG.
 
 Implements strictly non-parametric paired hypothesis testing on aligned fold evaluations
 using `scipy.stats`, `numpy`, and `pandas` (zero external posthoc package dependency):

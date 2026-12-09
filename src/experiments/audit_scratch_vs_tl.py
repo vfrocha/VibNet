@@ -486,7 +486,7 @@ def generate_audit_report_markdown(
 
 ## 1. Resumo Executivo da Auditoria (14 Dimensões Inspecionadas)
 
-Antes de implementar ou executar o benchmark **Scratch vs. Transfer Learning (`MLP` e `TabNet`)**, foram inspecionados todos os scripts, modelos, configurações e artefatos de resultados existentes no repositório **VibNet-1D**:
+Antes de implementar ou executar o benchmark **Scratch vs. Transfer Learning (`MLP` e `TabNet`)**, foram inspecionados todos os scripts, modelos, configurações e artefatos de resultados existentes no repositório **VibNet**:
 
 1. **Implementação atual do `baseline_loco_v2`** ([`src/experiments/run_baseline_loco_v2.py`](../../../src/experiments/run_baseline_loco_v2.py)):
    - Avalia os 5 datasets alvo (`CWRU_12k`: 4 folds, `CWRU_48k`: 12 folds, `HUST_Gearbox`: 30 folds, `UOEMD`: 16 folds, `PU`: 4 folds; total = **66 folds LOCO**), variante `detrended_rms` (`data/processed_tl/detrended_rms/`), 141 features (`extract_fusion_features` + `extract_advanced_features`), estratégias `["none", "smote"]` e seeds `[42, 123, 2026]`.

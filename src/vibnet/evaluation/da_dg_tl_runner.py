@@ -1,5 +1,5 @@
 """
-Real Execution Engine for the VibNet-1D DA, DG, and TL Experimental Matrix
+Real Execution Engine for the VibNet DA, DG, and TL Experimental Matrix
 (`src.vibnet.evaluation.da_dg_tl_runner`).
 
 Reuses all methodological primitives from `da_dg_tl_protocol`, `protocols`, `metrics`,

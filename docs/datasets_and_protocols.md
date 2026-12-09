@@ -1,6 +1,6 @@
-# Datasets, Pré-processamento e Protocolos de Avaliação — VibNet-1D
+# Datasets, Pré-processamento e Protocolos de Avaliação — VibNet
 
-Este documento cataloga os 10 conjuntos de dados de vibração utilizados no projeto **VibNet-1D**, as transformações de pré-processamento no domínio do tempo (`data/processed_tl/`) e os protocolos de avaliação adotados nos experimentos **TabVibNet**.
+Este documento cataloga os 10 conjuntos de dados de vibração utilizados no projeto **VibNet**, as transformações de pré-processamento no domínio do tempo (`data/processed_tl/`) e os protocolos de avaliação adotados nos experimentos **TabVibNet**.
 
 ---
 

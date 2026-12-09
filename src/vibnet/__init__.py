@@ -1,7 +1,7 @@
 """
-VibNet-1D Modular Architecture (`src.vibnet`).
+VibNet Modular Architecture (`src.vibnet`).
 
-Organizes the VibNet-1D research framework into reusable components for:
+Organizes the VibNet research framework into reusable components for:
 - `src.vibnet.data`: Canonical dataset registry (`DatasetSpec`), sampling rates,
   reference RMS mapping, and dataset validation interfaces.
 - `src.vibnet.preprocessing`: Signal RMS reference normalization and leak-free

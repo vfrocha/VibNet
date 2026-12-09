@@ -1,6 +1,6 @@
 """
 Evaluation protocols, target-only balancing, metrics, and provenance recording
-for VibNet-1D (`src.vibnet.evaluation`).
+for VibNet (`src.vibnet.evaluation`).
 """
 
 from src.vibnet.evaluation.balancing import (

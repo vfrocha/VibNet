@@ -1,4 +1,4 @@
-# Configuração declarativa do instalador reproduzível do VibNet-1D (`scripts/setup/setup_config.yaml`).
+# Configuração declarativa do instalador reproduzível do VibNet (`scripts/setup/setup_config.yaml`).
 #
 # IMPORTANTE: A lista canônica de datasets, taxas de amostragem (`fs_hz`) e classes
 # normais de referência NÃO é duplicada aqui; ela é lida dinamicamente de

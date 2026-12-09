@@ -2,7 +2,7 @@
 
 ## Contexto e estrutura
 
-O VibNet-1D é um projeto de pesquisa para diagnóstico de falhas em máquinas rotativas com sinais de vibração, aprendizado profundo e transferência entre datasets e condições operacionais. `src/data/` contém preparação e validação de datasets; `src/features/`, extração de atributos; `src/models/`, arquiteturas e treinamento; `src/preprocessing/`, normalização; `src/experiments/`, experimentos (os anteriores ficam em `old_experiments/`). `scripts/` reúne utilitários e pontos de entrada, `notebooks/` exploração, `docs/` documentação e `results/` saídas geradas. Prefira adicionar módulos e scripts novos a sobrescrever experimentos existentes.
+O VibNet é um projeto de pesquisa para diagnóstico de falhas em máquinas rotativas com sinais de vibração, aprendizado profundo e transferência entre datasets e condições operacionais. `src/data/` contém preparação e validação de datasets; `src/features/`, extração de atributos; `src/models/`, arquiteturas e treinamento; `src/preprocessing/`, normalização; `src/experiments/`, experimentos. `scripts/` reúne utilitários e pontos de entrada, `notebooks/` exploração, `docs/` documentação e `results/` saídas geradas. Prefira adicionar módulos e scripts novos a sobrescrever experimentos existentes.
 
 ## Desenvolvimento e estilo
 

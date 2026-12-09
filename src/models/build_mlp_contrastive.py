@@ -1,4 +1,4 @@
-"""MLP classifiers and supervised contrastive training for VibNet-1D."""
+"""MLP classifiers and supervised contrastive training for VibNet."""
 
 from __future__ import annotations
 

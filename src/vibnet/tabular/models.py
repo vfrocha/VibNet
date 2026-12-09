@@ -25,7 +25,7 @@ from src.vibnet.evaluation.balancing import trim_single_remainder_sample
 
 @dataclass(frozen=True)
 class TabularModelOutput:
-    """Normalized return contract for all tabular models in VibNet-1D."""
+    """Normalized return contract for all tabular models in VibNet."""
 
     accuracy: float
     macro_f1: float

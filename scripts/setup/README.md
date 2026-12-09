@@ -1,6 +1,6 @@
-# Guia de Instalação Reproduzível e Preparação de Dados — VibNet-1D
+# Guia de Instalação Reproduzível e Preparação de Dados — VibNet
 
-Este diretório (`scripts/setup/`) contém o sistema automatizado e idempotente de instalação, download, preparação de datasets e validação de ambiente do projeto **VibNet-1D**, projetado prioritariamente para estações e servidores **Linux** de laboratório (Ubuntu 22.04 LTS e 24.04 LTS).
+Este diretório (`scripts/setup/`) contém o sistema automatizado e idempotente de instalação, download, preparação de datasets e validação de ambiente do projeto **VibNet**, projetado prioritariamente para estações e servidores **Linux** de laboratório (Ubuntu 22.04 LTS e 24.04 LTS).
 
 ---
 
@@ -27,12 +27,12 @@ Caso a máquina ainda não possua `git` ou `python3-venv`:
 sudo apt-get update
 sudo apt-get install -y git python3 python3-venv python3-pip unrar p7zip-full
 ```
-*(O instalador do VibNet-1D **não utiliza `sudo`** para instalar pacotes Python; tudo é instalado de forma isolada dentro de `.venv`).*
+*(O instalador do VibNet **não utiliza `sudo`** para instalar pacotes Python; tudo é instalado de forma isolada dentro de `.venv`).*
 
 ### Instalação completa padrão (ambiente + todos os datasets disponíveis)
 ```bash
-git clone https://github.com/vfrocha/VibNet-1D.git
-cd VibNet-1D
+git clone https://github.com/vfrocha/VibNet.git
+cd VibNet
 bash scripts/setup/install_linux.sh
 ```
 
@@ -200,8 +200,8 @@ Para replicar exatamente o ambiente e aproveitar os datasets já baixados/proces
 
 1. **Clonar o repositório na máquina de destino no mesmo commit**:
    ```bash
-   git clone https://github.com/vfrocha/VibNet-1D.git
-   cd VibNet-1D
+   git clone https://github.com/vfrocha/VibNet.git
+   cd VibNet
    ```
 2. **Copiar ou montar via NFS/rsync os diretórios de dados já baixados/processados** da máquina de origem:
    ```bash

@@ -314,7 +314,7 @@ def download_url_with_resume(
     part_path = dest_path.with_name(dest_path.name + ".part")
 
     existing_bytes = part_path.stat().st_size if part_path.exists() else 0
-    headers: Dict[str, str] = {"User-Agent": "VibNet-1D-Installer/1.0"}
+    headers: Dict[str, str] = {"User-Agent": "VibNet-Installer/1.0"}
     if existing_bytes > 0:
         headers["Range"] = f"bytes={existing_bytes}-"
 
@@ -641,7 +641,7 @@ def format_dataset_catalog_table(setup_cfg: Optional[Mapping[str, Any]] = None) 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Gerenciador de download e inventário dos datasets do VibNet-1D."
+        description="Gerenciador de download e inventário dos datasets do VibNet."
     )
     parser.add_argument(
         "--list",
@@ -693,7 +693,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     est = estimate_disk_requirements(selected, target_raw_dir, setup_cfg=setup_cfg)
 
     print("=" * 72)
-    print(" ESTIMATIVA DE ESPAÇO E PREPARAÇÃO DE DOWNLOAD — VIBNET-1D")
+    print(" ESTIMATIVA DE ESPAÇO E PREPARAÇÃO DE DOWNLOAD — VIBNET")
     print("=" * 72)
     print(f"Diretório Bruto (VIBNET_RAW_DIR) : {target_raw_dir}")
     print(f"Datasets Selecionados ({len(selected)})       : {', '.join(selected)}")

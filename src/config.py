@@ -1,12 +1,11 @@
-"""Gerenciador central de configurações e caminhos do VibNet-1D.
+"""Gerenciador central de configurações e caminhos do VibNet.
 
 Centraliza a resolução de diretórios do projeto utilizando `pathlib.Path` e
-variáveis de ambiente para garantir portabilidade entre servidores Linux
-(Andromeda/Hydra), máquinas locais e Google Colab:
+variáveis de ambiente para garantir portabilidade entre estações locais,
+servidores Linux e Google Colab:
 
 - `VIBNET_RAW_DIR`: Diretório dos datasets brutos (`vibdata`).
-  Fallback: `/home/vfrocha/VibNet_Project/raw_data` (se existir no servidor)
-  ou `<raiz_do_repo>/data/raw`.
+  Fallback: `<raiz_do_repo>/data/raw`.
 - `VIBNET_PROCESSED_DIR`: Diretório das janelas 1D processadas (`.npy`).
   Fallback: `<raiz_do_repo>/data/processed`.
 - `VIBNET_PROCESSED_TL_DIR`: Diretório das variantes de Transfer Learning.
@@ -22,15 +21,11 @@ from pathlib import Path
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 
-_LEGACY_SERVER_RAW_DIR: Path = Path("/home/vfrocha/VibNet_Project/raw_data")
-
 
 def _resolve_raw_data_dir() -> Path:
     env_raw = os.environ.get("VIBNET_RAW_DIR")
     if env_raw:
         return Path(env_raw).expanduser().resolve()
-    if _LEGACY_SERVER_RAW_DIR.exists():
-        return _LEGACY_SERVER_RAW_DIR
     return PROJECT_ROOT / "data" / "raw"
 
 

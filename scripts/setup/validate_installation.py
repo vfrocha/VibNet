@@ -80,12 +80,17 @@ CORE_PROJECT_MODULES: List[str] = [
 ]
 
 EXPERIMENT_SCRIPTS_TO_CHECK: List[str] = [
+    "src/experiments/run_paper_v2_all6_smote.py",
+    "src/experiments/run_paper_v2_baselines_default.py",
+    "src/experiments/run_paper_v2_baselines_nested_cv.py",
     "src/experiments/run_baseline_loco_v2.py",
     "src/experiments/run_scratch_vs_tl_benchmark.py",
     "src/experiments/run_scratch_vs_tl_classical_baselines.py",
     "src/experiments/analyze_scratch_tl_classical_comparison.py",
-    "src/experiments/run_tabvibnet_linear_probing.py",
     "src/experiments/run_time_scratch_ablation.py",
+    "experiments/tabvibnet/run_cross_dataset_tl.py",
+    "experiments/tabvibnet/run_contrastive_tl.py",
+    "experiments/tabvibnet/run_variants_and_balance.py",
     "scripts/exp_tl_cross_dataset_mlp_tabnet.py",
     "scripts/exp_tl_contrastive_mlp.py",
     "scripts/exp_tl_balance_strategies.py",
@@ -141,7 +146,7 @@ def check_dependencies() -> Dict[str, Any]:
 
 
 def check_core_module_imports() -> Dict[str, Any]:
-    """Tenta importar os módulos centrais do VibNet-1D."""
+    """Tenta importar os módulos centrais do VibNet."""
     results: Dict[str, Dict[str, Any]] = {}
     failed_mandatory: List[str] = []
 
@@ -351,7 +356,7 @@ def format_markdown_report(report: Mapping[str, Any]) -> str:
     scripts = report["experiment_scripts"]
 
     lines: List[str] = [
-        "# Relatório de Diagnóstico da Instalação — VibNet-1D",
+        "# Relatório de Diagnóstico da Instalação — VibNet",
         "",
         f"- **Data/Hora (UTC)**: `{report['timestamp_utc']}`",
         f"- **Status Geral do Ambiente**: **`{'APROVADO (OK)' if report['overall_environment_ok'] else 'PENDÊNCIAS DETECTADAS'}`**",
@@ -544,7 +549,7 @@ def validate_installation(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Valida a instalação do VibNet-1D e gera installation_report.{json,md}."
+        description="Valida a instalação do VibNet e gera installation_report.{json,md}."
     )
     parser.add_argument(
         "--raw-dir",
@@ -593,7 +598,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     print("=" * 72)
-    print(" VALIDAÇÃO DA INSTALAÇÃO — VIBNET-1D")
+    print(" VALIDAÇÃO DA INSTALAÇÃO — VIBNET")
     print("=" * 72)
     print(f"Status Geral do Ambiente : {'APROVADO (OK)' if report['overall_environment_ok'] else 'COM FALHAS'}")
     print(f"Relatório JSON           : {report['report_paths']['json']}")

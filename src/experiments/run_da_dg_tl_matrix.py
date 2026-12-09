@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Entrypoint for the VibNet-1D Domain Adaptation (DA), Domain Generalization (DG),
+Entrypoint for the VibNet Domain Adaptation (DA), Domain Generalization (DG),
 and Transfer Learning (TL) experimental matrix (`src/experiments/run_da_dg_tl_matrix.py`).
 
 Supports:
@@ -942,7 +942,7 @@ def execute_matrix_plan(
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Orquestrador reprodutível para a matriz experimental DA, DG e TL (VibNet-1D)."
+        description="Orquestrador reprodutível para a matriz experimental DA, DG e TL (VibNet)."
     )
     parser.add_argument(
         "--config",
