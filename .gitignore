@@ -23,6 +23,40 @@ results/da_dg_tl_matrix/run_paper_v2_baselines_default/**
 !results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.json
 !results/da_dg_tl_matrix/run_paper_v2_baselines_default/**/*.md
 
+!results/time_domain/
+results/time_domain/*
+!results/time_domain/benchmark_1d/
+results/time_domain/benchmark_1d/*
+!results/time_domain/benchmark_1d/wave1/
+!results/time_domain/benchmark_1d/wave2/
+!results/time_domain/benchmark_1d/wave3/
+
+# Allow only lightweight benchmark_1d results (.csv, .xlsx, .json, .md) in wave1, wave2, wave3
+results/time_domain/benchmark_1d/wave1/**
+!results/time_domain/benchmark_1d/wave1/**/
+!results/time_domain/benchmark_1d/wave1/**/*.csv
+!results/time_domain/benchmark_1d/wave1/**/*.xlsx
+!results/time_domain/benchmark_1d/wave1/**/*.json
+!results/time_domain/benchmark_1d/wave1/**/*.md
+
+results/time_domain/benchmark_1d/wave2/**
+!results/time_domain/benchmark_1d/wave2/**/
+!results/time_domain/benchmark_1d/wave2/**/*.csv
+!results/time_domain/benchmark_1d/wave2/**/*.xlsx
+!results/time_domain/benchmark_1d/wave2/**/*.json
+!results/time_domain/benchmark_1d/wave2/**/*.md
+
+results/time_domain/benchmark_1d/wave3/**
+!results/time_domain/benchmark_1d/wave3/**/
+!results/time_domain/benchmark_1d/wave3/**/*.csv
+!results/time_domain/benchmark_1d/wave3/**/*.xlsx
+!results/time_domain/benchmark_1d/wave3/**/*.json
+!results/time_domain/benchmark_1d/wave3/**/*.md
+
+# Ignore per-job directories in benchmark_1d (keep only wave-level summaries & statistical tests)
+results/time_domain/benchmark_1d/*/jobs/
+results/time_domain/benchmark_1d/*/jobs/**
+
 # Ensure curated documentation results remain tracked
 !docs/results/
 !docs/results/**/*.csv
