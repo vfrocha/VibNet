@@ -1,0 +1,161 @@
+# Declarative configuration for VibNet-1D Wave 4 (Autonomous All-1D & Hybrid Fusion)
+# (`configs/time_domain/wave4_all_1d.yaml`).
+# Zero 2D / spectrograms. 100% paired with the 33 canonical LOCO folds,
+# SSDA 10/90 recording splits, DG 8-class zero-shot evaluation, and seeds (42, 123, 2026).
+
+experiment_id: "vibnet_1d_wave4_all_1d"
+experiment_family: "time_domain_and_hybrid"
+protocol: "LOCO"
+seeds:
+  - 42
+  - 123
+  - 2026
+
+output_dir: "results/time_domain/benchmark_1d"
+cache_dir: "results/time_domain/pretrain_cache"
+tabular_cache_dir: "results/time_domain/tabular_141_cache"
+
+data:
+  target_len: 6144
+  supported_target_lengths:
+    - 2048
+    - 4096
+    - 6144
+  cwru48k_rms_policy: "external_cwru12k_train_normal"
+  cap_ims_pretrain: 1000
+  val_fraction_sources: 0.20
+  sources_pool:
+    - "UORED"
+    - "HUST"
+    - "MFPT"
+    - "IMS"
+    - "Mechanical_Gear"
+    - "Electric_Motor"
+  healthy_class_by_source:
+    UORED: "Class_Normal"
+    HUST: "Class_Normal"
+    MFPT: "Class_23"
+    IMS: "Class_6"
+    Mechanical_Gear: "Class_Healthy"
+    Electric_Motor: "Class_Healthy"
+  supervised_bearing_sources:
+    - "HUST"
+    - "UORED"
+    - "MFPT"
+  dg_da_targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+  tl_targets:
+    - "CWRU_12k"
+    - "CWRU_48k"
+    - "PU"
+    - "HUST_Gearbox"
+    - "UOEMD"
+  target_loco_grouping:
+    CWRU_12k: "native_condition"
+    CWRU_48k: "by_severity"
+    PU: "native_condition"
+    HUST_Gearbox: "by_speed"
+    UOEMD: "native_condition"
+
+training:
+  latent_dim: 256
+  batch_size: 64
+  pretrain_epochs: 30
+  finetune_epochs: 30
+  linear_probe_epochs: 25
+  scratch_epochs: 30
+  dg_epochs: 30
+  da_intermediate_epochs: 30
+  ssda_epochs: 30
+  lr_pretrain: 0.001
+  lr_finetune: 0.0005
+  lr_linear_probe: 0.001
+  lr_scratch: 0.001
+  weight_decay: 0.0001
+  dropout: 0.2
+  mae_block_size: 64
+  mae_mask_ratio: 0.5
+  contrastive_temperature: 0.2
+  ssda_labeled_fraction: 0.10
+  ssda_min_recordings_per_class: 1
+  # Wave 4 adaptation and hybrid fusion hyperparameters
+  tent_steps: 3
+  tent_lr: 0.001
+  ssda_conf_threshold: 0.70
+  ssda_min_keep_ratio: 0.20
+  ssda_align_weight: 0.5
+  ssda_pseudo_weight: 0.5
+  late_fusion_alpha: 0.5
+  fusion_dim: 128
+
+wave4:
+  description: "Wave 4: Autonomous 4-block 1D & hybrid fusion benchmark (zero 2D) over 33 LOCO folds and seeds (42, 123, 2026)."
+  default_seeds:
+    - 42
+    - 123
+    - 2026
+  blocks:
+    A:
+      name: "phys3_in"
+      description: "Block A: 3-channel physical input (signal, jerk, Hilbert envelope) with InstanceNorm1d."
+      architectures:
+        - "resnet18_1d"
+        - "multiscale_resnet1d"
+      norm_mode: "phys3_channel"
+      norm_layer: "instance"
+      resample_mode: "poly"
+      pretrain_modes:
+        - "contrastive_1d"
+      protocols:
+        - "dg"
+        - "ssda"
+        - "tl_ft"
+    B:
+      name: "new_backbones"
+      description: "Block B: Physics-grounded SincNet-1D and dilated TCN-SE-1D backbones."
+      architectures:
+        - "sincnet_1d"
+        - "tcn_se_1d"
+      norm_mode: "dual_channel"
+      norm_layer: "batch"
+      resample_mode: "poly"
+      pretrain_modes:
+        - "contrastive_1d"
+      protocols:
+        - "dg"
+        - "ssda"
+        - "tl_ft"
+    C:
+      name: "explicit_da"
+      description: "Block C: DG TTA (AdaBN, TENT) and SSDA with CORAL/MMD + confidence pseudo-labeling (reuses cached contrastive_1d/mae_1d)."
+      architectures:
+        - "resnet18_1d"
+        - "multiscale_resnet1d"
+      norm_mode: "dual_channel"
+      norm_layer: "batch"
+      resample_mode: "poly"
+      pretrain_modes:
+        - "contrastive_1d"
+        - "mae_1d"
+      protocols:
+        - "dg_adabn"
+        - "dg_tent"
+        - "ssda_coral_conf"
+        - "ssda_mmd_conf"
+    D:
+      name: "hybrid_fusion"
+      description: "Block D: Hybrid VibNet-1D + TabVibNet 141 fusion (Late Fusion LGBM/MLP and Cross-Modal Gated Fusion)."
+      architectures:
+        - "resnet18_1d"
+        - "multiscale_resnet1d"
+      norm_mode: "dual_channel"
+      norm_layer: "batch"
+      resample_mode: "poly"
+      pretrain_modes:
+        - "contrastive_1d"
+      protocols:
+        - "tl_late_fusion_lgbm"
+        - "tl_late_fusion_mlp"
+        - "tl_gated_fusion"

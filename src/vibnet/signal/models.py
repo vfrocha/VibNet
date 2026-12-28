@@ -2,45 +2,75 @@
 Unified 1D time-domain neural backbone factory and modular heads
 (`src.vibnet.signal.models`).
 
-Exposes `build_1d_backbone(arch_name, in_channels, latent_dim=256)` with a shared
-`.encode(x)` embedding interface (`(B, C, L) -> (B, latent_dim)`) across four
-complementary 1D architectures:
+Exposes `build_1d_backbone(arch_name, in_channels, latent_dim=256, norm_layer='batch')`
+with a shared `.encode(x)` embedding interface (`(B, C, L) -> (B, latent_dim)`) across
+six complementary 1D architectures:
   - `resnet18_1d`: Standard 1D ResNet-18 (`kernel_size=7` stem).
   - `wdcnn_resnet1d`: Wide-kernel first conv (`kernel_size=64, stride=16`) + 1D residual blocks.
   - `multiscale_resnet1d`: Residual blocks with parallel `kernel_size=(3, 7, 15)` branches.
   - `cnn1d_bigru`: 1D Conv stem + 2-layer BiGRU + temporal attention pooling.
+  - `sincnet_1d`: Learnable band-pass Sinc filters + rectification/pooling envelope demodulation + residual 1D stages.
+  - `tcn_se_1d`: Dilated residual TCN blocks (`d = [1, 2, 4, 8, 16, 32]`) with Squeeze-and-Excitation.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.models.resnet1d_time import BasicBlock1D
-
 SUPPORTED_1D_ARCHITECTURES: Tuple[str, ...] = (
     "resnet18_1d",
     "wdcnn_resnet1d",
     "multiscale_resnet1d",
     "cnn1d_bigru",
+    "sincnet_1d",
+    "tcn_se_1d",
 )
+SUPPORTED_NORM_LAYERS: Tuple[str, ...] = ("batch", "instance")
+
+
+def make_norm_1d(num_channels: int, norm_layer: str = "batch") -> nn.Module:
+    """Instantiate a 1D normalization layer (`batch` or affine `instance`)."""
+    key = str(norm_layer).strip().lower()
+    if key == "batch":
+        return nn.BatchNorm1d(int(num_channels))
+    if key == "instance":
+        return nn.InstanceNorm1d(
+            int(num_channels), affine=True, track_running_stats=False
+        )
+    raise ValueError(
+        f"Unsupported norm_layer='{norm_layer}'. Expected one of {SUPPORTED_NORM_LAYERS}."
+    )
 
 
 class TimeDomainBackbone(nn.Module):
     """Base contract for all 1D time-domain encoders exposing `.encode(x)`."""
 
-    def __init__(self, arch_name: str, in_channels: int, latent_dim: int = 256) -> None:
+    def __init__(
+        self,
+        arch_name: str,
+        in_channels: int,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+    ) -> None:
         super().__init__()
         if int(in_channels) <= 0:
             raise ValueError(f"in_channels must be positive, got {in_channels}.")
         if int(latent_dim) <= 0:
             raise ValueError(f"latent_dim must be positive, got {latent_dim}.")
+        n_key = str(norm_layer).strip().lower()
+        if n_key not in SUPPORTED_NORM_LAYERS:
+            raise ValueError(
+                f"Unsupported norm_layer='{norm_layer}'. Expected one of {SUPPORTED_NORM_LAYERS}."
+            )
         self.arch_name = str(arch_name)
         self.in_channels = int(in_channels)
         self.latent_dim = int(latent_dim)
+        self.norm_layer = n_key
 
     def _prepare_input(self, x: torch.Tensor) -> torch.Tensor:
         if x.ndim == 2:
@@ -68,28 +98,83 @@ class TimeDomainBackbone(nn.Module):
         return self.encode(x)
 
 
+class NormBasicBlock1D(nn.Module):
+    """
+    1D residual basic block with configurable `norm_layer` (`batch` | `instance`).
+    Uses identical parameter names (`conv1`, `bn1`, `conv2`, `bn2`, `downsample`)
+    as `BasicBlock1D` so cached Wave 1-3 checkpoints load without key remapping.
+    """
+
+    expansion: int = 1
+
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        stride: int = 1,
+        downsample: Optional[nn.Module] = None,
+        norm_layer: str = "batch",
+    ) -> None:
+        super().__init__()
+        self.conv1 = nn.Conv1d(
+            in_channels,
+            out_channels,
+            kernel_size=3,
+            stride=stride,
+            padding=1,
+            bias=False,
+        )
+        self.bn1 = make_norm_1d(out_channels, norm_layer=norm_layer)
+        self.relu = nn.ReLU(inplace=True)
+        self.conv2 = nn.Conv1d(
+            out_channels,
+            out_channels,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            bias=False,
+        )
+        self.bn2 = make_norm_1d(out_channels, norm_layer=norm_layer)
+        self.downsample = downsample
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        identity = self.downsample(x) if self.downsample is not None else x
+        out = self.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        return self.relu(out + identity)
+
+
 def _make_residual_stage(
     block_cls: type[nn.Module],
     in_planes: int,
     out_channels: int,
     num_blocks: int,
     stride: int,
+    norm_layer: str = "batch",
 ) -> Tuple[nn.Sequential, int]:
     downsample: Optional[nn.Module] = None
     if stride != 1 or in_planes != out_channels:
         downsample = nn.Sequential(
             nn.Conv1d(in_planes, out_channels, kernel_size=1, stride=stride, bias=False),
-            nn.BatchNorm1d(out_channels),
+            make_norm_1d(out_channels, norm_layer=norm_layer),
         )
-    layers = [block_cls(in_planes, out_channels, stride=stride, downsample=downsample)]
+    layers = [
+        block_cls(
+            in_planes,
+            out_channels,
+            stride=stride,
+            downsample=downsample,
+            norm_layer=norm_layer,
+        )
+    ]
     cur_planes = out_channels
     for _ in range(1, num_blocks):
-        layers.append(block_cls(cur_planes, out_channels, stride=1))
+        layers.append(block_cls(cur_planes, out_channels, stride=1, norm_layer=norm_layer))
     return nn.Sequential(*layers), cur_planes
 
 
 class _ResidualStageEncoder1D(TimeDomainBackbone):
-    """Shared residual-backbone skeleton parameterized by stem and block type."""
+    """Shared residual-backbone skeleton parameterized by stem, block type, and norm."""
 
     def __init__(
         self,
@@ -99,21 +184,27 @@ class _ResidualStageEncoder1D(TimeDomainBackbone):
         stem: nn.Module,
         block_cls: type[nn.Module],
         stage_channels: Sequence[int] = (64, 128, 256, 512),
+        norm_layer: str = "batch",
     ) -> None:
-        super().__init__(arch_name=arch_name, in_channels=in_channels, latent_dim=latent_dim)
+        super().__init__(
+            arch_name=arch_name,
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
         self.stem = stem
         cur_planes = int(stage_channels[0])
         self.layer1, cur_planes = _make_residual_stage(
-            block_cls, cur_planes, stage_channels[0], num_blocks=2, stride=1
+            block_cls, cur_planes, stage_channels[0], num_blocks=2, stride=1, norm_layer=self.norm_layer
         )
         self.layer2, cur_planes = _make_residual_stage(
-            block_cls, cur_planes, stage_channels[1], num_blocks=2, stride=2
+            block_cls, cur_planes, stage_channels[1], num_blocks=2, stride=2, norm_layer=self.norm_layer
         )
         self.layer3, cur_planes = _make_residual_stage(
-            block_cls, cur_planes, stage_channels[2], num_blocks=2, stride=2
+            block_cls, cur_planes, stage_channels[2], num_blocks=2, stride=2, norm_layer=self.norm_layer
         )
         self.layer4, cur_planes = _make_residual_stage(
-            block_cls, cur_planes, stage_channels[3], num_blocks=2, stride=2
+            block_cls, cur_planes, stage_channels[3], num_blocks=2, stride=2, norm_layer=self.norm_layer
         )
         self.pool = nn.AdaptiveAvgPool1d(1)
         self.proj = nn.Linear(cur_planes, latent_dim)
@@ -132,10 +223,15 @@ class _ResidualStageEncoder1D(TimeDomainBackbone):
 class ResNet18Backbone1D(_ResidualStageEncoder1D):
     """Standard 1D ResNet-18 (`kernel_size=7` stem) projecting to `latent_dim`."""
 
-    def __init__(self, in_channels: int = 1, latent_dim: int = 256) -> None:
+    def __init__(
+        self,
+        in_channels: int = 1,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+    ) -> None:
         stem = nn.Sequential(
             nn.Conv1d(in_channels, 64, kernel_size=7, stride=2, padding=3, bias=False),
-            nn.BatchNorm1d(64),
+            make_norm_1d(64, norm_layer=norm_layer),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(kernel_size=3, stride=2, padding=1),
         )
@@ -144,17 +240,23 @@ class ResNet18Backbone1D(_ResidualStageEncoder1D):
             in_channels=in_channels,
             latent_dim=latent_dim,
             stem=stem,
-            block_cls=BasicBlock1D,
+            block_cls=NormBasicBlock1D,
+            norm_layer=norm_layer,
         )
 
 
 class WDCNNResNetBackbone1D(_ResidualStageEncoder1D):
     """WDCNN wide-kernel first layer (`kernel_size=64, stride=16`) + 1D ResNet stages."""
 
-    def __init__(self, in_channels: int = 1, latent_dim: int = 256) -> None:
+    def __init__(
+        self,
+        in_channels: int = 1,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+    ) -> None:
         stem = nn.Sequential(
             nn.Conv1d(in_channels, 64, kernel_size=64, stride=16, padding=24, bias=False),
-            nn.BatchNorm1d(64),
+            make_norm_1d(64, norm_layer=norm_layer),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(kernel_size=2, stride=2),
         )
@@ -163,7 +265,8 @@ class WDCNNResNetBackbone1D(_ResidualStageEncoder1D):
             in_channels=in_channels,
             latent_dim=latent_dim,
             stem=stem,
-            block_cls=BasicBlock1D,
+            block_cls=NormBasicBlock1D,
+            norm_layer=norm_layer,
         )
 
 
@@ -177,6 +280,7 @@ class MultiScaleResBlock1D(nn.Module):
         stride: int = 1,
         downsample: Optional[nn.Module] = None,
         kernels: Tuple[int, int, int] = (3, 7, 15),
+        norm_layer: str = "batch",
     ) -> None:
         super().__init__()
         branch_ch = max(16, out_channels // len(kernels))
@@ -191,7 +295,7 @@ class MultiScaleResBlock1D(nn.Module):
                         padding=k // 2,
                         bias=False,
                     ),
-                    nn.BatchNorm1d(branch_ch),
+                    make_norm_1d(branch_ch, norm_layer=norm_layer),
                     nn.ReLU(inplace=True),
                 )
                 for k in kernels
@@ -200,12 +304,12 @@ class MultiScaleResBlock1D(nn.Module):
         concat_ch = branch_ch * len(kernels)
         self.fuse = nn.Sequential(
             nn.Conv1d(concat_ch, out_channels, kernel_size=1, bias=False),
-            nn.BatchNorm1d(out_channels),
+            make_norm_1d(out_channels, norm_layer=norm_layer),
         )
         self.conv2 = nn.Conv1d(
             out_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False
         )
-        self.bn2 = nn.BatchNorm1d(out_channels)
+        self.bn2 = make_norm_1d(out_channels, norm_layer=norm_layer)
         self.relu = nn.ReLU(inplace=True)
         self.downsample = downsample
 
@@ -220,10 +324,15 @@ class MultiScaleResBlock1D(nn.Module):
 class MultiScaleResNetBackbone1D(_ResidualStageEncoder1D):
     """Multi-scale 1D ResNet capturing fine and broad temporal patterns (`k=3, 7, 15`)."""
 
-    def __init__(self, in_channels: int = 1, latent_dim: int = 256) -> None:
+    def __init__(
+        self,
+        in_channels: int = 1,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+    ) -> None:
         stem = nn.Sequential(
             nn.Conv1d(in_channels, 64, kernel_size=7, stride=2, padding=3, bias=False),
-            nn.BatchNorm1d(64),
+            make_norm_1d(64, norm_layer=norm_layer),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(kernel_size=3, stride=2, padding=1),
         )
@@ -233,6 +342,7 @@ class MultiScaleResNetBackbone1D(_ResidualStageEncoder1D):
             latent_dim=latent_dim,
             stem=stem,
             block_cls=MultiScaleResBlock1D,
+            norm_layer=norm_layer,
         )
 
 
@@ -257,19 +367,25 @@ class CNN1DBiGRUBackbone(TimeDomainBackbone):
         in_channels: int = 1,
         latent_dim: int = 256,
         gru_hidden: int = 128,
+        norm_layer: str = "batch",
     ) -> None:
-        super().__init__(arch_name="cnn1d_bigru", in_channels=in_channels, latent_dim=latent_dim)
+        super().__init__(
+            arch_name="cnn1d_bigru",
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
         self.conv_stem = nn.Sequential(
             nn.Conv1d(in_channels, 64, kernel_size=7, stride=2, padding=3, bias=False),
-            nn.BatchNorm1d(64),
+            make_norm_1d(64, norm_layer=self.norm_layer),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(kernel_size=2, stride=2),
             nn.Conv1d(64, 128, kernel_size=5, stride=2, padding=2, bias=False),
-            nn.BatchNorm1d(128),
+            make_norm_1d(128, norm_layer=self.norm_layer),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(kernel_size=2, stride=2),
             nn.Conv1d(128, 128, kernel_size=3, stride=2, padding=1, bias=False),
-            nn.BatchNorm1d(128),
+            make_norm_1d(128, norm_layer=self.norm_layer),
             nn.ReLU(inplace=True),
         )
         self.gru = nn.GRU(
@@ -291,6 +407,249 @@ class CNN1DBiGRUBackbone(TimeDomainBackbone):
         gru_out, _ = self.gru(seq)  # (B, T, 2 * gru_hidden)
         pooled = self.attn_pool(gru_out)
         return self.proj(pooled)
+
+
+class SincConv1d(nn.Module):
+    """
+    Learnable band-pass Sinc filterbank operating on normalized frequencies `(0, 0.5)`.
+
+    Each filter parameterizes a lower cutoff `f1` and bandwidth `bw` with Hamming
+    windowing and L2 energy normalization, enabling physics-grounded demodulation
+    when followed by full-wave rectification (`abs`) and smooth average pooling.
+    """
+
+    def __init__(
+        self,
+        in_channels: int = 1,
+        out_channels: int = 32,
+        kernel_size: int = 129,
+        min_low_freq: float = 0.005,
+        min_band_freq: float = 0.01,
+    ) -> None:
+        super().__init__()
+        if int(kernel_size) % 2 == 0:
+            raise ValueError(f"SincConv1d requires odd kernel_size, got {kernel_size}.")
+        self.in_channels = int(in_channels)
+        self.out_channels = int(out_channels)
+        self.kernel_size = int(kernel_size)
+        self.min_low_freq = float(min_low_freq)
+        self.min_band_freq = float(min_band_freq)
+
+        # Initialize cutoffs evenly across normalized frequency band [0.01, 0.45]
+        low_init = torch.linspace(0.01, 0.40, self.out_channels)
+        band_init = torch.full((self.out_channels,), 0.04)
+        self.low_freq_ = nn.Parameter(low_init)
+        self.band_freq_ = nn.Parameter(band_init)
+
+        half = (self.kernel_size - 1) // 2
+        t = torch.arange(-half, half + 1, dtype=torch.float32)
+        window = torch.hamming_window(self.kernel_size, periodic=False, dtype=torch.float32)
+        self.register_buffer("t_grid", t)
+        self.register_buffer("window", window)
+
+    def _build_filters(self, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        t = self.t_grid.to(device=device, dtype=dtype).unsqueeze(0)  # (1, K)
+        win = self.window.to(device=device, dtype=dtype).unsqueeze(0)  # (1, K)
+
+        f_low = torch.clamp(self.low_freq_.abs(), min=self.min_low_freq, max=0.45)
+        max_band = torch.clamp(0.495 - f_low, min=self.min_band_freq)
+        bw = torch.clamp(self.band_freq_.abs(), min=self.min_band_freq)
+        bw = torch.minimum(bw, max_band)
+        f_high = f_low + bw
+
+        f1 = f_low.unsqueeze(1)  # (F, 1)
+        f2 = f_high.unsqueeze(1)  # (F, 1)
+        # torch.sinc(u) = sin(pi * u) / (pi * u) -> 2*f*sinc(2*f*t) = sin(2*pi*f*t)/(pi*t)
+        h = (2.0 * f2 * torch.sinc(2.0 * f2 * t) - 2.0 * f1 * torch.sinc(2.0 * f1 * t)) * win
+        norm = torch.linalg.norm(h, dim=1, keepdim=True).clamp(min=1e-8)
+        h = h / norm  # (F, K)
+        return h
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # Apply the same physical Sinc filterbank independently to each input channel
+        filters = self._build_filters(x.device, x.dtype)  # (F, K)
+        weight = filters.unsqueeze(1).repeat(self.in_channels, 1, 1)  # (C*F, 1, K)
+        return F.conv1d(
+            x,
+            weight,
+            bias=None,
+            stride=1,
+            padding=self.kernel_size // 2,
+            groups=self.in_channels,
+        )
+
+
+class SincNetBackbone1D(_ResidualStageEncoder1D):
+    """
+    Learnable Sinc filterbank front-end with envelope demodulation (`abs` + `AvgPool1d`)
+    followed by 4 standard 1D residual stages.
+    """
+
+    def __init__(
+        self,
+        in_channels: int = 1,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+        num_filters: int = 32,
+        sinc_kernel_size: int = 129,
+    ) -> None:
+        stem = nn.Sequential(
+            SincConv1d(
+                in_channels=in_channels,
+                out_channels=num_filters,
+                kernel_size=sinc_kernel_size,
+            ),
+            AbsActivation(),
+            nn.AvgPool1d(kernel_size=8, stride=4, padding=2),
+            nn.Conv1d(in_channels * num_filters, 64, kernel_size=1, bias=False),
+            make_norm_1d(64, norm_layer=norm_layer),
+            nn.ReLU(inplace=True),
+        )
+        super().__init__(
+            arch_name="sincnet_1d",
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            stem=stem,
+            block_cls=NormBasicBlock1D,
+            norm_layer=norm_layer,
+        )
+
+
+class AbsActivation(nn.Module):
+    """Full-wave rectification module (`|x|`) for envelope demodulation."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.abs(x)
+
+
+class SqueezeExcitation1D(nn.Module):
+    """1D Squeeze-and-Excitation channel attention block."""
+
+    def __init__(self, channels: int, reduction: int = 8) -> None:
+        super().__init__()
+        hidden = max(8, int(channels) // int(reduction))
+        self.pool = nn.AdaptiveAvgPool1d(1)
+        self.fc = nn.Sequential(
+            nn.Linear(int(channels), hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, int(channels)),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        s = self.pool(x).flatten(1)
+        w = self.fc(s).unsqueeze(-1)
+        return x * w
+
+
+class DilatedSEResBlock1D(nn.Module):
+    """Dilated residual TCN block with Squeeze-and-Excitation channel recalibration."""
+
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        dilation: int,
+        kernel_size: int = 5,
+        dropout: float = 0.1,
+        norm_layer: str = "batch",
+        se_reduction: int = 8,
+    ) -> None:
+        super().__init__()
+        pad = ((int(kernel_size) - 1) * int(dilation)) // 2
+        self.conv1 = nn.Conv1d(
+            in_channels,
+            out_channels,
+            kernel_size=kernel_size,
+            padding=pad,
+            dilation=dilation,
+            bias=False,
+        )
+        self.norm1 = make_norm_1d(out_channels, norm_layer=norm_layer)
+        self.conv2 = nn.Conv1d(
+            out_channels,
+            out_channels,
+            kernel_size=kernel_size,
+            padding=pad,
+            dilation=dilation,
+            bias=False,
+        )
+        self.norm2 = make_norm_1d(out_channels, norm_layer=norm_layer)
+        self.drop = nn.Dropout(p=float(dropout)) if dropout > 0 else nn.Identity()
+        self.se = SqueezeExcitation1D(out_channels, reduction=se_reduction)
+        self.relu = nn.ReLU(inplace=True)
+        self.downsample: Optional[nn.Module] = None
+        if in_channels != out_channels:
+            self.downsample = nn.Sequential(
+                nn.Conv1d(in_channels, out_channels, kernel_size=1, bias=False),
+                make_norm_1d(out_channels, norm_layer=norm_layer),
+            )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        identity = self.downsample(x) if self.downsample is not None else x
+        out = self.drop(self.relu(self.norm1(self.conv1(x))))
+        out = self.norm2(self.conv2(out))
+        out = self.se(out)
+        return self.relu(out + identity)
+
+
+class TCNSEBackbone1D(TimeDomainBackbone):
+    """
+    Dilated Temporal Convolutional Network with Squeeze-and-Excitation blocks
+    across exact dilation schedule `d = [1, 2, 4, 8, 16, 32]`.
+    """
+
+    DEFAULT_DILATIONS: Tuple[int, ...] = (1, 2, 4, 8, 16, 32)
+    DEFAULT_CHANNELS: Tuple[int, ...] = (64, 64, 128, 128, 256, 256)
+
+    def __init__(
+        self,
+        in_channels: int = 1,
+        latent_dim: int = 256,
+        norm_layer: str = "batch",
+        dilations: Sequence[int] = DEFAULT_DILATIONS,
+        block_channels: Sequence[int] = DEFAULT_CHANNELS,
+        dropout: float = 0.1,
+    ) -> None:
+        super().__init__(
+            arch_name="tcn_se_1d",
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
+        if len(dilations) != len(block_channels):
+            raise ValueError("dilations and block_channels must have equal length.")
+        self.dilations = tuple(int(d) for d in dilations)
+        self.stem = nn.Sequential(
+            nn.Conv1d(in_channels, 64, kernel_size=7, stride=2, padding=3, bias=False),
+            make_norm_1d(64, norm_layer=self.norm_layer),
+            nn.ReLU(inplace=True),
+            nn.MaxPool1d(kernel_size=2, stride=2),
+        )
+        blocks = []
+        cur_ch = 64
+        for out_ch, dil in zip(block_channels, self.dilations):
+            blocks.append(
+                DilatedSEResBlock1D(
+                    in_channels=cur_ch,
+                    out_channels=int(out_ch),
+                    dilation=dil,
+                    kernel_size=5,
+                    dropout=dropout,
+                    norm_layer=self.norm_layer,
+                )
+            )
+            cur_ch = int(out_ch)
+        self.blocks = nn.Sequential(*blocks)
+        self.pool = nn.AdaptiveAvgPool1d(1)
+        self.proj = nn.Linear(cur_ch, latent_dim)
+
+    def encode(self, x: torch.Tensor) -> torch.Tensor:
+        h = self._prepare_input(x)
+        h = self.stem(h)
+        h = self.blocks(h)
+        h = self.pool(h).flatten(1)
+        return self.proj(h)
 
 
 class ClassificationHead(nn.Module):
@@ -446,6 +805,8 @@ _BACKBONE_REGISTRY: Dict[str, type[TimeDomainBackbone]] = {
     "wdcnn_resnet1d": WDCNNResNetBackbone1D,
     "multiscale_resnet1d": MultiScaleResNetBackbone1D,
     "cnn1d_bigru": CNN1DBiGRUBackbone,
+    "sincnet_1d": SincNetBackbone1D,
+    "tcn_se_1d": TCNSEBackbone1D,
 }
 
 
@@ -453,30 +814,44 @@ def build_1d_backbone(
     arch_name: str,
     in_channels: int = 1,
     latent_dim: int = 256,
+    norm_layer: str = "batch",
 ) -> TimeDomainBackbone:
-    """Instantiate one of the 4 supported 1D time-domain backbones."""
+    """Instantiate one of the 6 supported 1D time-domain backbones."""
     key = str(arch_name).strip().lower()
     if key not in _BACKBONE_REGISTRY:
         raise ValueError(
             f"Unknown 1D backbone '{arch_name}'. "
             f"Supported architectures: {SUPPORTED_1D_ARCHITECTURES}."
         )
-    return _BACKBONE_REGISTRY[key](in_channels=int(in_channels), latent_dim=int(latent_dim))
+    return _BACKBONE_REGISTRY[key](
+        in_channels=int(in_channels),
+        latent_dim=int(latent_dim),
+        norm_layer=norm_layer,
+    )
 
 
 __all__ = [
+    "AbsActivation",
     "CNN1DBiGRUBackbone",
     "ClassificationHead",
+    "DilatedSEResBlock1D",
     "MAE1DDecoder",
     "MultiHeadTimeModel",
     "MultiScaleResBlock1D",
     "MultiScaleResNetBackbone1D",
+    "NormBasicBlock1D",
     "ProjectionHead",
     "ResNet18Backbone1D",
     "SUPPORTED_1D_ARCHITECTURES",
+    "SUPPORTED_NORM_LAYERS",
+    "SincConv1d",
+    "SincNetBackbone1D",
+    "SqueezeExcitation1D",
+    "TCNSEBackbone1D",
     "TemporalAttentionPool",
     "TimeDomainBackbone",
     "TimeDomainClassifier",
     "WDCNNResNetBackbone1D",
     "build_1d_backbone",
+    "make_norm_1d",
 ]

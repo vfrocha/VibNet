@@ -69,21 +69,35 @@ from src.vibnet.evaluation.paper_v2_protocol import (
     map_to_dg_8_class,
 )
 from src.vibnet.evaluation.provenance import collect_run_provenance, write_run_metadata
+from src.vibnet.signal.adaptation import (
+    adabn_adapt_and_predict,
+    generate_confidence_pseudo_labels,
+    tent_adapt_and_predict,
+    train_ssda_with_alignment,
+)
+from src.vibnet.signal.fusion import (
+    fit_predict_gated_fusion_fold,
+    fit_predict_late_fusion_fold,
+    load_or_extract_tabular_141,
+)
 from src.vibnet.signal.models import (
     TimeDomainClassifier,
     build_1d_backbone,
 )
 from src.vibnet.signal.preprocessing import (
     SignalPreprocessor,
+    get_norm_mode_in_channels,
     resolve_fold_rms_preprocessor,
 )
 from src.vibnet.signal.pretraining import (
     S5_ALL6_SOURCES,
+    build_pretrain_cache_key,
     get_or_train_pretrained_backbone,
     load_s5_all6_time_domain_pool,
 )
 
 DEFAULT_CONFIG_PATH = Path("configs/time_domain/benchmark_1d.yaml")
+WAVE4_CONFIG_PATH = Path("configs/time_domain/wave4_all_1d.yaml")
 
 
 def _seed_everything(seed: int) -> None:
@@ -288,6 +302,8 @@ class TimeBenchmarkContext:
         project_root: Path = PROJECT_ROOT,
         device: Optional[torch.device | str] = None,
         max_windows_per_source: Optional[int] = None,
+        tabular_cache_dir: Optional[Path] = None,
+        tabular_extractor_fn: Optional[Any] = None,
     ) -> None:
         self.config = dict(config)
         self.run_dir = Path(run_dir)
@@ -295,6 +311,14 @@ class TimeBenchmarkContext:
         self.project_root = Path(project_root)
         self.device = _resolve_device(device)
         self.max_windows_per_source = max_windows_per_source
+        default_tab_cache = Path(
+            self.config.get("tabular_cache_dir", "results/time_domain/tabular_141_cache")
+        )
+        tab_raw = Path(tabular_cache_dir) if tabular_cache_dir is not None else default_tab_cache
+        self.tabular_cache_dir = (
+            tab_raw if tab_raw.is_absolute() else (self.project_root / tab_raw)
+        )
+        self.tabular_extractor_fn = tabular_extractor_fn
 
         self.data_cfg = dict(self.config.get("data", {}))
         self.train_cfg = dict(self.config.get("training", {}))
@@ -304,8 +328,23 @@ class TimeBenchmarkContext:
         )
 
         self._native_cache: Dict[str, Tuple[List[NativeTLRecord], List[np.ndarray]]] = {}
+        self._tabular_141_cache: Dict[str, np.ndarray] = {}
         self._cwru12k_ext_ref_cache: Optional[Tuple[List[np.ndarray], Tuple[str, ...], Tuple[str, ...]]] = None
         self._source_pool_cache: Dict[Tuple[str, str, int, int], Dict[str, Any]] = {}
+
+    def get_target_tabular_141(self, dataset_name: str) -> np.ndarray:
+        """Load or extract 141 tabular features aligned 1-to-1 with `get_native_target`."""
+        if dataset_name not in self._tabular_141_cache:
+            recs, waves = self.get_native_target(dataset_name)
+            X_tab, _ = load_or_extract_tabular_141(
+                dataset_name=dataset_name,
+                records=recs,
+                waveforms=waves,
+                cache_dir=self.tabular_cache_dir,
+                extractor_fn=self.tabular_extractor_fn,
+            )
+            self._tabular_141_cache[dataset_name] = X_tab
+        return self._tabular_141_cache[dataset_name]
 
     def get_native_target(self, dataset_name: str) -> Tuple[List[NativeTLRecord], List[np.ndarray]]:
         if dataset_name not in self._native_cache:
@@ -387,8 +426,9 @@ class TimeBenchmarkContext:
         target_len: int,
         pretrain_mode: str,
         seed: int,
+        norm_layer: str = "batch",
     ) -> Tuple[Any, Dict[str, Any], Path]:
-        in_channels = 2 if norm_mode == "dual_channel" else 1
+        in_channels = get_norm_mode_in_channels(norm_mode)
         latent_dim = int(self.train_cfg.get("latent_dim", 256))
         return get_or_train_pretrained_backbone(
             cache_dir=self.cache_dir,
@@ -400,6 +440,7 @@ class TimeBenchmarkContext:
             target_len=target_len,
             pretrain_mode=pretrain_mode,
             seed=seed,
+            norm_layer=norm_layer,
             pool_loader_fn=lambda: self.get_source_pool(
                 norm_mode=norm_mode,
                 resample_mode=resample_mode,
@@ -451,13 +492,14 @@ def run_tl_job(
     t0 = time.time()
     arch = str(job_spec["arch"])
     norm_mode = str(job_spec["norm_mode"])
+    norm_layer = str(job_spec.get("norm_layer", "batch"))
     resample_mode = str(job_spec["resample_mode"])
     target_len = int(job_spec["target_len"])
     pretrain_mode = str(job_spec["pretrain_mode"])
     mode = str(job_spec["mode"])
     tgt = str(job_spec["target"])
     seed = int(job_spec["seed"])
-    in_channels = 2 if norm_mode == "dual_channel" else 1
+    in_channels = get_norm_mode_in_channels(norm_mode)
     latent_dim = int(ctx.train_cfg.get("latent_dim", 256))
     batch_size = int(ctx.train_cfg.get("batch_size", 64))
     weight_decay = float(ctx.train_cfg.get("weight_decay", 1e-4))
@@ -472,6 +514,7 @@ def run_tl_job(
             target_len=target_len,
             pretrain_mode=pretrain_mode,
             seed=seed,
+            norm_layer=norm_layer,
         )
         pretrained_state = {k: v.detach().cpu().clone() for k, v in pt_backbone.state_dict().items()}
 
@@ -525,7 +568,12 @@ def run_tl_job(
         y_tr = y_all[tr_idx]
         y_te = y_all[te_idx]
 
-        backbone = build_1d_backbone(arch_name=arch, in_channels=in_channels, latent_dim=latent_dim)
+        backbone = build_1d_backbone(
+            arch_name=arch,
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
         if pretrained_state is not None:
             backbone.load_state_dict(copy.deepcopy(pretrained_state))
         clf = TimeDomainClassifier(backbone=backbone, num_classes=len(native_classes), dropout=dropout)
@@ -644,16 +692,22 @@ def run_dg_job(
     job_spec: Mapping[str, Any],
     max_loco_folds: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Execute one DG 8-class zero-shot job (absent class = real error)."""
+    """
+    Execute one DG 8-class zero-shot job (absent class = real error).
+    Supports `mode` in `("dg", "dg_adabn", "dg_tent")`; TTA modes adapt on a clean
+    copy per fold using only unlabeled test waveforms (zero test label access).
+    """
     t0 = time.time()
     arch = str(job_spec["arch"])
     norm_mode = str(job_spec["norm_mode"])
+    norm_layer = str(job_spec.get("norm_layer", "batch"))
     resample_mode = str(job_spec["resample_mode"])
     target_len = int(job_spec["target_len"])
     pretrain_mode = str(job_spec["pretrain_mode"])
+    mode = str(job_spec.get("mode", "dg"))
     tgt = str(job_spec["target"])
     seed = int(job_spec["seed"])
-    in_channels = 2 if norm_mode == "dual_channel" else 1
+    in_channels = get_norm_mode_in_channels(norm_mode)
     latent_dim = int(ctx.train_cfg.get("latent_dim", 256))
     batch_size = int(ctx.train_cfg.get("batch_size", 64))
     weight_decay = float(ctx.train_cfg.get("weight_decay", 1e-4))
@@ -666,6 +720,7 @@ def run_dg_job(
         target_len=target_len,
         pretrain_mode=pretrain_mode,
         seed=seed,
+        norm_layer=norm_layer,
     )
     pool = ctx.get_source_pool(
         norm_mode=norm_mode, resample_mode=resample_mode, target_len=target_len, seed=seed
@@ -675,7 +730,12 @@ def run_dg_job(
         pool, sup_sources, map_to_dg_8_class
     )
 
-    backbone = build_1d_backbone(arch_name=arch, in_channels=in_channels, latent_dim=latent_dim)
+    backbone = build_1d_backbone(
+        arch_name=arch,
+        in_channels=in_channels,
+        latent_dim=latent_dim,
+        norm_layer=norm_layer,
+    )
     backbone.load_state_dict({k: v.detach().cpu().clone() for k, v in pt_backbone.state_dict().items()})
     dg_model = TimeDomainClassifier(backbone=backbone, num_classes=len(DG_8_CLASSES), dropout=dropout)
 
@@ -701,26 +761,55 @@ def run_dg_job(
     prep = SignalPreprocessor(
         target_len=target_len, resample_mode=resample_mode, norm_mode=norm_mode
     )
-    prep.fit(train_waveforms=[], fixed_rms_ref=dg_rms_ref)
+    prep.fit(
+        train_waveforms=[],
+        fixed_rms_ref=dg_rms_ref if norm_mode in ("detrended_rms", "dual_channel") else None,
+    )
     X_tgt = prep.transform(tgt_waves)
     y_tgt_all = np.asarray(
         [map_to_dg_8_class(tgt, r.raw_class)[1] for r in tgt_recs], dtype=np.int64
     )
 
-    preds_all, probs_all = _predict_classifier(
-        dg_model, X_tgt, batch_size=max(batch_size, 128), device=ctx.device
-    )
     g_mode = _resolve_grouping(ctx, tgt)
     folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
     sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
 
+    preds_all: Optional[np.ndarray] = None
+    probs_all: Optional[np.ndarray] = None
+    if mode == "dg":
+        preds_all, probs_all = _predict_classifier(
+            dg_model, X_tgt, batch_size=max(batch_size, 128), device=ctx.device
+        )
+
     per_fold: List[Dict[str, Any]] = []
     for fold in sel_folds:
         te_idx = list(fold.test_indices)
+        tta_info: Optional[Dict[str, Any]] = None
+        if mode == "dg_adabn":
+            f_preds, f_probs, tta_info = adabn_adapt_and_predict(
+                dg_model,
+                X_tgt[te_idx],
+                batch_size=max(batch_size, 128),
+                device=ctx.device,
+            )
+        elif mode == "dg_tent":
+            f_preds, f_probs, tta_info = tent_adapt_and_predict(
+                dg_model,
+                X_tgt[te_idx],
+                steps=int(ctx.train_cfg.get("tent_steps", 3)),
+                lr=float(ctx.train_cfg.get("tent_lr", 1e-3)),
+                batch_size=batch_size,
+                device=ctx.device,
+            )
+        else:
+            assert preds_all is not None and probs_all is not None
+            f_preds = preds_all[te_idx]
+            f_probs = probs_all[te_idx]
+
         fm = evaluate_fixed_head_predictions(
             y_true=y_tgt_all[te_idx],
-            y_pred=preds_all[te_idx],
-            y_proba=probs_all[te_idx],
+            y_pred=f_preds,
+            y_proba=f_probs,
             num_head_classes=len(DG_8_CLASSES),
             class_names=DG_8_CLASSES,
         )
@@ -728,6 +817,8 @@ def run_dg_job(
         fm["test_condition"] = str(fold.test_condition)
         fm["split_signature"] = _compute_split_signature(fold)
         fm["rms_ref"] = prep.rms_ref_
+        if tta_info is not None:
+            fm["tta_info"] = tta_info
         per_fold.append(fm)
 
     return {
@@ -748,16 +839,21 @@ def run_ssda_job(
     job_spec: Mapping[str, Any],
     max_loco_folds: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Execute one SSDA 10/90 job using latent centroid pseudo-labels via `.encode(x)`."""
+    """
+    Execute one SSDA 10/90 job.
+    Supports `mode` in `("ssda", "ssda_coral_conf", "ssda_mmd_conf")`.
+    """
     t0 = time.time()
     arch = str(job_spec["arch"])
     norm_mode = str(job_spec["norm_mode"])
+    norm_layer = str(job_spec.get("norm_layer", "batch"))
     resample_mode = str(job_spec["resample_mode"])
     target_len = int(job_spec["target_len"])
     pretrain_mode = str(job_spec["pretrain_mode"])
+    mode = str(job_spec.get("mode", "ssda"))
     tgt = str(job_spec["target"])
     seed = int(job_spec["seed"])
-    in_channels = 2 if norm_mode == "dual_channel" else 1
+    in_channels = get_norm_mode_in_channels(norm_mode)
     latent_dim = int(ctx.train_cfg.get("latent_dim", 256))
     batch_size = int(ctx.train_cfg.get("batch_size", 64))
     weight_decay = float(ctx.train_cfg.get("weight_decay", 1e-4))
@@ -770,6 +866,7 @@ def run_ssda_job(
         target_len=target_len,
         pretrain_mode=pretrain_mode,
         seed=seed,
+        norm_layer=norm_layer,
     )
     pool = ctx.get_source_pool(
         norm_mode=norm_mode, resample_mode=resample_mode, target_len=target_len, seed=seed
@@ -779,7 +876,12 @@ def run_ssda_job(
         pool, sup_sources, map_to_da_5_class
     )
 
-    inter_backbone = build_1d_backbone(arch_name=arch, in_channels=in_channels, latent_dim=latent_dim)
+    inter_backbone = build_1d_backbone(
+        arch_name=arch,
+        in_channels=in_channels,
+        latent_dim=latent_dim,
+        norm_layer=norm_layer,
+    )
     inter_backbone.load_state_dict({k: v.detach().cpu().clone() for k, v in pt_backbone.state_dict().items()})
     inter_model = TimeDomainClassifier(
         backbone=inter_backbone, num_classes=len(DA_5_CLASSES), dropout=dropout
@@ -802,7 +904,6 @@ def run_ssda_job(
 
     tgt_recs, tgt_waves = ctx.get_native_target(tgt)
     g_mode = _resolve_grouping(ctx, tgt)
-    folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
 
     # Filter records to DA 5-class vocabulary while preserving exact LOCO conditions
     da_recs: List[NativeTLRecord] = []
@@ -869,41 +970,88 @@ def run_ssda_job(
         X_te = prep.transform([da_waves[i] for i in te_idx])
         y_te = y_da_arr[te_idx]
 
-        fold_backbone = build_1d_backbone(arch_name=arch, in_channels=in_channels, latent_dim=latent_dim)
+        fold_backbone = build_1d_backbone(
+            arch_name=arch,
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
         fold_model = TimeDomainClassifier(
             backbone=fold_backbone, num_classes=len(DA_5_CLASSES), dropout=dropout
         )
         fold_model.load_state_dict(copy.deepcopy(inter_state))
 
-        # Extract latent embeddings via .encode(x) without touching y_U_hidden
-        Z_L = _extract_embeddings(fold_model, X_L, batch_size=max(batch_size, 128), device=ctx.device)
-        Z_U = _extract_embeddings(fold_model, X_U, batch_size=max(batch_size, 128), device=ctx.device)
-        pl_res = compute_pure_euclidean_centroid_pseudo_labels(
-            Z_labeled=Z_L,
-            y_labeled=y_L,
-            Z_unlabeled=Z_U,
-        )
-        y_pseudo = pl_res["y_pseudo"]
-        pl_audit = audit_pseudo_labels(y_U_hidden, y_pseudo) if len(X_U) > 0 else {
-            "pseudo_label_accuracy": None,
-            "pseudo_label_macro_f1": None,
-        }
+        adapt_info: Optional[Dict[str, Any]] = None
+        if mode in ("ssda_coral_conf", "ssda_mmd_conf"):
+            align_method = "coral" if mode == "ssda_coral_conf" else "mmd"
+            pl_conf = generate_confidence_pseudo_labels(
+                model=fold_model,
+                X_labeled=X_L,
+                y_labeled=y_L,
+                X_unlabeled=X_U,
+                conf_threshold=float(ctx.train_cfg.get("ssda_conf_threshold", 0.70)),
+                min_keep_ratio=float(ctx.train_cfg.get("ssda_min_keep_ratio", 0.20)),
+                batch_size=max(batch_size, 128),
+                device=ctx.device,
+            )
+            y_pseudo_all = pl_conf["y_pseudo_all"]
+            pl_audit = (
+                audit_pseudo_labels(y_U_hidden, y_pseudo_all)
+                if len(X_U) > 0
+                else {"pseudo_label_accuracy": None, "pseudo_label_macro_f1": None}
+            )
+            adapt_info = train_ssda_with_alignment(
+                model=fold_model,
+                X_source=X_tr_src,
+                X_labeled=X_L,
+                y_labeled=y_L,
+                X_unlabeled=X_U,
+                y_unlabeled_pseudo=y_pseudo_all,
+                unlabeled_mask=pl_conf["selected_mask"],
+                num_classes=len(DA_5_CLASSES),
+                align_method=align_method,
+                align_weight=float(ctx.train_cfg.get("ssda_align_weight", 0.5)),
+                pseudo_weight=float(ctx.train_cfg.get("ssda_pseudo_weight", 0.5)),
+                epochs=int(ctx.train_cfg.get("ssda_epochs", 30)),
+                batch_size=batch_size,
+                lr=float(ctx.train_cfg.get("lr_finetune", 5e-4)),
+                weight_decay=weight_decay,
+                seed=seed + int(fold.fold_index),
+                device=ctx.device,
+            )
+            adapt_info["accepted_rate"] = pl_conf["accepted_rate"]
+            adapt_info["used_fallback_topk"] = pl_conf["used_fallback_topk"]
+        else:
+            # Extract latent embeddings via .encode(x) without touching y_U_hidden
+            Z_L = _extract_embeddings(fold_model, X_L, batch_size=max(batch_size, 128), device=ctx.device)
+            Z_U = _extract_embeddings(fold_model, X_U, batch_size=max(batch_size, 128), device=ctx.device)
+            pl_res = compute_pure_euclidean_centroid_pseudo_labels(
+                Z_labeled=Z_L,
+                y_labeled=y_L,
+                Z_unlabeled=Z_U,
+            )
+            y_pseudo = pl_res["y_pseudo"]
+            pl_audit = audit_pseudo_labels(y_U_hidden, y_pseudo) if len(X_U) > 0 else {
+                "pseudo_label_accuracy": None,
+                "pseudo_label_macro_f1": None,
+            }
 
-        X_adapt = np.concatenate([X_L, X_U], axis=0) if len(X_U) > 0 else X_L
-        y_adapt = np.concatenate([y_L, y_pseudo], axis=0) if len(X_U) > 0 else y_L
+            X_adapt = np.concatenate([X_L, X_U], axis=0) if len(X_U) > 0 else X_L
+            y_adapt = np.concatenate([y_L, y_pseudo], axis=0) if len(X_U) > 0 else y_L
 
-        _train_classifier_epochs(
-            model=fold_model,
-            X_train=X_adapt,
-            y_train=y_adapt,
-            num_classes=len(DA_5_CLASSES),
-            epochs=int(ctx.train_cfg.get("ssda_epochs", 30)),
-            batch_size=batch_size,
-            lr=float(ctx.train_cfg.get("lr_finetune", 5e-4)),
-            weight_decay=weight_decay,
-            seed=seed,
-            device=ctx.device,
-        )
+            _train_classifier_epochs(
+                model=fold_model,
+                X_train=X_adapt,
+                y_train=y_adapt,
+                num_classes=len(DA_5_CLASSES),
+                epochs=int(ctx.train_cfg.get("ssda_epochs", 30)),
+                batch_size=batch_size,
+                lr=float(ctx.train_cfg.get("lr_finetune", 5e-4)),
+                weight_decay=weight_decay,
+                seed=seed,
+                device=ctx.device,
+            )
+
         preds, probs = _predict_classifier(
             fold_model, X_te, batch_size=max(batch_size, 128), device=ctx.device
         )
@@ -922,12 +1070,198 @@ def run_ssda_job(
         fm["rms_ref"] = prep.rms_ref_
         fm["pseudo_label_accuracy"] = pl_audit.get("pseudo_label_accuracy")
         fm["pseudo_label_macro_f1"] = pl_audit.get("pseudo_label_macro_f1")
+        if adapt_info is not None:
+            fm["adapt_info"] = adapt_info
         per_fold.append(fm)
 
     return {
         "status": "COMPLETED",
         **job_spec,
         "protocol": "SSDA",
+        "loco_grouping_mode": g_mode,
+        "summary": _aggregate_fold_metrics(per_fold),
+        "per_fold": per_fold,
+        "elapsed_seconds": round(time.time() - t0, 3),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_fusion_tl_job(
+    ctx: TimeBenchmarkContext,
+    job_spec: Mapping[str, Any],
+    max_loco_folds: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    Execute one Hybrid 1D + TabVibNet 141 TL job:
+      - `tl_late_fusion_lgbm`: probability blend of 1D FT model + LightGBM (141 features).
+      - `tl_late_fusion_mlp`: probability blend of 1D FT model + TabularMLP141.
+      - `tl_gated_fusion`: Cross-Modal Gated Multimodal Unit (GMU) end-to-end.
+    """
+    t0 = time.time()
+    arch = str(job_spec["arch"])
+    norm_mode = str(job_spec["norm_mode"])
+    norm_layer = str(job_spec.get("norm_layer", "batch"))
+    resample_mode = str(job_spec["resample_mode"])
+    target_len = int(job_spec["target_len"])
+    pretrain_mode = str(job_spec["pretrain_mode"])
+    mode = str(job_spec["mode"])
+    tgt = str(job_spec["target"])
+    seed = int(job_spec["seed"])
+    in_channels = get_norm_mode_in_channels(norm_mode)
+    latent_dim = int(ctx.train_cfg.get("latent_dim", 256))
+    batch_size = int(ctx.train_cfg.get("batch_size", 64))
+    weight_decay = float(ctx.train_cfg.get("weight_decay", 1e-4))
+    dropout = float(ctx.train_cfg.get("dropout", 0.2))
+    epochs = int(ctx.train_cfg.get("finetune_epochs", 30))
+    lr = float(ctx.train_cfg.get("lr_finetune", 5e-4))
+
+    pt_backbone, _, _ = ctx.get_pretrained_backbone(
+        arch_name=arch,
+        norm_mode=norm_mode,
+        resample_mode=resample_mode,
+        target_len=target_len,
+        pretrain_mode=pretrain_mode,
+        seed=seed,
+        norm_layer=norm_layer,
+    )
+    pretrained_state = {k: v.detach().cpu().clone() for k, v in pt_backbone.state_dict().items()}
+
+    tgt_recs, tgt_waves = ctx.get_native_target(tgt)
+    X_tab_all = ctx.get_target_tabular_141(tgt)
+    native_classes = sorted({r.raw_class for r in tgt_recs})
+    cls_to_id = {c: idx for idx, c in enumerate(native_classes)}
+    y_all = np.asarray([cls_to_id[r.raw_class] for r in tgt_recs], dtype=np.int64)
+    expected_classes = list(range(len(native_classes)))
+
+    g_mode = _resolve_grouping(ctx, tgt)
+    folds = build_tl_loco_folds(tgt_recs, tgt, grouping_mode=g_mode)
+    sel_folds = folds[: int(max_loco_folds)] if max_loco_folds is not None else folds
+
+    ext_waves: Optional[List[np.ndarray]] = None
+    ext_keys: Optional[Tuple[str, ...]] = None
+    forb_keys: Optional[Tuple[str, ...]] = None
+    if tgt == "CWRU_48k" and ctx.cwru48k_rms_policy == "external_cwru12k_train_normal":
+        ext_waves, ext_keys, forb_keys = ctx.get_cwru12k_external_normal_ref(seed=seed)
+
+    per_fold: List[Dict[str, Any]] = []
+    for fold in sel_folds:
+        tr_idx = list(fold.train_indices)
+        te_idx = list(fold.test_indices)
+        prep = resolve_fold_rms_preprocessor(
+            target_name=tgt,
+            records=tgt_recs,
+            waveforms=tgt_waves,
+            train_indices=tr_idx,
+            test_indices=te_idx,
+            target_len=target_len,
+            resample_mode=resample_mode,
+            norm_mode=norm_mode,
+            cwru48k_rms_policy=ctx.cwru48k_rms_policy,
+            external_cwru12k_normal_waveforms=ext_waves,
+            external_cwru12k_keys=ext_keys,
+            forbidden_cwru12k_keys=forb_keys,
+        )
+        X_1d_tr = prep.transform([tgt_waves[i] for i in tr_idx])
+        X_1d_te = prep.transform([tgt_waves[i] for i in te_idx])
+        X_tab_tr = X_tab_all[tr_idx]
+        X_tab_te = X_tab_all[te_idx]
+        y_tr = y_all[tr_idx]
+        y_te = y_all[te_idx]
+
+        backbone = build_1d_backbone(
+            arch_name=arch,
+            in_channels=in_channels,
+            latent_dim=latent_dim,
+            norm_layer=norm_layer,
+        )
+        backbone.load_state_dict(copy.deepcopy(pretrained_state))
+
+        if mode in ("tl_late_fusion_lgbm", "tl_late_fusion_mlp"):
+            clf_1d = TimeDomainClassifier(
+                backbone=backbone, num_classes=len(native_classes), dropout=dropout
+            )
+            _train_classifier_epochs(
+                model=clf_1d,
+                X_train=X_1d_tr,
+                y_train=y_tr,
+                num_classes=len(native_classes),
+                epochs=epochs,
+                batch_size=batch_size,
+                lr=lr,
+                weight_decay=weight_decay,
+                seed=seed + int(fold.fold_index),
+                device=ctx.device,
+            )
+            _, probs_1d = _predict_classifier(
+                clf_1d, X_1d_te, batch_size=max(batch_size, 128), device=ctx.device
+            )
+            tab_model = "lgbm" if mode == "tl_late_fusion_lgbm" else "mlp"
+            preds, probs, fusion_info = fit_predict_late_fusion_fold(
+                probs_1d_test=probs_1d,
+                X_tab_train=X_tab_tr,
+                y_train=y_tr,
+                X_tab_test=X_tab_te,
+                num_classes=len(native_classes),
+                tab_model=tab_model,
+                alpha=float(ctx.train_cfg.get("late_fusion_alpha", 0.5)),
+                epochs=epochs,
+                batch_size=batch_size,
+                lr=float(ctx.train_cfg.get("lr_scratch", 1e-3)),
+                weight_decay=weight_decay,
+                dropout=dropout,
+                seed=seed + int(fold.fold_index),
+                device=ctx.device,
+            )
+        elif mode == "tl_gated_fusion":
+            preds, probs, fusion_info = fit_predict_gated_fusion_fold(
+                backbone_1d=backbone,
+                X_1d_train=X_1d_tr,
+                X_tab_train=X_tab_tr,
+                y_train=y_tr,
+                X_1d_test=X_1d_te,
+                X_tab_test=X_tab_te,
+                num_classes=len(native_classes),
+                fusion_dim=int(ctx.train_cfg.get("fusion_dim", 128)),
+                epochs=epochs,
+                batch_size=batch_size,
+                lr=lr,
+                weight_decay=weight_decay,
+                dropout=dropout,
+                seed=seed + int(fold.fold_index),
+                device=ctx.device,
+            )
+        else:
+            raise ValueError(f"Unsupported fusion mode='{mode}'.")
+
+        fm = compute_fold_metrics(
+            y_true=y_te.tolist(),
+            y_pred=preds.tolist(),
+            y_proba=probs.tolist(),
+            expected_classes=expected_classes,
+        )
+        bal_acc = float(balanced_accuracy_score(y_te, preds))
+        per_fold.append(
+            {
+                "fold_index": int(fold.fold_index),
+                "test_condition": str(fold.test_condition),
+                "split_signature": _compute_split_signature(fold),
+                "n_train": int(len(tr_idx)),
+                "n_test": int(len(te_idx)),
+                "rms_ref": prep.rms_ref_,
+                "calibration_mode": prep.calibration_mode_,
+                "accuracy": float(fm.accuracy),
+                "macro_f1": float(fm.macro_f1),
+                "balanced_accuracy": bal_acc,
+                "roc_auc_ovr": fm.roc_auc_ovr,
+                "roc_auc_valid": bool(fm.roc_auc_valid),
+                "fusion_info": fusion_info,
+            }
+        )
+
+    return {
+        "status": "COMPLETED",
+        **job_spec,
+        "protocol": "TL",
         "loco_grouping_mode": g_mode,
         "summary": _aggregate_fold_metrics(per_fold),
         "per_fold": per_fold,
@@ -972,10 +1306,12 @@ def build_wave_execution_plan(
     pretrain_modes: Optional[Sequence[str]] = None,
     protocols: Optional[Sequence[str]] = None,
     target_len: Optional[int] = None,
+    blocks: Optional[Sequence[str]] = None,
+    cache_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Build deterministic execution plan & on-disk resume status for Wave 1, 2, or 3."""
-    if int(wave) not in (1, 2, 3):
-        raise ValueError(f"Invalid wave={wave}. Expected 1, 2, or 3.")
+    """Build deterministic execution plan & on-disk resume status for Wave 1, 2, 3, or 4."""
+    if int(wave) not in (1, 2, 3, 4):
+        raise ValueError(f"Invalid wave={wave}. Expected 1, 2, 3, or 4.")
 
     data_cfg = dict(config.get("data", {}))
     grouping_map = dict(data_cfg.get("target_loco_grouping", {}))
@@ -990,6 +1326,16 @@ def build_wave_execution_plan(
     eff_archs = list(architectures if architectures is not None else w_cfg.get("architectures", []))
 
     planned_jobs: List[Dict[str, Any]] = []
+    jobs_by_block: Dict[str, int] = {}
+    pretrain_keys_seen: Dict[str, bool] = {}
+
+    def _canonical_proto(proto_mode: str) -> str:
+        if proto_mode.startswith("dg"):
+            return "DG"
+        if proto_mode.startswith("ssda"):
+            return "SSDA"
+        return "TL"
+
     if int(wave) == 1:
         eff_norms = list(norm_modes if norm_modes is not None else w_cfg.get("norm_modes", ["detrended_rms"]))
         eff_resamples = list(resample_modes if resample_modes is not None else w_cfg.get("resample_modes", ["poly"]))
@@ -1017,6 +1363,7 @@ def build_wave_execution_plan(
                                         "mode": mode,
                                         "arch": arch,
                                         "norm_mode": n_mode,
+                                        "norm_layer": "batch",
                                         "resample_mode": r_mode,
                                         "target_len": eff_target_len,
                                         "pretrain_mode": pt_mode,
@@ -1027,7 +1374,7 @@ def build_wave_execution_plan(
                                         "completed_on_disk": bool(sentinel.is_file()),
                                     }
                                 )
-    else:
+    elif int(wave) in (2, 3):
         eff_norms = list(norm_modes if norm_modes is not None else [w_cfg.get("norm_mode", "dual_channel")])
         eff_resamples = list(resample_modes if resample_modes is not None else [w_cfg.get("resample_mode", "poly")])
         eff_pretrains = list(pretrain_modes if pretrain_modes is not None else w_cfg.get("pretrain_modes", ["mae_1d", "contrastive_1d", "multihead_sup"]))
@@ -1052,10 +1399,11 @@ def build_wave_execution_plan(
                                         {
                                             "job_id": job_id,
                                             "wave": int(wave),
-                                            "protocol": "DG" if proto == "dg" else ("SSDA" if proto == "ssda" else "TL"),
+                                            "protocol": _canonical_proto(proto),
                                             "mode": proto,
                                             "arch": arch,
                                             "norm_mode": n_mode,
+                                            "norm_layer": "batch",
                                             "resample_mode": r_mode,
                                             "target_len": eff_target_len,
                                             "pretrain_mode": pt_mode,
@@ -1066,9 +1414,82 @@ def build_wave_execution_plan(
                                             "completed_on_disk": bool(sentinel.is_file()),
                                         }
                                     )
+    else:
+        # Wave 4: 4 sequential blocks (A: phys3_in, B: new_backbones, C: explicit_da, D: hybrid_fusion)
+        blocks_cfg = dict(w_cfg.get("blocks", {}))
+        block_filter = {str(b).strip().upper() for b in blocks} if blocks is not None else None
+        for b_key, b_spec in blocks_cfg.items():
+            b_code = str(b_key).strip().upper()
+            if block_filter is not None and b_code not in block_filter:
+                continue
+            b_archs = list(architectures if architectures is not None else b_spec.get("architectures", []))
+            b_norms = list(norm_modes if norm_modes is not None else [b_spec.get("norm_mode", "dual_channel")])
+            b_norm_layer = str(b_spec.get("norm_layer", "batch")).strip().lower()
+            b_resamples = list(resample_modes if resample_modes is not None else [b_spec.get("resample_mode", "poly")])
+            b_pretrains = list(pretrain_modes if pretrain_modes is not None else b_spec.get("pretrain_modes", ["contrastive_1d"]))
+            b_protos = list(protocols if protocols is not None else b_spec.get("protocols", []))
+
+            block_job_count = 0
+            for r_idx, seed in enumerate(eff_seeds):
+                for arch in b_archs:
+                    for n_mode in b_norms:
+                        for r_mode in b_resamples:
+                            for pt_mode in b_pretrains:
+                                pt_key = build_pretrain_cache_key(
+                                    arch_name=arch,
+                                    norm_mode=n_mode,
+                                    resample_mode=r_mode,
+                                    pretrain_mode=pt_mode,
+                                    seed=seed,
+                                    target_len=eff_target_len,
+                                    norm_layer=b_norm_layer,
+                                )
+                                if cache_dir is not None:
+                                    ckpt_ok = (
+                                        (Path(cache_dir) / pt_key / "backbone.pt").is_file()
+                                        and (Path(cache_dir) / pt_key / "metadata.json").is_file()
+                                    )
+                                else:
+                                    ckpt_ok = False
+                                pretrain_keys_seen[pt_key] = ckpt_ok
+
+                                for proto in b_protos:
+                                    canon_proto = _canonical_proto(proto)
+                                    base_tgts = dg_da_targets_cfg if canon_proto in ("DG", "SSDA") else tl_targets_cfg
+                                    eff_tgts = [t for t in base_tgts if tgt_filter is None or t in tgt_filter]
+                                    for tgt in eff_tgts:
+                                        n_folds = _expected_grouped_folds(tgt, grouping_map)
+                                        job_id = (
+                                            f"W4__{b_code}__{proto}__{pt_mode}__{arch}"
+                                            f"__{b_norm_layer}__{n_mode}__{r_mode}_L{eff_target_len}"
+                                            f"__{tgt}__seed{seed}"
+                                        )
+                                        sentinel = run_dir / "jobs" / job_id / "COMPLETED.json"
+                                        planned_jobs.append(
+                                            {
+                                                "job_id": job_id,
+                                                "wave": 4,
+                                                "block": b_code,
+                                                "protocol": canon_proto,
+                                                "mode": proto,
+                                                "arch": arch,
+                                                "norm_mode": n_mode,
+                                                "norm_layer": b_norm_layer,
+                                                "resample_mode": r_mode,
+                                                "target_len": eff_target_len,
+                                                "pretrain_mode": pt_mode,
+                                                "target": tgt,
+                                                "seed": seed,
+                                                "round_idx": r_idx,
+                                                "expected_folds": n_folds,
+                                                "completed_on_disk": bool(sentinel.is_file()),
+                                            }
+                                        )
+                                        block_job_count += 1
+            jobs_by_block[b_code] = block_job_count
 
     completed_count = sum(1 for j in planned_jobs if j["completed_on_disk"])
-    return {
+    plan_out: Dict[str, Any] = {
         "experiment_id": str(config.get("experiment_id", "vibnet_1d_time_benchmark")),
         "wave": int(wave),
         "run_dir": str(run_dir),
@@ -1079,6 +1500,15 @@ def build_wave_execution_plan(
         "pending_jobs": len(planned_jobs) - completed_count,
         "jobs": planned_jobs,
     }
+    if int(wave) == 4:
+        plan_out["jobs_by_block"] = jobs_by_block
+        plan_out["pretrain_cache_audit"] = {
+            "total_unique_pretrains": len(pretrain_keys_seen),
+            "cache_hits": sum(1 for v in pretrain_keys_seen.values() if v),
+            "to_train": sum(1 for v in pretrain_keys_seen.values() if not v),
+            "entries": dict(sorted(pretrain_keys_seen.items())),
+        }
+    return plan_out
 
 
 def consolidate_benchmark_outputs(run_dir: Path) -> Dict[str, Any]:
@@ -1098,16 +1528,24 @@ def consolidate_benchmark_outputs(run_dir: Path) -> Dict[str, Any]:
 
             arch = str(payload.get("arch", ""))
             norm_mode = str(payload.get("norm_mode", ""))
+            norm_layer = str(payload.get("norm_layer", "batch"))
             resample_mode = str(payload.get("resample_mode", ""))
             target_len = int(payload.get("target_len", 6144))
             pretrain_mode = str(payload.get("pretrain_mode", ""))
             mode = str(payload.get("mode", ""))
             proto = str(payload.get("protocol", ""))
-            model_name = (
-                f"{arch}__{mode}"
-                if pretrain_mode in ("", "none")
-                else f"{arch}__{pretrain_mode}__{mode}"
-            )
+            wave_val = int(payload.get("wave", 0) or 0)
+            block_val = str(payload.get("block", "") or "")
+            if wave_val == 4:
+                model_name = (
+                    f"{block_val}__{arch}__{norm_layer}__{norm_mode}__{pretrain_mode}__{mode}"
+                )
+            else:
+                model_name = (
+                    f"{arch}__{mode}"
+                    if pretrain_mode in ("", "none")
+                    else f"{arch}__{pretrain_mode}__{mode}"
+                )
             feature_mode = f"time_1d_{norm_mode}_{resample_mode}_L{target_len}"
             summ = payload.get("summary", {})
 
@@ -1268,9 +1706,12 @@ def execute_wave_benchmark(
     pretrain_modes: Optional[Sequence[str]] = None,
     protocols: Optional[Sequence[str]] = None,
     target_len: Optional[int] = None,
+    blocks: Optional[Sequence[str]] = None,
     max_loco_folds: Optional[int] = None,
     device: Optional[torch.device | str] = None,
     max_windows_per_source: Optional[int] = None,
+    tabular_cache_dir: Optional[Path] = None,
+    tabular_extractor_fn: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Execute all pending jobs in the wave plan with incremental checkpointing."""
     plan = build_wave_execution_plan(
@@ -1285,6 +1726,8 @@ def execute_wave_benchmark(
         pretrain_modes=pretrain_modes,
         protocols=protocols,
         target_len=target_len,
+        blocks=blocks,
+        cache_dir=cache_dir,
     )
     run_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -1296,6 +1739,8 @@ def execute_wave_benchmark(
         project_root=project_root,
         device=device,
         max_windows_per_source=max_windows_per_source,
+        tabular_cache_dir=tabular_cache_dir,
+        tabular_extractor_fn=tabular_extractor_fn,
     )
 
     for idx, job in enumerate(plan["jobs"], start=1):
@@ -1311,10 +1756,13 @@ def execute_wave_benchmark(
             flush=True,
         )
         proto = str(job["protocol"])
+        mode = str(job["mode"])
         if proto == "DG":
             result = run_dg_job(ctx, job, max_loco_folds=max_loco_folds)
         elif proto == "SSDA":
             result = run_ssda_job(ctx, job, max_loco_folds=max_loco_folds)
+        elif mode in ("tl_late_fusion_lgbm", "tl_late_fusion_mlp", "tl_gated_fusion"):
+            result = run_fusion_tl_job(ctx, job, max_loco_folds=max_loco_folds)
         else:
             result = run_tl_job(ctx, job, max_loco_folds=max_loco_folds)
 
@@ -1340,15 +1788,21 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--config",
         type=Path,
-        default=DEFAULT_CONFIG_PATH,
-        help="Path to YAML configuration (default: configs/time_domain/benchmark_1d.yaml).",
+        default=None,
+        help="Path to YAML configuration (defaults to wave4_all_1d.yaml for --wave 4, else benchmark_1d.yaml).",
     )
     parser.add_argument(
         "--wave",
         type=int,
-        choices=(1, 2, 3),
+        choices=(1, 2, 3, 4),
         default=1,
-        help="Benchmark wave to run (1=TL sweep, 2=DG+SSDA+TL pretraining comparison, 3=multi-seed).",
+        help="Benchmark wave (1=TL sweep, 2=DG+SSDA+TL, 3=multi-seed, 4=all-1D & hybrid fusion).",
+    )
+    parser.add_argument(
+        "--blocks",
+        nargs="+",
+        default=None,
+        help="Optional Wave 4 block filter (subset of: A B C D).",
     )
     parser.add_argument(
         "--seeds",
@@ -1385,7 +1839,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--pretrain-modes",
         nargs="+",
         default=None,
-        help="Optional pretraining strategy filter (Wave 2/3).",
+        help="Optional pretraining strategy filter (Wave 2/3/4).",
     )
     parser.add_argument(
         "--protocols",
@@ -1422,12 +1876,19 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Validate configuration and print wave plan + provenance without training.",
     )
+    parser.add_argument(
+        "--run-stats",
+        action="store_true",
+        help="Run scripts/run_statistical_tests.py automatically after wave completion.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
-    cfg_path = args.config if args.config.is_absolute() else (PROJECT_ROOT / args.config)
+    default_cfg = WAVE4_CONFIG_PATH if int(args.wave) == 4 else DEFAULT_CONFIG_PATH
+    cfg_arg = args.config if args.config is not None else default_cfg
+    cfg_path = cfg_arg if cfg_arg.is_absolute() else (PROJECT_ROOT / cfg_arg)
     config = load_yaml_config(cfg_path)
 
     base_out = Path(config.get("output_dir", "results/time_domain/benchmark_1d"))
@@ -1445,6 +1906,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     resample_modes = _parse_str_tokens(args.resample_modes)
     pretrain_modes = _parse_str_tokens(args.pretrain_modes)
     protocols = _parse_str_tokens(args.protocols)
+    blocks = _parse_str_tokens(args.blocks)
 
     plan = build_wave_execution_plan(
         config=config,
@@ -1458,17 +1920,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pretrain_modes=pretrain_modes,
         protocols=protocols,
         target_len=args.target_len,
+        blocks=blocks,
+        cache_dir=cache_dir,
     )
+
+    script_paths = [
+        Path("experiments/time_domain/run_time_benchmark.py"),
+        Path("src/vibnet/signal/preprocessing.py"),
+        Path("src/vibnet/signal/models.py"),
+        Path("src/vibnet/signal/pretraining.py"),
+        cfg_path,
+    ]
+    if int(args.wave) == 4:
+        script_paths.extend(
+            [
+                Path("src/vibnet/signal/adaptation.py"),
+                Path("src/vibnet/signal/fusion.py"),
+            ]
+        )
 
     provenance = collect_run_provenance(
         project_root=PROJECT_ROOT,
-        script_paths=[
-            Path("experiments/time_domain/run_time_benchmark.py"),
-            Path("src/vibnet/signal/preprocessing.py"),
-            Path("src/vibnet/signal/models.py"),
-            Path("src/vibnet/signal/pretraining.py"),
-            cfg_path,
-        ],
+        script_paths=script_paths,
         seeds=plan["seeds"],
         extra_config={
             "wave": int(args.wave),
@@ -1499,6 +1972,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pretrain_modes=pretrain_modes,
         protocols=protocols,
         target_len=args.target_len,
+        blocks=blocks,
         max_loco_folds=args.max_loco_folds,
     )
     print(
@@ -1506,6 +1980,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"{summary['n_fold_rows']} fold rows -> {run_dir / 'fold_level_results.csv'}",
         flush=True,
     )
+
+    if args.run_stats:
+        from scripts.run_statistical_tests import run_statistical_analysis
+
+        stats_out = run_dir / "statistical_tests"
+        print(f"Running paired statistical tests -> {stats_out}...", flush=True)
+        run_statistical_analysis(
+            fold_source=run_dir / "fold_level_results.csv",
+            out_dir=stats_out,
+            metric="macro_f1",
+            alpha=0.05,
+        )
     return 0
 
 

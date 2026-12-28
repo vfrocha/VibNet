@@ -8,6 +8,7 @@ three strictly leak-free normalization modes:
   - `detrended_rms`: linear detrend -> division by healthy training `RMS_ref` -> `(B, 1, L)`.
   - `window_zscore`: linear detrend -> resample -> per-window Z-score -> `(B, 1, L)`.
   - `dual_channel`: stacks `[detrended_rms, window_zscore]` along channels -> `(B, 2, L)`.
+  - `phys3_channel`: linear detrend -> resample -> stacks Z-scored `[signal, jerk, hilbert_envelope]` -> `(B, 3, L)`.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from __future__ import annotations
 from typing import Any, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.signal import detrend as scipy_detrend
+from scipy.signal import detrend as scipy_detrend, hilbert as scipy_hilbert
 
 from src.data.time_resampler import downsample_window
 from src.vibnet.evaluation.da_dg_tl_runner import _is_normal_raw_class
@@ -23,12 +24,31 @@ from src.vibnet.preprocessing.signal_norm import EPSILON_RMS
 
 SUPPORTED_TARGET_LENGTHS: Tuple[int, ...] = (2048, 4096, 6144)
 SUPPORTED_RESAMPLE_MODES: Tuple[str, ...] = ("poly", "uniform")
-SUPPORTED_NORM_MODES: Tuple[str, ...] = ("detrended_rms", "window_zscore", "dual_channel")
+SUPPORTED_NORM_MODES: Tuple[str, ...] = (
+    "detrended_rms",
+    "window_zscore",
+    "dual_channel",
+    "phys3_channel",
+)
 SUPPORTED_CWRU48K_RMS_POLICIES: Tuple[str, ...] = (
     "external_cwru12k_train_normal",
     "own_train_all_windows",
 )
 EPSILON_ZSCORE: float = 1e-8
+
+
+def get_norm_mode_in_channels(norm_mode: str) -> int:
+    """Return input channel count for a supported `norm_mode`."""
+    n_mode = str(norm_mode).strip().lower()
+    if n_mode not in SUPPORTED_NORM_MODES:
+        raise ValueError(
+            f"Unsupported norm_mode='{norm_mode}'. Expected one of {SUPPORTED_NORM_MODES}."
+        )
+    if n_mode == "phys3_channel":
+        return 3
+    if n_mode == "dual_channel":
+        return 2
+    return 1
 
 
 def resample_1d_window(
@@ -94,10 +114,36 @@ def normalize_window_zscore_1d(
     return np.asarray(out, dtype=np.float32)
 
 
+def compute_phys3_channels(
+    sig: np.ndarray,
+    target_len: int = 6144,
+    resample_mode: str = "poly",
+) -> np.ndarray:
+    """
+    Build the 3-channel physical 1D representation `(3, target_len)` (`float32`):
+      - Channel 0: linear-detrended resampled signal, Z-scored per window.
+      - Channel 1: first finite difference (`jerk = diff(x, prepend=x[0])`), Z-scored per window.
+      - Channel 2: instantaneous Hilbert amplitude envelope (`|hilbert(x)|`), Z-scored per window.
+    """
+    det = detrend_1d_numpy(sig)
+    res = np.asarray(
+        resample_1d_window(det, target_len=target_len, resample_mode=resample_mode),
+        dtype=np.float64,
+    )
+    ch0 = normalize_window_zscore_1d(res)
+    jerk = np.diff(res, prepend=res[0])
+    ch1 = normalize_window_zscore_1d(jerk)
+    env = np.abs(scipy_hilbert(res))
+    ch2 = normalize_window_zscore_1d(env)
+    stacked = np.stack([ch0, ch1, ch2], axis=0).astype(np.float32, copy=False)
+    return np.nan_to_num(stacked, nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32, copy=False)
+
+
 class SignalPreprocessor:
     """
     Leak-free 1D time-domain preprocessor producing `(B, C, L)` tensors for
-    `detrended_rms` (`C=1`), `window_zscore` (`C=1`), or `dual_channel` (`C=2`).
+    `detrended_rms` (`C=1`), `window_zscore` (`C=1`), `dual_channel` (`C=2`),
+    or `phys3_channel` (`C=3`).
     """
 
     def __init__(
@@ -141,8 +187,8 @@ class SignalPreprocessor:
 
     @property
     def in_channels(self) -> int:
-        """Return `2` for `dual_channel` and `1` for single-channel modes."""
-        return 2 if self.norm_mode == "dual_channel" else 1
+        """Return `3` for `phys3_channel`, `2` for `dual_channel`, and `1` otherwise."""
+        return get_norm_mode_in_channels(self.norm_mode)
 
     def fit(
         self,
@@ -157,6 +203,12 @@ class SignalPreprocessor:
         if self.norm_mode == "window_zscore":
             self.rms_ref_ = None
             self.calibration_mode_ = "per_window_zscore"
+            self.is_fitted_ = True
+            return self
+
+        if self.norm_mode == "phys3_channel":
+            self.rms_ref_ = None
+            self.calibration_mode_ = "per_window_phys3_channel"
             self.is_fitted_ = True
             return self
 
@@ -221,6 +273,11 @@ class SignalPreprocessor:
             res = resample_1d_window(det, self.target_len, self.resample_mode)
             ch0 = normalize_window_zscore_1d(res)
             return np.expand_dims(ch0, axis=0).astype(np.float32, copy=False)
+
+        if self.norm_mode == "phys3_channel":
+            return compute_phys3_channels(
+                sig, target_len=self.target_len, resample_mode=self.resample_mode
+            )
 
         # dual_channel: [detrended_rms, window_zscore]
         assert self.rms_ref_ is not None
@@ -329,7 +386,9 @@ __all__ = [
     "SUPPORTED_TARGET_LENGTHS",
     "SignalPreprocessor",
     "compute_healthy_rms_ref",
+    "compute_phys3_channels",
     "detrend_1d_numpy",
+    "get_norm_mode_in_channels",
     "normalize_window_zscore_1d",
     "resample_1d_window",
     "resolve_fold_rms_preprocessor",

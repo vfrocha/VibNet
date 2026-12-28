@@ -121,7 +121,7 @@ class TestVibNetSignalPipeline(unittest.TestCase):
                     )
                     X_tr = prep.fit_transform(train_waves, normal_indices=[0, 1, 2, 3])
                     X_te = prep.transform(test_waves)
-                    expected_c = 2 if n_mode == "dual_channel" else 1
+                    expected_c = prep.in_channels
                     self.assertEqual(X_tr.shape, (8, expected_c, t_len))
                     self.assertEqual(X_te.shape, (2, expected_c, t_len))
                     self.assertEqual(X_tr.dtype, np.float32)

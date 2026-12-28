@@ -50,6 +50,7 @@ from src.vibnet.signal.models import (
 from src.vibnet.signal.preprocessing import (
     SignalPreprocessor,
     compute_healthy_rms_ref,
+    get_norm_mode_in_channels,
 )
 
 S5_ALL6_SOURCES: Tuple[str, ...] = (
@@ -190,7 +191,7 @@ def load_s5_all6_time_domain_pool(
 
     X_train_blocks: List[np.ndarray] = []
     X_val_blocks: List[np.ndarray] = []
-    in_channels = 2 if norm_mode == "dual_channel" else 1
+    in_channels = get_norm_mode_in_channels(norm_mode)
 
     for s_name in sources:
         ds_idxs = [i for i, r in enumerate(all_recs) if r.dataset == s_name]
@@ -646,10 +647,20 @@ def build_pretrain_cache_key(
     pretrain_mode: str,
     seed: int,
     target_len: int = 6144,
+    norm_layer: str = "batch",
 ) -> str:
-    """Build deterministic cache directory key for pretrained 1D backbones."""
+    """
+    Build deterministic cache directory key for pretrained 1D backbones.
+    Preserves exact Wave 1-3 keys when `norm_layer == "batch"`.
+    """
+    nl = str(norm_layer).strip().lower()
+    if nl == "batch":
+        return (
+            f"{arch_name}__{norm_mode}__{resample_mode}_L{int(target_len)}"
+            f"__{pretrain_mode}__seed{int(seed)}"
+        )
     return (
-        f"{arch_name}__{norm_mode}__{resample_mode}_L{int(target_len)}"
+        f"{arch_name}__norm_{nl}__{norm_mode}__{resample_mode}_L{int(target_len)}"
         f"__{pretrain_mode}__seed{int(seed)}"
     )
 
@@ -673,11 +684,12 @@ def get_or_train_pretrained_backbone(
     mask_ratio: float = 0.5,
     temperature: float = 0.2,
     device: Optional[torch.device | str] = None,
+    norm_layer: str = "batch",
 ) -> Tuple[TimeDomainBackbone, Dict[str, Any], Path]:
     """
-    Load cached pretrained backbone weights for `(arch, norm_mode, resample_mode,
-    pretrain_mode, seed)` if available on disk; otherwise train on `S5_All6` and
-    save atomically (`backbone.pt` + `metadata.json`).
+    Load cached pretrained backbone weights for `(arch, norm_layer, norm_mode,
+    resample_mode, pretrain_mode, seed)` if available on disk; otherwise train on
+    `S5_All6` and save atomically (`backbone.pt` + `metadata.json`).
     """
     if pretrain_mode not in SUPPORTED_PRETRAIN_MODES:
         raise ValueError(
@@ -692,6 +704,7 @@ def get_or_train_pretrained_backbone(
         pretrain_mode=pretrain_mode,
         seed=seed,
         target_len=target_len,
+        norm_layer=norm_layer,
     )
     entry_dir = Path(cache_dir) / cache_key
     ckpt_path = entry_dir / "backbone.pt"
@@ -699,7 +712,10 @@ def get_or_train_pretrained_backbone(
 
     dev = _resolve_device(device)
     backbone = build_1d_backbone(
-        arch_name=arch_name, in_channels=in_channels, latent_dim=latent_dim
+        arch_name=arch_name,
+        in_channels=in_channels,
+        latent_dim=latent_dim,
+        norm_layer=norm_layer,
     )
 
     if ckpt_path.is_file() and meta_path.is_file():
@@ -760,6 +776,7 @@ def get_or_train_pretrained_backbone(
         "cache_key": cache_key,
         "cache_hit": False,
         "arch_name": arch_name,
+        "norm_layer": str(norm_layer).strip().lower(),
         "in_channels": int(in_channels),
         "latent_dim": int(latent_dim),
         "norm_mode": norm_mode,
